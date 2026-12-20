@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.IO.RecyclableMemoryStream": {
+        "type": "Transitive",
+        "resolved": "2.2.0",
+        "contentHash": "uyjY/cqomw1irT4L7lDeg4sJ36MsjHg3wKqpGrBAdzvZaxo85yMF+sAA9RIzTV92fDxuUzjqksMqA0+SNMkMgA=="
+      },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
+      "SharpCompress": {
+        "type": "Transitive",
+        "resolved": "0.48.0",
+        "contentHash": "6k0Sa9gf85Sz9Npy7jnn5UPerejrAa3FxU9Gq5T6PwFWHUhUIdF903TjPiJtrYjXFJsXbnccaWSNMHzEg27DwQ=="
+      },
+      "VCDiff": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "rsR8wlxhX9S+08IG4PEbYCvgHX9Yf9zftNbBp7yM8rYbAYm2UpRTO95HQD91ibd6PU0Ebc7SCW10elPkCdhlAw==",
+        "dependencies": {
+          "Microsoft.IO.RecyclableMemoryStream": "2.2.0",
+          "Newtonsoft.Json": "13.0.4",
+          "SharpCompress": "0.46.3"
+        }
+      },
+      "gamestudio.history": {
+        "type": "Project",
+        "dependencies": {
+          "SharpCompress": "[0.48.0, )",
+          "VCDiff": "[5.0.0, )"
+        }
+      }
+    }
+  }
+}

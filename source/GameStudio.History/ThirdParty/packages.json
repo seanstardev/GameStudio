@@ -1,0 +1,301 @@
+[
+  {
+    "package": "NETStandard.Library",
+    "version": "2.0.3",
+    "license": null,
+    "licenseUrl": "https://github.com/dotnet/standard/blob/master/LICENSE.TXT",
+    "retained": [
+      "NETStandard.Library-2.0.3-LICENSE.TXT",
+      "NETStandard.Library-2.0.3-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": ".NET Foundation and Contributors"
+  },
+  {
+    "package": "SharpCompress",
+    "version": "0.48.0",
+    "license": "MIT",
+    "licenseUrl": "https://licenses.nuget.org/MIT",
+    "retained": [],
+    "authors": "Adam Hathcock",
+    "copyright": "Copyright (c) 2025  Adam Hathcock"
+  },
+  {
+    "package": "VCDiff",
+    "version": "5.0.0",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://licenses.nuget.org/Apache-2.0",
+    "retained": [],
+    "authors": "Metric,chyyran,Snowflake Authors",
+    "copyright": null
+  },
+  {
+    "package": "Microsoft.Bcl.AsyncInterfaces",
+    "version": "8.0.0",
+    "license": "MIT",
+    "licenseUrl": "https://licenses.nuget.org/MIT",
+    "retained": [
+      "Microsoft.Bcl.AsyncInterfaces-8.0.0-LICENSE.TXT",
+      "Microsoft.Bcl.AsyncInterfaces-8.0.0-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "Microsoft.IO.RecyclableMemoryStream",
+    "version": "2.2.0",
+    "license": "MIT",
+    "licenseUrl": "https://licenses.nuget.org/MIT",
+    "retained": [],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "Microsoft.NETCore.Platforms",
+    "version": "1.1.1",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "Microsoft.NETCore.Platforms-1.1.1-dotnet_library_license.txt",
+      "Microsoft.NETCore.Platforms-1.1.1-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "Microsoft.NETCore.Targets",
+    "version": "1.1.3",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "Microsoft.NETCore.Targets-1.1.3-dotnet_library_license.txt",
+      "Microsoft.NETCore.Targets-1.1.3-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "Newtonsoft.Json",
+    "version": "13.0.4",
+    "license": "MIT",
+    "licenseUrl": "https://licenses.nuget.org/MIT",
+    "retained": [
+      "Newtonsoft.Json-13.0.4-LICENSE.md"
+    ],
+    "authors": "James Newton-King",
+    "copyright": "Copyright \u00a9 James Newton-King 2008"
+  },
+  {
+    "package": "System.Buffers",
+    "version": "4.5.1",
+    "license": null,
+    "licenseUrl": "https://github.com/dotnet/corefx/blob/master/LICENSE.TXT",
+    "retained": [
+      "System.Buffers-4.5.1-LICENSE.TXT",
+      "System.Buffers-4.5.1-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Collections",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Collections-4.3.0-dotnet_library_license.txt",
+      "System.Collections-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Globalization",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Globalization-4.3.0-dotnet_library_license.txt",
+      "System.Globalization-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.IO",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.IO-4.3.0-dotnet_library_license.txt",
+      "System.IO-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Memory",
+    "version": "4.5.5",
+    "license": null,
+    "licenseUrl": "https://github.com/dotnet/corefx/blob/master/LICENSE.TXT",
+    "retained": [
+      "System.Memory-4.5.5-LICENSE.TXT",
+      "System.Memory-4.5.5-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Numerics.Vectors",
+    "version": "4.4.0",
+    "license": null,
+    "licenseUrl": "https://github.com/dotnet/corefx/blob/master/LICENSE.TXT",
+    "retained": [
+      "System.Numerics.Vectors-4.4.0-LICENSE.TXT",
+      "System.Numerics.Vectors-4.4.0-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Reflection",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Reflection-4.3.0-dotnet_library_license.txt",
+      "System.Reflection-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Reflection.Primitives",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Reflection.Primitives-4.3.0-dotnet_library_license.txt",
+      "System.Reflection.Primitives-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Resources.ResourceManager",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Resources.ResourceManager-4.3.0-dotnet_library_license.txt",
+      "System.Resources.ResourceManager-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Runtime",
+    "version": "4.3.1",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Runtime-4.3.1-dotnet_library_license.txt",
+      "System.Runtime-4.3.1-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Runtime.CompilerServices.Unsafe",
+    "version": "6.1.2",
+    "license": "MIT",
+    "licenseUrl": "https://licenses.nuget.org/MIT",
+    "retained": [],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Runtime.Extensions",
+    "version": "4.3.1",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Runtime.Extensions-4.3.1-dotnet_library_license.txt",
+      "System.Runtime.Extensions-4.3.1-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Text.Encoding",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Text.Encoding-4.3.0-dotnet_library_license.txt",
+      "System.Text.Encoding-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Text.Encoding.CodePages",
+    "version": "8.0.0",
+    "license": "MIT",
+    "licenseUrl": "https://licenses.nuget.org/MIT",
+    "retained": [
+      "System.Text.Encoding.CodePages-8.0.0-LICENSE.TXT",
+      "System.Text.Encoding.CodePages-8.0.0-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Text.RegularExpressions",
+    "version": "4.3.1",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Text.RegularExpressions-4.3.1-dotnet_library_license.txt",
+      "System.Text.RegularExpressions-4.3.1-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  },
+  {
+    "package": "System.Threading",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Threading-4.3.0-dotnet_library_license.txt",
+      "System.Threading-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Threading.Tasks",
+    "version": "4.3.0",
+    "license": null,
+    "licenseUrl": "http://go.microsoft.com/fwlink/?LinkId=329770",
+    "retained": [
+      "System.Threading.Tasks-4.3.0-dotnet_library_license.txt",
+      "System.Threading.Tasks-4.3.0-ThirdPartyNotices.txt"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation.  All rights reserved."
+  },
+  {
+    "package": "System.Threading.Tasks.Extensions",
+    "version": "4.5.4",
+    "license": null,
+    "licenseUrl": "https://github.com/dotnet/corefx/blob/master/LICENSE.TXT",
+    "retained": [
+      "System.Threading.Tasks.Extensions-4.5.4-LICENSE.TXT",
+      "System.Threading.Tasks.Extensions-4.5.4-THIRD-PARTY-NOTICES.TXT"
+    ],
+    "authors": "Microsoft",
+    "copyright": "\u00a9 Microsoft Corporation. All rights reserved."
+  }
+]

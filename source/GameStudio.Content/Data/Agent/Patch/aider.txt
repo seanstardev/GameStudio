@@ -1,0 +1,34 @@
+## Literal source encoding
+
+Use literal file content, including JSON, rather than a JSON edit envelope. Studio accepts upstream's filename/fence wrapper cleanup; do not put accidental wrappers around content.
+
+## Complete format example
+
+
+This example demonstrates the format only. example.js is not a file to change for this task. Keep the complete patch and both routing lines inside the fenced block: the fence preserves literal whitespace during display and extraction.
+
+````text
+GAMESTUDIO_DIFF_BEGIN:{{DIFF_ID}}
+example.js
+<<<<<<< SEARCH
+export function count() {
+  const enabled = true;
+
+  if (enabled) {
+    return 1;
+  }
+  return 0;
+}
+=======
+export function count() {
+  const enabled = true;
+
+  if (enabled) {
+    return 2;
+  }
+  return 0;
+}
+>>>>>>> REPLACE
+GAMESTUDIO_DIFF_SUMMARY: Update count() to return 2.
+GAMESTUDIO_DIFF_END:{{DIFF_ID}}
+````

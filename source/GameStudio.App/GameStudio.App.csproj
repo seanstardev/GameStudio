@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Title>Game Studio</Title>
+    <AssemblyTitle>Game Studio</AssemblyTitle>
+    <Company>Game Studio</Company>
+    <Product>Game Studio</Product>
+    <Description>Game Studio</Description>
+    <ApplicationIcon>Assets/game-studio.ico</ApplicationIcon>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <None Update="ThirdParty/Markdig-1.6.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <Compile Remove=".Test/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/game-studio.svg" />
+    <AvaloniaResource Include="Assets/studio-explorer.svg" />
+  </ItemGroup>
+  <!-- NativeUi queries this separately, before build targets add generated code. -->
+  <Target Name="GetNativeUiSources" Returns="@(Compile)" />
+  <Target Name="RemoveUnusedWebViewFrameworks" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf' Or '%(Reference.Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="../GameStudio.Core/GameStudio.Core.csproj" />
+    <ProjectReference Include="../GameStudio.Engine/GameStudio.Engine.csproj" />
+    <ProjectReference Include="../GameStudio.Platform/GameStudio.Platform.csproj" />
+    <ProjectReference Include="../GameStudio.Content/GameStudio.Content.csproj" />
+    <ProjectReference Include="../GameStudio.StudioExplorer/GameStudio.StudioExplorer.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <EmbeddedResource Include="../GameStudio.Content/Build/Lucide-LICENSE.txt" LogicalName="GameStudio.Lucide-LICENSE.txt" />
+    <EmbeddedResource Include="../../StudioExplorer.html" LogicalName="GameStudio.StudioExplorer.html" />
+  </ItemGroup>
+  <Target Name="GenerateStudioIcons" BeforeTargets="PrepareForBuild"
+          Condition="'$(DesignTimeBuild)' != 'true'"
+          Inputs="Assets/game-studio.svg;Assets/studio-explorer.svg;.Tools/build-icons.cjs;.Tools/package.json;.Tools/package-lock.json"
+          Outputs="$(ApplicationIcon);Assets/game-studio.png;Assets/studio-explorer.ico;Assets/studio-explorer.png">
+    <Exec WorkingDirectory=".Tools" Condition="!Exists('.Tools/node_modules/sharp/package.json')"
+          Command="npm ci --include=dev --include=optional --ignore-scripts --prefer-offline --no-audit --no-fund" />
+    <Exec WorkingDirectory=".Tools" Command="node build-icons.cjs" />
+  </Target>
+  <Target Name="GenerateStudioArtwork" BeforeTargets="CoreCompile">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/native-icons.mjs&quot; &quot;$(IntermediateOutputPath)StudioIcons.g.cs&quot;" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)StudioIcons.g.cs" />
+    </ItemGroup>
+  </Target>
+  <Target Name="PrepareResourcePreview" BeforeTargets="AssignTargetPaths">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/Highlighting/resource-preview.mjs&quot; &quot;$(IntermediateOutputPath)resource-preview.html&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)resource-preview.html" LogicalName="GameStudio.ResourcePreview.html" />
+    </ItemGroup>
+  </Target>
+  <Target Name="PrepareEngineBridge" BeforeTargets="AssignTargetPaths">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/Shell/build.mjs&quot; --engine-bridge &quot;$(IntermediateOutputPath)engine-bridge.html&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)engine-bridge.html" LogicalName="GameStudio.EngineBridge.html" />
+    </ItemGroup>
+  </Target>
+  <Target Name="DeveloperSession" AfterTargets="Build">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/developer-session.mjs&quot; build &quot;$(TargetDir).&quot;" />
+  </Target>
+</Project>

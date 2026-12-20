@@ -1,0 +1,2 @@
+Keep momentum on slopes.
+Allow a short jump just after leaving a ledge.

@@ -1,0 +1,58 @@
+{
+  "host/storage.js": {
+    "source": "game-storage-sdk.js",
+    "previous": [
+      "aba54851426a88b2f62263d36cae7f5b01a7ce95bf7281b44d50672d5a91933e",
+      "54e614ddbebaf22fb0c12aa929b82c868b9bb7b7317478e86ca0f2a60f31714f",
+      "9f3e210862c24fea88528d9911b9cb79f9853596ed48856b3cd85218200b344d",
+      "9d574e5c9684e85e7bcdfd904a933cb8f2df979c068e391bd3acc93b73889f3a",
+      "d985fc6a71f78c1bfa0fa0b30205c6cce3b761d0528ccfd307d8960df386e78b",
+      "a3ac7280e191189f72681d276003db4f0f542c951881b06dc10a201898d8d0c1",
+      "e6e139be315da7bcf496588553b4fa563ac3df4fe2c5cf04a380c8f5a44254c0"
+    ]
+  },
+  "host/storage-values.js": {
+    "source": "storage-values.js",
+    "previous": [
+      "aa652dad9ef107769b4c6ea47026d50981e90126de96454c01179eb638e2508e"
+    ]
+  },
+  "host/mode.js": {
+    "source": "game-mode-sdk.js",
+    "previous": [
+      "4f4392f76a71524d6d1d08eb9678803d4020536293e0b0f4c3ef1a125501d319",
+      "a9b08a1ecf569e2130068ff98c9bdd01faa4b9bc4882376ab8815c7fd6da1326"
+    ]
+  },
+  "host/mode-values.js": {
+    "source": "mode-values.js",
+    "previous": [
+      "c46b08c9858f9d8964ccb0ad100bb2253577da8428647bb1fc85f8b1ca93452d"
+    ]
+  },
+  "host/lifecycle.js": {
+    "source": "game-lifecycle-sdk.js",
+    "previous": [
+      "91fa2487e34f73eaace892a85e97f9f5c3e384774104e856bc6a38727f979e8c",
+      "f5db24993eb501cf84c70acbdc414ec345cc87018dd70ef666423efcbcd789a4"
+    ]
+  },
+  "host/authored-data.js": {
+    "source": "authored-data.js",
+    "previous": [
+      "1126ed9843698d33b202467910960ffc26d519c3c209e98230ae16f69b76047d"
+    ]
+  },
+  "host/data-document.js": {
+    "source": "data-document.js",
+    "previous": [
+      "b3a0b8faaefb43c9a4a43be3bbc98704e52f9b8ba18efbb678b0380cc94dbd9c",
+      "0f4ac9cf8371f4e4920eca33941df2e0aabbcf5f167dc24e2bb4a8e1585da4bf",
+      "934290571615e0cd01403264da8fcb1e50a23550b6fb34a897f658a2a2e187b4"
+    ]
+  },
+  "host/game-startup.js": {
+    "source": "game-startup.js",
+    "previous": []
+  }
+}

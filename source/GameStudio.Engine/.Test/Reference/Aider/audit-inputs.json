@@ -1,0 +1,354 @@
+[
+  {
+    "id": "exact",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nB\nc\n"
+  },
+  {
+    "id": "duplicate-first",
+    "source": "a\nb\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nB\nb\nc\n"
+  },
+  {
+    "id": "overlapping-first",
+    "source": "a\na\na\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\na\n=======\nX\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "X\na\n"
+  },
+  {
+    "id": "uniform-indent",
+    "source": "  a\n  b\n  c\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "  a\n  B\n  c\n"
+  },
+  {
+    "id": "relative-indent",
+    "source": "  if x:\n    a()\n  tail\n",
+    "body": "x.js\n<<<<<<< SEARCH\nif x:\n  a()\n=======\nif y:\n  b()\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "  if y:\n    b()\n  tail\n"
+  },
+  {
+    "id": "over-indented-search",
+    "source": "  a\n  b\n",
+    "body": "x.js\n<<<<<<< SEARCH\n    a\n    b\n=======\n    A\n    B\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "  A\n  B\n"
+  },
+  {
+    "id": "uneven-indent",
+    "source": "  a\n    b\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\nb\n=======\nA\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "trailing-whitespace",
+    "source": "a\nb  \nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "internal-whitespace",
+    "source": "a\nfoo  bar\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\nfoo bar\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "stray-first-blank",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\n\na\nb\n=======\nA\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "A\nB\nc\n"
+  },
+  {
+    "id": "short-stray-blank",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\n\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "missing-internal-blank",
+    "source": "a\n\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\nb\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "paired-ellipsis",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n...\nc\n=======\nA\n...\nC\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "A\nb\nC\n"
+  },
+  {
+    "id": "unpaired-ellipsis",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n...\nc\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "ellipsis-ambiguous",
+    "source": "a\na\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n...\nc\n=======\nA\n...\nC\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "empty-search-append",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\n=======\nD\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nb\nc\nD\n"
+  },
+  {
+    "id": "blank-search-append",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\n \n=======\nD\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nb\nc\nD\n"
+  },
+  {
+    "id": "empty-document-create",
+    "source": "",
+    "body": "x.js\n<<<<<<< SEARCH\n=======\nD\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "D\n"
+  },
+  {
+    "id": "all-text-empty-result",
+    "source": "a\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n=======\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "remove-last-content",
+    "source": "a\nb\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\n"
+  },
+  {
+    "id": "missing-eof-newline",
+    "source": "a\nb",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nB\n"
+  },
+  {
+    "id": "crlf-source",
+    "source": "a\r\nb\r\nc\r\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "bare-cr-source",
+    "source": "a\rb\rc\r",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  },
+  {
+    "id": "wrapped-search",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\n```js\nb\n```\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nB\nc\n"
+  },
+  {
+    "id": "wrapped-replacement",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\nb\n=======\n```js\nB\n```\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "a\nB\nc\n"
+  },
+  {
+    "id": "delimiter-length-4",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<< SEARCH\na\n====\nA\n>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": ""
+  },
+  {
+    "id": "delimiter-length-5",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<< SEARCH\na\n=====\nA\n>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "delimiter-length-6",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<< SEARCH\na\n======\nA\n>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "delimiter-length-8",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<<< SEARCH\na\n========\nA\n>>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "delimiter-length-9",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<<<< SEARCH\na\n=========\nA\n>>>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "delimiter-length-10",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<<<<< SEARCH\na\n==========\nA\n>>>>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": ""
+  },
+  {
+    "id": "indented-delimiters",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n  <<<<<<< SEARCH\na\n  =======\nA\n  >>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "trailing-delimiters",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH  \na\n======= \nA\n>>>>>>> REPLACE \n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "optional-head-chevron",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH>\na\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "divider-terminator",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n=======\nA\n=======\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "decorated-filename",
+    "source": "a\nb\nc\n",
+    "body": "**x.js**:\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "prose-before-after",
+    "source": "a\nb\nc\n",
+    "body": "Here is the fix.\n\nx.js\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\nDone.\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "omitted-second-filename",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js|>>>>>>> REPLACE"
+  },
+  {
+    "id": "canonical-fence",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n```js\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n```\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "quad-fence",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n````js\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n````\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "x.js"
+  },
+  {
+    "id": "filename-fuzzy",
+    "source": "a\nb\nc\n",
+    "body": "dir/scrip.py\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "dir/script.py"
+  },
+  {
+    "id": "filename-basename",
+    "source": "a\nb\nc\n",
+    "body": "script.py\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\n",
+    "mode": "parse",
+    "upstreamAccepted": true,
+    "upstreamResult": "dir/script.py"
+  },
+  {
+    "id": "sequential-new-content",
+    "source": "a\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\n=======\nA\n>>>>>>> REPLACE\nx.js\n<<<<<<< SEARCH\nA\n=======\nB\n>>>>>>> REPLACE\n",
+    "mode": "apply",
+    "upstreamAccepted": true,
+    "upstreamResult": "B\n"
+  },
+  {
+    "id": "planner-empty-result-deletes",
+    "source": "a\nb\nc\n",
+    "body": "x.js\n<<<<<<< SEARCH\na\nb\nc\n=======\n>>>>>>> REPLACE\n",
+    "mode": "plan",
+    "upstreamAccepted": false,
+    "upstreamResult": null
+  }
+]

@@ -1,0 +1,9 @@
+<Project>
+  <!-- Keep local checkout paths out of Release debug records and portable symbols. -->
+  <!-- TestUserPlanner uses CallerFilePath to start its checkout-local Node worker. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(StudioTestWorker)' != 'true'">
+    <!-- The SDK places generated sources and symbols outside source when a separate artifacts path is used. -->
+    <PathMap Condition="'$(UseArtifactsOutput)' == 'true' and '$(ArtifactsPath)' != ''">$([MSBuild]::EnsureTrailingSlash('$(ArtifactsPath)'))=/_/source/artifacts/,$(PathMap)</PathMap>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/source/,$(PathMap)</PathMap>
+  </PropertyGroup>
+</Project>

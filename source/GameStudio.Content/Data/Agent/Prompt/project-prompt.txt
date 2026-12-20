@@ -1,0 +1,92 @@
+# Game Studio game development request
+
+## Chat message
+
+{{TASK}}
+
+Use only upload {{UPLOAD_ID}} for this request. Ignore older attachments and extracted copies.
+Read {{INSTRUCTION_NAME}} and the project handbook in {{PROJECT_SOURCE_NAME}} before making changes.
+{{#SCREENSHOT}}Inspect the attached screenshot {{SCREENSHOT_NAME}}. {{/SCREENSHOT}}Ask for missing material only when essential to complete the task.
+
+Aim for high presentation quality and steady 60fps on basic smartphones unless stated otherwise.
+
+For implementation, return one complete {{PATCH_FORMAT}} patch using the instructions in {{INSTRUCTION_NAME}}. For discussion or review, answer without a patch.
+
+Code block first content line: GAMESTUDIO_DIFF_BEGIN:{{DIFF_ID}}
+
+Code block last content line: GAMESTUDIO_DIFF_END:{{DIFF_ID}}
+
+Keep both lines INSIDE the same code block.
+
+When possible, provide a downloadable .patch file containing exactly the same text as the complete inline patch. Put its link before the code block. Otherwise state Download unavailable before the block and still supply the complete inline patch.
+
+## Request attachments
+
+This is {{INSTRUCTION_NAME}}. Use only the following project source for upload {{UPLOAD_ID}}. Extract into a fresh directory if using tools.
+
+{{ATTACHMENT_LIST}}
+
+A chat may show an older filename for a repeated upload. Check the Upload ID inside the project file (for numbered parts, the first 12 characters of each Upload set) against {{UPLOAD_ID}} and verify the inventory below. If the ID is missing or differs, the inventory disagrees, or any file is missing, ask for the matching upload before patching. Never substitute an older copy.
+
+## Task
+
+{{TASK}}
+
+## Read and implement
+
+Keep new or modified source and documentation lines within 160 characters, including indentation, where practical. Split at natural boundaries without changing behaviour; retain longer lines when splitting would harm correctness or readability, including shader/embedded-language strings and encoded assets.
+
+For implementation, complete the requested change while preserving unrelated behaviour and return one {{PATCH_FORMAT}} patch. For discussion or review, answer normally without a patch.
+
+{{MULTIPART_READING}}Make sure you can access all of {{PROJECT_SOURCE_NAME}} beyond any truncated preview. Start with agents_docs/README.md, then read the relevant source, dependencies, callers and tests. For modes, saving or host communication, consult the read-only Game Studio reference appendix (from agent-reference.txt).
+
+When file-reading or execution tools are available, use them to read the actual uploaded attachments rather than relying on conversation previews or summaries. If direct attachment access is unavailable, use the supplied source you can read, continue with useful implementation and state any specific limitation. Tool availability is not a prerequisite for completing the task; do not guess uncertain source whitespace or attribute formatting loss to the upload without evidence.
+
+{{#SCREENSHOT}}Inspect the attached screenshot {{SCREENSHOT_NAME}}. {{/SCREENSHOT}}Use the supplied material; request only essential missing or unreadable files or information. Make reasonable choices for unspecified details and briefly explain significant choices.
+
+Read the source representation described in {{PROJECT_SOURCE_NAME}} and the selected format below. Preserve complete source lines, indentation and blank lines when copying context. A context mismatch alone does not establish that the supplied source is outdated.
+
+- Aim for high presentation quality and steady 60fps on basic smartphones unless stated otherwise. Distinguish measured performance from estimates.
+- Embed all runtime code, libraries, styles and assets: no internet access or runtime downloads. Suitable open-source libraries are welcome; include only what is needed.
+- Use documented host APIs and project conventions. Keep modules cohesive and update affected imports/references. Studio owns packaging and the generated loader.
+- Update affected game handbook documents in the same patch when capabilities, source locations or verification change. Describe actual behaviour and limitations; replace stale statements without duplicating shared API or patch-format rules.
+
+## Verify
+
+Reuse meaningful tests and add or improve relevant coverage. When tools permit, run relevant tests before and after, fix introduced regressions, and report unrelated failures without expanding the task. Record actual dates, commands/scope, results and failing test names in the game's verification notes when relevant. Never weaken tests or treat an old baseline as a guarantee or waiver.
+
+Use visual or interactive checks where appropriate. If tools are unavailable, still provide a useful implementation and tests, and state what remains unverified. Never invent results or measurements.
+
+## Output and delivery
+
+Return one complete selected-format patch and both exact UID-bearing routing lines inside ONE fenced literal text code block, as shown in the example below. Reuse this UID for corrections. Use a backtick fence longer than every backtick run in its content. Omit shell commands, tool calls, an outer JSON wrapper, corpus headings and display line numbers.
+
+If you can create a user-downloadable file, put a real link to {{DIFF_ID}}.patch BEFORE the block. Generate file and inline content from the same marked text; only the inline copy has Markdown fences. A local file path is not a download link. Otherwise state Download unavailable before the block and still provide the complete inline patch.
+
+For an optional history label, put GAMESTUDIO_DIFF_SUMMARY: followed by a useful history sentence of at most 180 characters, after the patch's final terminator and before GAMESTUDIO_DIFF_END. An absent or unusable summary never rejects valid edits. Put longer explanations outside the block.
+
+After the block, briefly state changes, checks and limitations, plus Handbook updated: with affected documents, or Handbook unchanged: with a reason.
+
+## Editable paths
+
+Use exact inventory paths or safe new relative paths with forward slashes: no absolute paths, . or .. segments, backslashes, drive prefixes or reserved device names. Never target game.html, project-manifest.json, agent-reference.txt or host/bridge.js. The Host supplies the Game API. Its modules are omitted and protected. Use the documented public imports.
+
+Use the documented User save API for private player progress; do not manage its files directly. For progress use userStatus and loadUser with a game decoder. Test direct and hosted play. A User save failure must leave gameplay and unsaved Data intact without reloading or retrying.
+
+{{PATCH_SYNTAX}}
+
+## If Studio rejects a patch
+
+Correct the reported issues and return ONE complete corrected patch with the same routing lines. A validation rejection applies nothing, so include all intended edits, not only the failed blocks. Use the supplied sources; request more only when essential to correct the patch.
+
+Validation stops at the first error in each candidate patch; additional errors may remain. Review the whole patch against the selected format's rules before resubmitting, not only the reported location.
+
+Studio validates against current committed source and applies the whole patch atomically. Invalid syntax, unmatched context, forbidden paths or an invalid resulting game reject the response. Replacement content is source text, not executable patch commands. Follow the selected format's matching and indentation rules; Studio never commits only part of a response.
+
+Response body lines start at 1 immediately after routing BEGIN. Count blank lines; exclude routing markers and outer fences. These are not source-file lines. A detection line may follow a missing delimiter; source-match errors identify the affected block/hunk and any proven line positions.
+
+## Document inventory
+
+Identical to the inventory in {{PROJECT_SOURCE_NAME}}.
+
+{{RESOURCE_INVENTORY}}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three in a row</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' stroke='%23008778' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#faf3dd;color:#212943;font:700 18px Arial}
+main{width:min(86vw,58vh,340px)}
+h1{font-size:clamp(24px,6vh,36px);letter-spacing:-.06em;margin:0 0 .6em}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#212943;border:6px solid;border-radius:18px;box-shadow:0 6px #212943}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:inherit}
+section button{aspect-ratio:1;background:#fffdf4;font-size:min(17vw,12vh,68px);color:#dc4929}
+button:empty:hover{background:#ffe9ad}
+.o{color:#008073}
+.win{background:#ffce55}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+footer button{background:#212943;color:white;padding:10px 16px;font-size:15px}
+</style>
+<main>
+<h1>Three in a row.</h1>
+<section></section>
+<footer><output>X to play</output><button onclick="location.reload()">New round</button></footer>
+</main>
+<script>
+const board=document.querySelector('section'),msg=document.querySelector('output')
+let turn='X',moves=0
+for(let i=0;i<9;i++){
+ const cell=board.appendChild(document.createElement('button'))
+ cell.ariaLabel='Square '+(i+1)
+ cell.onclick=()=>{
+  if(!turn||cell.textContent)return
+  cell.textContent=turn
+  cell.ariaLabel+=' '+turn
+  if(turn==='O')cell.className='o'
+  const win=['012','345','678','036','147','258','048','246'].find(line=>
+   [...line].every(n=>board.children[n].textContent===turn))
+  if(win)for(const n of win)board.children[n].classList.add('win')
+  moves++
+  const result=win?turn+' wins!':moves===9?'Draw!':''
+  turn=result?'':turn==='X'?'O':'X'
+  msg.value=result||turn+' to play'
+ }
+}
+</script>
+</html>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Dto/Diff/Clipboard/DiffClipboardRequestDto.cs" Link="Dto/Diff/Clipboard/DiffClipboardRequestDto.cs" />
+    <Compile Include="../../Dto/Diff/Clipboard/DiffClipboardMatchDto.cs" Link="Dto/Diff/Clipboard/DiffClipboardMatchDto.cs" />
+    <Compile Include="../../Diff/Clipboard/DiffClipboardParser.cs" Link="Diff/Clipboard/DiffClipboardParser.cs" />
+    <Compile Include="../../Enums/ClipboardTextReadStatusEnum.cs" Link="Enums/ClipboardTextReadStatusEnum.cs" />
+    <Compile Include="../../Contract/Clipboard/IClipboardTextSource.cs" Link="Contract/Clipboard/IClipboardTextSource.cs" />
+    <Compile Include="../../Dto/Clipboard/ClipboardTextReadDto.cs" Link="Dto/Clipboard/ClipboardTextReadDto.cs" />
+    <Compile Include="../../Clipboard/WindowsClipboardTextSource.cs" Link="Clipboard/WindowsClipboardTextSource.cs" />
+    <Compile Include="../../Diff/Clipboard/DiffClipboardMonitor.cs" Link="Diff/Clipboard/DiffClipboardMonitor.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../GameStudio.Core/GameStudio.Core.csproj" />
+  </ItemGroup>
+</Project>

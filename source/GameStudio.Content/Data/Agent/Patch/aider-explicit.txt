@@ -1,0 +1,55 @@
+## Aider Explicit line encoding
+
+Aider Explicit is Studio's JSON-line-array encoding of these same Aider operations. Begin the response body with
+`GAMESTUDIO_PATCH_FORMAT:aider-explicit`, before the first document path. Do not use this header for ordinary Aider.
+
+Between each SEARCH/divider/REPLACE marker, put one JSON array of strings. Each string is one complete logical source line,
+without its newline terminator. `[]` is no lines; `[""]` is one blank line. Every element supplies a line terminator, including
+the last one. Thus `["code", ""]` ends in two newlines. The shared Aider newline, append and matching rules still apply.
+
+Encode every leading/trailing space as `\u0020` and every tab as `\t`. Use normal JSON escapes for quotes and backslashes:
+a literal source `\n` is encoded as `\\n`, not a newline. Do not put decoded CR/LF or other line separators inside an element.
+Explicit project and individual source attachments use these same JSON line arrays. Copy their elements directly into SEARCH, preserving blank elements and escapes; edit the corresponding elements for REPLACE. Older attachments may contain literal source: encode those lines once. With tools, derive arrays from the actual attachment, not a rendered preview.
+Each editable document retains its path. Source terminator metadata records original LF/CRLF and the final newline (mixed endings list each line's terminator). It is packaging, not array content or patch syntax. Outgoing elements still supply LF as described above. The shared read-only reference appendix remains ordinary text. Do not include inventory rows, headings, fences or metadata in SEARCH/REPLACE.
+Physical whitespace outside strings is presentation only. Wrap arrays between elements; never split or reflow a source line to meet a line-length target.
+Copy blank lines as empty elements and preserve relative indentation. Never guess or repair SEARCH content.
+Strings resembling SEARCH/REPLACE markers, paths or routing text remain literal source inside their JSON quotes.
+
+Diagnostics distinguish SEARCH/REPLACE element numbers from physical response-body line/column positions. Response body line 1 starts
+immediately after routing BEGIN; count blank lines too. In the canonical example it is the format header. Several elements can share a response line.
+
+## Complete format example
+
+This example demonstrates the format only. example.js is not a file to change for this task. Keep the complete patch and both
+routing lines inside the fenced block, including the format header. The downloaded patch contains the same marked text without fences.
+
+````text
+GAMESTUDIO_DIFF_BEGIN:{{DIFF_ID}}
+GAMESTUDIO_PATCH_FORMAT:aider-explicit
+example.js
+<<<<<<< SEARCH
+[
+  "export function count() {",
+  "\u0020\u0020const enabled = true;",
+  "",
+  "\u0020\u0020if (enabled) {",
+  "\u0020\u0020\u0020\u0020return 1;",
+  "\u0020\u0020}",
+  "\u0020\u0020return 0;",
+  "}"
+]
+=======
+[
+  "export function count() {",
+  "\u0020\u0020const enabled = true;",
+  "",
+  "\u0020\u0020if (enabled) {",
+  "\u0020\u0020\u0020\u0020return 2;",
+  "\u0020\u0020}",
+  "\u0020\u0020return 0;",
+  "}"
+]
+>>>>>>> REPLACE
+GAMESTUDIO_DIFF_SUMMARY: Update count() to return 2.
+GAMESTUDIO_DIFF_END:{{DIFF_ID}}
+````

@@ -1,0 +1,11 @@
+bin/
+obj/
+settings.xml
+settings.xml.tmp
+browser-data/
+handoff-temp/
+artifacts/
+agents.xml
+agents.xml.bak
+agents.xml.*.tmp
+settings.xml.*.tmp

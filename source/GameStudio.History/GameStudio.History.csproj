@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup> 
+  <ItemGroup>
+    <Compile Remove=".Test/**/*.cs" />
+    <PackageReference Include="VCDiff" Version="5.0.0" />
+    <PackageReference Include="SharpCompress" Version="0.48.0" />
+    <None Update="ThirdParty/**/*" CopyToOutputDirectory="PreserveNewest" TargetPath="ThirdParty/GameStudio.History/%(Filename)%(Extension)" Pack="true" PackagePath="ThirdParty/GameStudio.History" />
+  </ItemGroup>
+</Project>

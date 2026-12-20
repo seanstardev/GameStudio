@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en" data-starting>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-src 'self'; worker-src blob:; connect-src 'none'">
+<title>GS - Studio Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b101a;--panel:#101825;--raised:#162132;--line:#253246;--text:#e6edf8;
+ --muted:#8e9fb8;--accent:#8ebdff;--purple:#b5a1ff;--green:#72d6b1;--shadow:0 18px 60px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 'Segoe UI',system-ui,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{border:1px solid var(--line);border-radius:9px;background:var(--raised);padding:7px 12px;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){background:#202e43;border-color:#435875}svg{width:18px;height:18px;flex:none;vertical-align:middle}
+.icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}.shell{height:100vh;display:grid;grid-template-rows:76px minmax(0,1fr)}
+.topbar{display:flex;align-items:center;gap:14px;padding:0 25px;border-bottom:1px solid var(--line);background:#101724}
+.brand{width:39px;height:39px;display:grid;place-items:center;border:1px solid #7c72b75c;border-radius:12px;
+ background:linear-gradient(140deg,#7260ac55,#2c638039);color:#c9c0ff;box-shadow:0 0 24px #9d84ff0c}.brand svg{width:22px;height:22px}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.9px;color:var(--muted)}
+.top-actions{margin-left:auto;display:flex;gap:9px;align-items:center}.primary{background:#28486e;border-color:#426997;color:#e3efff}
+.primary:hover:not(:disabled){background:#335b88}.pill{font-size:11px;display:inline-flex;align-items:center;gap:7px;
+ padding:4px 10px;border:1px solid var(--line);border-radius:30px;color:var(--muted);white-space:nowrap}
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:0}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.search-wrap{margin:22px 17px 15px;position:relative}.search-wrap svg{position:absolute;left:12px;top:12px;color:var(--muted);width:16px}
+input{background:#0b131f;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+#search{width:100%;padding-left:36px}input::placeholder{color:#71829d}.nav{overflow:auto;flex:1;padding:0 12px 20px;scrollbar-gutter:stable}
+.nav-group{margin-top:20px}.group-label{margin:0 9px 7px;color:#7187a4;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:650}
+.nav-item{width:100%;border:1px solid transparent;background:none;display:flex;text-align:left;gap:10px;padding:9px 10px;margin:3px 0;
+ border-radius:9px;align-items:flex-start}.nav-item:hover:not(:disabled){border-color:transparent;background:#1b283a}
+.nav-item svg{color:#8298b5;margin-top:3px;width:17px}.nav-item.active{background:#203550;border-color:#385776}
+.nav-item.active svg{color:var(--accent)}.nav-name{font-size:13px;font-weight:550;line-height:1.5}.nav-path{font-size:10px;color:var(--muted);word-break:break-word}
+.sidebar-footer{border-top:1px solid var(--line);padding:16px 21px;font-size:11px;color:var(--muted)}
+.status-row{display:flex;justify-content:space-between;gap:10px}
+.workspace{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}.docbar{min-height:61px;padding:12px 30px;display:flex;
+ align-items:center;gap:12px;border-bottom:1px solid var(--line);background:#0e1622}.breadcrumb{font:12px/1.5 Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.doc-actions{display:flex;gap:9px;margin-left:auto;align-items:center}.segments{display:flex;padding:3px;background:#080f19;border:1px solid var(--line);border-radius:9px}
+.segments button{border:0;background:none;font-size:11px;padding:4px 10px;border-radius:6px;color:var(--muted)}
+.segments button[aria-pressed=true]{background:#24364e;color:#e2eeff}.scroll{overflow:auto;flex:1;scrollbar-gutter:stable;scroll-behavior:smooth}
+.doc-layout{display:grid;grid-template-columns:minmax(0,940px) 250px;gap:28px;max-width:1360px;padding:35px 40px 80px;margin:auto}
+.document{min-width:0}.document-header{padding:20px 24px 22px;margin-bottom:30px;border:1px solid #34465f;border-radius:14px;overflow-wrap:anywhere;
+ background:var(--raised);box-shadow:0 4px 16px #0002}.document-header h1{font-size:28px;line-height:1.3;letter-spacing:-.7px;margin:12px 0}
+.metadata{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:12px;flex-wrap:wrap}.metadata .pill{font-size:10px}
+.attachment-placeholder{min-height:260px;display:grid;place-items:center;align-content:center;gap:16px;border:1px dashed #40536e;
+ border-radius:12px;background:var(--panel);color:var(--muted);text-align:center;padding:24px}.attachment-placeholder svg{width:112px;height:88px;color:#7d9bbd}
+.no-source{padding:24px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.template-frame{display:block;width:100%;height:62vh;min-height:320px;max-height:680px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.fault-scan-status{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5}.fault-report{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.8 'Segoe UI',sans-serif;
+ padding:20px;border:1px solid #63523a;border-radius:10px;background:#231d1644;color:#f0d6af}.fault-details{margin:22px 0;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.fault-details summary{cursor:pointer;color:var(--muted)}.fault-details dt{color:var(--muted);font-size:12px;margin-top:14px}.fault-details dd{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fault-source-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.fault-source-controls span{color:var(--muted);font-size:12px}.fault-note{color:var(--muted);font-size:12px;margin:16px 0}
+.fault-loading{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:13px}.prose .fault-loading p{margin:0}
+.apply-spinner.fault-spinner{width:20px;height:20px;flex:none}
+.prose{font-size:14px;line-height:1.85;color:#c6d3e6;overflow-wrap:anywhere}.prose h1{font-size:27px}.prose h2{font-size:21px}
+.prose h3{font-size:17px}.prose h4{font-size:15px}.prose h1,.prose h2,.prose h3,.prose h4{color:#e8effb;line-height:1.4;
+ letter-spacing:-.35px;margin:32px 0 13px;scroll-margin-top:24px}.prose h2{padding-top:12px;border-top:1px solid var(--line)}
+.prose p{margin:0 0 17px}.prose strong{color:#e7eef9;font-weight:650}.prose ul,.prose ol{padding-left:23px;margin:10px 0 22px}
+.prose li{padding-left:4px;margin:7px 0}.prose a{color:var(--accent);text-decoration:none;border-bottom:1px solid #8ebdff44}
+.prose a:hover{border-color:var(--accent)}code{font:12px/1.65 Consolas,'Cascadia Code',monospace;color:#b8d7ff;background:#1b2a3e;
+ border:1px solid #2d405a70;border-radius:4px;padding:1px 5px}.code-wrap{border:1px solid #2b3c55;border-radius:10px;background:#09121e;margin:19px 0 25px;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 14px;background:#142031;border-bottom:1px solid #25344a;
+ color:#7f98b8;font:10px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1px}
+.code-head .copy-code{display:grid;place-items:center;width:28px;height:28px;padding:0;line-height:0;border-radius:6px}
+.code-head .copy-code svg{width:16px;height:16px}
+pre{margin:0;overflow:auto;padding:18px 20px;tab-size:2}pre code{font-size:12px;white-space:pre;background:none;border:0;padding:0;color:#bfd0e6}
+
+.raw{font:12px/1.8 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c0d1e8;border:1px solid var(--line);border-radius:10px;background:#09121e}
+blockquote{margin:18px 0;padding:13px 18px;border-left:3px solid #758fcc;border-radius:0 8px 8px 0;background:#17243a;color:#c2d3ef}
+blockquote p:last-child{margin-bottom:0}.table-wrap{overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:#dce8fa;background:#152236;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start;position:sticky;top:24px;max-height:calc(100vh - 235px);
+ overflow:auto;font-size:13px;padding:16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);scrollbar-gutter:stable}
+.toc-title{font-size:12px;font-weight:650;color:var(--text);padding:0 10px 10px}.toc-group{margin:14px 10px 7px;padding-top:12px;
+ border-top:1px solid var(--line);color:#b1c2da;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.7px}
+.toc a{display:block;color:#b9c9df;text-decoration:none;padding:8px 10px;margin:2px 0;border-radius:7px;line-height:1.5;overflow-wrap:anywhere}
+.toc a:hover{color:var(--text);background:#203550}.toc a.sub{padding-left:20px;font-size:12px}.toc a.doc{font-weight:600;color:#dce9fb}
+.toc .toc-path{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}.toc details summary{cursor:pointer;padding:9px 10px;color:#b1c2da;font-size:12px}
+.fault-index input{display:block;width:100%;font-size:12px;padding:8px;margin-bottom:12px}.fault-index a[aria-current="page"]{background:#203550;color:var(--text);outline:1px solid #46658b}
+.fault-index .fault-index-empty{font-size:12px;color:var(--muted);padding:10px}.fault-index .fault-index-more{width:100%;font-size:12px;margin-top:8px}
+.scroll.fault-scroll{min-height:0;overflow:hidden;scrollbar-gutter:auto}
+.empty{display:flex;align-items:center;justify-content:center;min-height:100%;padding:40px}.welcome{max-width:540px;width:100%;text-align:center}
+.welcome-art{display:grid;place-items:center;width:80px;height:80px;margin:0 auto 25px;border:1px solid #7664ad66;border-radius:23px;
+ background:linear-gradient(140deg,#8b73c433,#3573a822);box-shadow:0 15px 70px #647bce10;color:#b9b7ff}.welcome-art svg{width:36px;height:36px}
+.welcome h1{font-size:32px;letter-spacing:-1px;line-height:1.3;margin:12px 0}.welcome p{color:var(--muted);font-size:14px;line-height:1.9}
+.welcome button{margin:15px 0 25px;padding:10px 20px}
+
+.welcome .note{font-size:11px;margin-top:19px}
+.notice{background:#253049;border-bottom:1px solid #3b4e6e;color:#cfddf1;padding:9px 28px;font-size:12px;display:none}
+.notice.error{background:#38242b;border-color:#65414a;color:#f3bbc5}.notice.visible{display:block}.no-results{padding:28px 10px;color:var(--muted);font-size:12px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;transition:.18s;
+ background:#233751;color:#e5f0ff;border:1px solid #456383;box-shadow:var(--shadow);border-radius:10px;padding:10px 18px;z-index:20;font-size:12px}
+.toast.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}.scrim{display:none}
+@media(min-width:1700px){.doc-layout{padding-top:45px}}
+@media(max-width:1100px){.toc{display:none}.doc-layout{display:block;max-width:980px;padding:30px}}
+
+@media(max-width:760px){.shell{grid-template-rows:67px minmax(0,1fr)}.topbar{padding:0 15px;gap:10px}.brand{width:33px;height:33px}
+ .eyebrow{display:none}.layout{grid-template-columns:1fr}.sidebar{display:none}
+ .mobile-menu{display:inline-flex}.sidebar.open{display:flex;position:fixed;left:0;top:48px;bottom:0;width:min(310px,88vw);z-index:11;box-shadow:var(--shadow)}
+ .scrim.open{display:block;position:fixed;inset:48px 0 0;background:#0008;z-index:10}.docbar{padding:10px 16px;gap:7px}
+ .breadcrumb{font-size:10px}.doc-actions{gap:5px}.doc-layout{padding:23px 22px 60px}.document-header{padding:17px 18px 19px}.document-header h1{font-size:24px}
+ .welcome h1{font-size:27px}.empty{padding:25px}.top-actions{gap:5px}.top-actions button{font-size:11px;padding:7px 9px}
+ .prose{font-size:13px}pre{padding:14px}.notice{padding:9px 18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-height:650px){.search-wrap{margin-top:10px;margin-bottom:8px}}
+.colour-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-left:auto;font:12px/16px "Segoe UI",sans-serif}
+.colour-run{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 28%,transparent);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.colour-project{--tone:#99c5ff}.colour-resource{--tone:#d1afff}.colour-format{--tone:#f2c779}.colour-screenshot{--tone:#89d9ac}.colour-task{--tone:#f2afc5}
+.code-wrap .colour-run,.raw .colour-run{padding:0;box-shadow:none;border-radius:1px}
+.colour-switch{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer}
+.colour-switch:has(input:checked){color:var(--tone);border-color:color-mix(in srgb,var(--tone) 40%,transparent);background:color-mix(in srgb,var(--tone) 9%,transparent)}
+.colour-switch svg{width:16px;height:16px}
+.colour-switch input{width:13px;height:13px;padding:0;margin:0;accent-color:var(--tone);cursor:pointer}
+
+@media(max-width:760px){.doc-actions{flex-wrap:wrap;justify-content:flex-end}.docbar{flex-wrap:wrap}.breadcrumb{flex-basis:100%}}
+/* LOADING_STYLE */
+/* EXPLORER_CSS */
+</style>
+</head>
+<body class="needs-folder">
+<div id="explorer-loading" role="status" aria-live="polite" hidden>
+ <div><!-- LOADING_GRAPHIC --><span id="loading-label"></span></div>
+</div>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<!-- STUDIO_ICONS -->
+</defs></svg>
+<div class="shell">
+ <header class="topbar">
+  <button class="icon mobile-menu" id="menu" title="Toggle document index" aria-label="Toggle document index" aria-expanded="false"><svg><use href="#menu-icon"/></svg></button>
+  <div class="brand"><!-- PE_LOGO --></div>
+
+
+ <div id="areas">
+  <strong id="log-scope"></strong>
+  <div class="project-switch"><span>Project</span>
+   <button id="project" popovertarget="project-picker" aria-label="Select a project">Select a project</button>
+   <div id="project-picker" popover aria-label="Projects" role="group"></div>
+  </div>
+  <div id="open-tabs" hidden></div>
+ </div>
+  <div class="top-actions">
+   <button class="icon" id="forget" title="Forget repository folder" aria-label="Forget repository folder"><svg aria-hidden="true"><use href="#unplug-icon"/></svg></button>
+   <button class="icon" id="refresh" title="Refresh documents" aria-label="Refresh documents" disabled><svg><use href="#refresh-icon"/></svg></button>
+  </div>
+ </header>
+ <section id="folder-start" aria-labelledby="folder-heading">
+  <div class="repository-start">
+   <h1 id="folder-heading">Open repository</h1>
+   <p id="folder-help">Select the folder containing <strong>GameStudio.sln</strong>.</p>
+   <div id="page-folder" hidden>
+    <svg aria-hidden="true"><use href="#folder"/></svg>
+    <bdi id="folder-path" dir="ltr"></bdi>
+    <button class="icon" id="copy-folder" title="Copy folder path" aria-label="Copy folder path"><svg aria-hidden="true"><use href="#copy-icon"/></svg></button>
+   </div>
+   <div class="repository-actions">
+    <button class="primary" id="connect-start"><svg aria-hidden="true"><use href="#folder"/></svg><span id="start-label">Browse…</span></button>
+    <button id="choose-other" hidden>Browse…</button>
+   </div>
+   <p id="folder-status" role="status"></p>
+  </div>
+ </section>
+ <nav class="area-rail" aria-label="Explorer areas">
+   <button id="area-project"><svg aria-hidden="true"><use href="#folder"/></svg>Project</button>
+   <button id="request"><svg aria-hidden="true"><use href="#chat-icon"/></svg>Prompt</button>
+   <button id="reference"><svg aria-hidden="true"><use href="#book"/></svg>Reference</button>
+   <button id="diagnostics"><svg aria-hidden="true"><use href="#diagnostics-icon"/></svg>Diagnostics</button>
+  </nav>
+ <div class="layout">
+  <aside class="toc" id="fault-browser" aria-label="Workspace rejection logs"></aside>
+  <aside class="sidebar" id="sidebar" aria-label="Document index">
+   <div class="search-wrap"><svg aria-hidden="true"><use href="#search-icon"/></svg><input id="search" type="search" placeholder="Find a document…" aria-label="Find a document" autocomplete="off"></div>
+   <nav class="nav" id="nav" aria-label="Agent documents"><div class="no-results">Open a repository to inspect documents.</div></nav>
+   <footer class="sidebar-footer"><div class="status-row"><span id="file-count">No pages</span><span id="sync-time">No repository</span></div><div id="fault-scan-status" class="fault-scan-status" hidden></div>
+</footer>
+  </aside>
+  <div id="resize-nav"></div>
+  <div class="scrim" id="scrim"></div>
+  <main class="workspace">
+   <div class="notice" id="notice" role="status"></div>
+   <div class="docbar" id="docbar" hidden>
+    <div class="document-location">
+     <div id="page-history" role="group" aria-label="Page history" hidden>
+      <button id="page-back" aria-label="Back" aria-keyshortcuts="Alt+ArrowLeft" disabled><svg aria-hidden="true"><use href="#nav-arrow"/></svg></button>
+      <button id="page-forward" aria-label="Forward" aria-keyshortcuts="Alt+ArrowRight" disabled><svg aria-hidden="true"><use href="#nav-arrow"/></svg></button>
+     </div>
+     <span class="breadcrumb" id="breadcrumb"></span>
+    </div>
+    <div id="page-menu" popover><button id="open-new-tab">Open in new tab</button></div>
+    <div class="doc-actions">
+     <div class="segments" id="fault-modes" role="group" aria-label="Fault display"></div>
+     <div class="segments" role="group" aria-label="Document display">
+     <button id="view-mode" hidden>View</button><button id="read-mode" aria-pressed="true">Read</button><button id="raw-mode" aria-pressed="false">Raw</button>
+    </div><button class="icon" id="colour-key" aria-label="Highlights" aria-pressed="true" title="Highlights"><svg aria-hidden="true"><use href="#highlighter"/></svg></button><button class="icon" id="copy" title="Copy original document" aria-label="Copy original document"><svg aria-hidden="true"><use href="#copy-icon"/></svg></button></div>
+   </div>
+<header class="document-header" aria-label="Studio Explorer document details"><div class="eyebrow" id="doc-category"></div><h1 id="doc-title"></h1><div class="metadata" id="metadata"></div><div class="colour-legend" id="colour-legend" role="group" hidden aria-label="Highlight categories"></div></header>
+   <div class="reader-panes">
+   <div class="scroll" id="scroll">
+    <section class="empty" id="welcome"><div class="welcome">
+     <p id="welcome-note">Choose a document from the index.</p>
+    </div></section>
+    <div class="doc-layout" id="doc-layout" hidden><article class="document">
+     <div class="prose" id="content"></div>
+    </article></div>
+   </div>
+   <aside class="toc" id="toc" aria-label="On this page" hidden></aside>
+   </div>
+   <section id="sim-panel" hidden aria-label="Prompt simulator">
+    <div id="prompt-resize" role="separator" aria-label="Prompt editor height" aria-orientation="horizontal" tabindex="0" aria-controls="prompt-input" title="Drag to resize the prompt editor"></div>
+    <div id="sim-options">
+     <div class="prompt-heading baseline-row"><svg aria-hidden="true"><use href="#chat-icon"/></svg>Prompt<span class="prompt-project baseline-row"><svg aria-hidden="true"><use href="#joystick"/></svg><span id="prompt-game"></span></span></div>
+     <label title="Scenario"><span class="option-caption"><svg aria-hidden="true"><use href="#runner" stroke-width="2.35"/></svg></span> <select id="scenario-kind" aria-label="Scenario"><option value="create">Create game</option><option value="port">Port prototype</option></select></label>
+     <label id="sim-format" title="Patch format"><span class="option-caption"><svg aria-hidden="true"><use href="#file-diff"/></svg></span><select id="source-format" aria-label="Patch format" hidden><option value="aider">Aider</option><option value="aider-explicit">Aider Explicit</option><option value="v4a">V4A</option></select></label>
+     <button type="button" id="clear-prompt" title="Clear prompt text and added attachments">Clear all</button>
+     <div id="prompt-summary" hidden>
+      <span id="prompt-action"></span>
+      <button id="return-chat"><svg aria-hidden="true"><use href="#chat-icon"/></svg>Chat message</button>
+     </div>
+    </div>
+    <div id="composer">
+     <div id="prompt-input">
+     <div id="sim-details">
+    <div id="example-fields"><label for="example-task">Example task</label><textarea id="example-task" aria-label="Example task">Improve the example game using the supplied project.</textarea>
+    </div>
+      <button id="starting-card" hidden>
+       <svg aria-hidden="true"><use href="#code"/></svg>
+       <span><strong>Starting point</strong><bdi id="starting-name"></bdi><small>Included with Create game</small></span>
+      </button>
+     </div>
+     <div id="draft-slot">
+     <div id="draft-row"><div id="draft-strip"></div><button id="clear-samples">Clear</button></div>
+     </div>
+     </div>
+     <div id="sim-footer">
+      <div id="attachments-slot" role="group" aria-label="Attachments">
+       <svg class="attachment-mark" aria-hidden="true"><use href="#paperclip"/></svg>
+     <div id="examples">
+      <button id="add-game">Game</button>
+      <div class="snap-split">
+       <button id="add-snap" title="Add a new sample snapshot">Snap</button>
+       <button id="snap-picker" popovertarget="snap-list" aria-label="Choose a sample snapshot" title="Choose a sample snapshot"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      </div>
+      <div id="snap-list" popover aria-label="Sample snapshots"></div>
+      <div class="resource-choice"><span>Resource<svg aria-hidden="true"><use href="#chevron"/></svg></span><select id="add-resource" aria-label="Add sample resource"><option value="" disabled selected>Choose a resource</option></select></div>
+     </div>
+      </div>
+      <div id="post-modes" role="group" aria-label="Preview actions">
+       <button data-mode="prompt"><span>Ask agent</span></button>
+       <button data-mode="change"><span>Request changes</span></button>
+      </div>
+     </div>
+    </div>
+    <div id="prompt-overlay" hidden>
+     <div class="prompt-lock"><div id="preview-action"></div>
+     <button id="edit-prompt"><svg aria-hidden="true"><use href="#pencil"/></svg>Edit prompt</button></div>
+    </div>
+   </section>
+  </main>
+ </div>
+</div>
+<dialog id="game-preview" aria-labelledby="preview-title">
+ <header>
+  <strong id="preview-title"></strong>
+  <div class="segments" role="group" aria-label="Preview display">
+   <button data-display="view" autofocus>View</button><button data-display="read">Read</button><button data-display="raw">Raw</button>
+  </div>
+  <button id="preview-close" class="icon" aria-label="Close preview" title="Close preview"><svg fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#clear"/></svg></button>
+ </header>
+ <div id="preview-view"></div>
+ <pre class="document raw" id="preview-source" hidden></pre>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+// Studio Explorer is this single file. Documents remain in their authoritative locations.
+const REFRESH_MS = 2000;
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const $ = id => document.getElementById(id);
+function newExampleRoutingId(){return 'diff-'+crypto.randomUUID().replaceAll('-','');}
+const state = {root:null, remembered:null, selected:null, raw:false, scanning:false, epoch:0, lastError:'', colourKey:true,
+
+ exampleId:newExampleRoutingId()};
+const LOG_PATH='source/GameStudio.Content/Workspace/logs';
+const CAPTURED_PATH='@captured-faults';
+const faults={root:null,run:0,items:new Map(),order:[],limit:50,timer:null,idle:null,iterator:null,pending:[],seen:new Set(),scanning:false,
+ busy:false,lastAction:'read',skipped:0,read:0,bytesRead:0,lastInput:0,selection:null,query:'',examined:0};
+let faultWorker=null,faultJob=null,faultSequence=0;
+const faultJobs=[];
+let toastTimer;
+const icon = name => '<svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#'+name+'"/></svg>';
+document.querySelectorAll('svg:not(.symbols,.apply-spinner)').forEach(el => {
+ el.setAttribute('fill','none');el.setAttribute('stroke','currentColor');el.setAttribute('stroke-width','1.5');
+ el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
+});
+/* EXPLORER_LOADING */
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600);}
+function notice(message,error=false){$('folder-status').textContent=message;$('notice').textContent=message;$('notice').className='notice'+(message?' visible':'')+(error?' error':'');}
+function escapeHtml(value){return value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function database(){
+ return new Promise((resolve,reject)=>{const request=indexedDB.open('studio-explorer',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('preferences');
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+}
+async function preference(action,key,value){
+ const db=await database();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('preferences',action==='get'?'readonly':'readwrite');const store=tx.objectStore('preferences');
+  const request=action==='get'?store.get(key):action==='delete'?store.delete(key):store.put(value,key);let result;
+  request.onsuccess=()=>{result=request.result;};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });}finally{db.close();}
+}
+async function directoryAt(root,path){let folder=root;for(const part of path.split('/'))folder=await folder.getDirectoryHandle(part);return folder;}
+function classification(path){
+ if(path==='agent-reference.txt')return {group:'Reference',title:'Game Studio reference',kind:'Shared reference',icon:'book'};
+ if(path.startsWith('Prompt/'))return {group:'Request templates',title:({'project-prompt.txt':'Project request','create-game-prompt.txt':'Create game task','port-game-prompt.txt':'Port game task'})[path.split('/').pop()]||titleFromPath(path),kind:'Source template',icon:'text-file'};
+ if(path.startsWith('Patch/'))return {group:'Patch formats',title:path.endsWith('v4a.txt')?'V4A · apply_patch':path.endsWith('aider.txt')?'Aider · literal encoding':path.endsWith('aider-explicit.txt')?'Aider Explicit · line arrays':path.endsWith('aider-common.txt')?'Aider family · shared rules':titleFromPath(path),kind:'Format guide',icon:'file-diff'};
+ return {group:'Other documents',title:titleFromPath(path),kind:'Source document',icon:path.toLowerCase().endsWith('.txt')?'text-file':'file'};
+}
+function titleFromPath(path){return path.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');}
+async function collect(folder,prefix='',result=[]){
+ for await(const [name,handle] of folder.entries()){
+  const path=prefix+name;
+  if(path==='Prompt/resource-prompt.txt')continue;
+  if(handle.kind==='directory')await collect(handle,path+'/',result);
+  else if(/\.(txt|md|json)$/i.test(name)){
+   result.push(await referenceDocument(path,await handle.getFile()));
+  }
+ }
+ return result;
+}
+// Discovery stops at the patches array. One chunk may read ahead; patch arrays are never parsed or retained.
+function faultReaderWorker(){
+ const CHUNK=16384,HEADER_LIMIT=1048576,LOG_LIMIT=8*1024*1024;
+ function scanPrefix(text,s){
+  for(;s.index<text.length;s.index++){
+   const c=text[s.index];
+   if(s.string){
+    if(s.escape){s.escape=false;continue;}if(c==='\\'){s.escape=true;continue;}
+    if(c==='"'){s.string=false;if(s.keyString){s.key=JSON.parse(text.slice(s.keyStart,s.index+1));s.keyString=false;s.expectKey=false;}}
+    continue;
+   }
+   if(/\s/.test(c))continue;
+   if(s.patchValue){if(c!=='[')throw new Error('The recorded patches value is not an array.');return s.keyStart;}
+   if(c==='"'){s.string=true;s.keyString=s.depth===1&&s.expectKey;if(s.keyString)s.keyStart=s.index;continue;}
+   if(c===':'&&s.depth===1&&s.key==='patches'){s.patchValue=true;continue;}
+   if(c==='{'||c==='['){s.depth++;if(s.depth===1)s.expectKey=true;}
+   else if(c==='}'||c===']'){s.depth--;if(s.depth===0)throw new Error('The rejection record has no patches array.');}
+   else if(c===','&&s.depth===1){s.expectKey=true;s.key=null;}
+  }
+  return -1;
+ }
+ self.onmessage=async event=>{
+  const {id,action,handle}=event.data;
+  let bytesRead=0;
+  try{
+   const file=handle instanceof Blob?handle:await handle.getFile();if(file.size>LOG_LIMIT)throw new Error('Log exceeds the native 8 MiB record limit.');
+   if(action==='source'){
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    let patches=null;
+    try{
+     const record=JSON.parse(text);
+     if(Array.isArray(record.patches))patches=record.patches.slice(0,16);
+    }catch{/* Keep the original log readable even if its tail is incomplete. */}
+    self.postMessage({id,result:{text,patches,size:file.size}});return;
+   }
+   let text='',bytes=0;const decoder=new TextDecoder('utf-8',{fatal:true});
+   const scan={index:0,depth:0,string:false,escape:false,expectKey:false,keyString:false,key:null,keyStart:0,patchValue:false};
+   while(bytes<file.size&&bytes<HEADER_LIMIT){
+    const end=Math.min(bytes+CHUNK,file.size,HEADER_LIMIT);
+    text+=decoder.decode(await file.slice(bytes,end).arrayBuffer(),{stream:end<file.size});bytes=end;bytesRead=bytes;
+    const patchStart=scanPrefix(text,scan);if(patchStart<0)continue;
+    const header=JSON.parse(text.slice(0,patchStart).replace(/,\s*$/,'')+'}');
+    if(header.format!=='scg.rejected-patch.v1'||header.category!=='diff-rejected'||typeof header.report!=='string'){
+     self.postMessage({id,result:{ignored:true,bytesRead:bytes}});return;
+    }
+    self.postMessage({id,result:{header,patchStart,bytesRead:bytes,size:file.size}});return;
+   }
+   throw new Error(bytes>=HEADER_LIMIT?'Rejection metadata exceeds the 1 MiB discovery limit.':'Incomplete rejection metadata.');
+  }catch(error){self.postMessage({id,error:error.message,bytesRead});}
+ };
+}
+function pumpFaultJobs(){
+ if(faultJob||!faultJobs.length)return;
+ if(!faultWorker){
+  const url=URL.createObjectURL(new Blob(['('+faultReaderWorker.toString()+')()'],{type:'text/javascript'}));
+  try{faultWorker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+  faultWorker.onmessage=event=>{const job=faultJob;if(!job||event.data.id!==job.id)return;faultJob=null;
+   if(event.data.error){const error=new Error(event.data.error);error.bytesRead=event.data.bytesRead||0;job.reject(error);}else job.resolve(event.data.result);pumpFaultJobs();};
+  faultWorker.onerror=()=>{const error=new Error('The log reader worker failed.');faultWorker?.terminate();faultWorker=null;
+   const jobs=[faultJob,...faultJobs.splice(0)];faultJob=null;for(const job of jobs)job?.reject(error);};
+ }
+ faultJob=faultJobs.shift();faultWorker.postMessage({id:faultJob.id,action:faultJob.action,handle:faultJob.handle});
+}
+async function readFaultLog(action,handle,priority=false){
+ if(handle.hostKey)handle=await readHostedFile(handle.hostKey,handle.name);
+ return new Promise((resolve,reject)=>{
+ const job={id:++faultSequence,action,handle,resolve,reject};if(priority)faultJobs.unshift(job);else faultJobs.push(job);
+ try{pumpFaultJobs();}catch(error){const failed=[faultJob,...faultJobs.splice(0)];faultJob=null;faultWorker?.terminate();faultWorker=null;for(const item of failed)item?.reject(error);}
+});}
+function cancelFaultTimer(){clearTimeout(faults.timer);faults.timer=null;if(faults.idle!==null&&window.cancelIdleCallback)cancelIdleCallback(faults.idle);faults.idle=null;}
+function resetFaults(){
+ cancelFaultTimer();faults.run++;faultWorker?.terminate();faultWorker=null;
+ const jobs=[faultJob,...faultJobs.splice(0)];faultJob=null;for(const job of jobs)job?.reject(new Error('Repository access changed.'));
+ faults.root=null;faults.items.clear();faults.order=[];faults.pending=[];faults.iterator=null;faults.seen.clear();faults.selection=null;
+ faults.scanning=false;faults.busy=false;faults.limit=50;faults.skipped=0;faults.read=0;faults.bytesRead=0;faults.examined=0;
+ faults.query='';faults.type='';
+ $('fault-browser').replaceChildren();
+ $('fault-scan-status').hidden=true;$('fault-scan-status').textContent='';
+ if(isCapturedPage()){state.selected=null;updateAreas();renderDocument(null);}
+}
+function isCapturedPage(){return state.selected===CAPTURED_PATH||!!state.selected?.startsWith('@captured/');}
+function capturedHome(){return {path:CAPTURED_PATH,title:'Captured faults ('+faults.items.size+')',group:'Captured faults',icon:'file',capturedIndex:true};}
+function faultInputRecent(){return faults.lastInput>0&&performance.now()-faults.lastInput<750;}
+function updateFaultLoading(){
+ updateFaultPrompt();
+ const spinner=$('fault-home-spinner');if(spinner)spinner.toggleAttribute('hidden',!faults.scanning||document.hidden||faultInputRecent());
+ const status=$('fault-home-status');if(status)status.textContent=faults.scanning&&faultInputRecent()
+  ?'Paused during input · '+faults.items.size+' loaded':$('fault-scan-status').textContent;
+ const empty=$('fault-browser').querySelector('.fault-index-empty');if(empty&&!faults.query&&!faults.type)empty.textContent=faults.scanning?'Looking for captured faults…':'No captured faults loaded.';
+}
+function faultProgress(){return faults.enumerated
+ ?'Loading fault records · '+faults.items.size+' loaded · '+faults.pending.length+' awaiting read'+(faults.skipped?' · '+faults.skipped+' skipped':'')
+ :'Discovering logs · '+faults.examined+' filenames checked · '+faults.seen.size+' rejection logs found · '+faults.items.size+' loaded';}
+function faultScanStatus(message){const el=$('fault-scan-status');el.hidden=!isCapturedPage();el.textContent=message;el.title=explorer.logPath||'Workspace/logs';updateFaultLoading();}
+function updateFaultNavigation(){
+ if(document.hidden)return;
+ const name=$('nav').querySelector('[data-document="'+CAPTURED_PATH+'"] .nav-name');if(name)name.textContent=capturedHome().title;
+ if(state.selected===CAPTURED_PATH){$('doc-title').textContent=capturedHome().title;updateFaultPrompt();}
+ if(isCapturedPage())renderFaultIndex(true);
+}
+function scheduleFaultScan(){
+ if(!faults.scanning||faults.busy||faults.timer!==null||faults.idle!==null||document.hidden||!faults.root)return;
+ const discovering=faults.iterator!==null&&!faults.enumerated&&(!faults.pending.length||faults.lastAction==='read');
+ faults.timer=setTimeout(()=>{faults.timer=null;
+  const run=()=>{faults.idle=null;void faultScanStep();};
+  if(window.requestIdleCallback)faults.idle=requestIdleCallback(run);else faults.timer=setTimeout(()=>{faults.timer=null;run();},0);
+ },discovering?100:1000);
+}
+function startFaultScan(){
+ const root=explorer.hostLogs||state.root;
+ if(!root)return;
+ resetFaults();faults.root=root;
+ faults.scanning=true;faults.iterator=null;faults.pending=[];faults.seen=new Set();faults.enumerated=false;faults.lastAction='read';
+ faults.skipped=0;faults.examined=0;
+ faultScanStatus(faultProgress());scheduleFaultScan();
+}
+function finishFaultScan(){
+ faults.scanning=false;
+ faultScanStatus(faults.items.size+' captured fault records'+(faults.skipped?' · '+faults.skipped+' logs skipped':'')+' · scan complete');updateFaultNavigation();
+}
+async function faultScanStep(){
+ if(document.hidden||!faults.scanning||faults.busy||faults.root!==(explorer.hostLogs||state.root))return;
+ if(state.scanning||faultInputRecent()||navigator.scheduling?.isInputPending?.()){updateFaultLoading();scheduleFaultScan();return;}
+ const run=faults.run;faults.busy=true;
+ try{
+  if(!faults.iterator&&!faults.enumerated){
+   const folder=explorer.hostLogs||await directoryAt(faults.root,explorer.logPath||LOG_PATH);if(run!==faults.run)return;faults.iterator=folder.entries();
+  }
+  if(!faults.enumerated&&(!faults.pending.length||faults.lastAction==='read')){
+   const began=performance.now();
+   for(let count=0;count<64;count++){
+    const next=await faults.iterator.next();if(run!==faults.run)return;
+    if(next.done){faults.enumerated=true;faults.iterator=null;break;}
+    faults.examined++;
+    const [name,handle]=next.value;
+    if(handle.kind==='file'&&/^log-rejected-\d{8}-\d{6}-\d{3}-[a-f0-9]{32}\.txt$/i.test(name)){
+     faults.seen.add(name);faults.pending.push({name,handle});
+    }
+    if(performance.now()-began>=8)break;
+   }
+   faults.pending.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);faults.lastAction='enumerate';
+  }else if(faults.pending.length){
+   const {name,handle}=faults.pending.pop();faults.read++;const result=await readFaultLog('header',handle);if(run!==faults.run)return;
+   faults.bytesRead+=result.bytesRead||0;faults.lastAction='read';
+   if(!result.ignored){
+    const item={path:'@captured/'+name,name,handle,patchStart:result.patchStart,size:result.size,
+     capturedFault:true,group:'Captured faults',icon:'file'};
+    indexFault(item,result.header);
+    faults.items.set(item.path,item);faults.order.push(item);faults.order.sort((a,b)=>b.name.localeCompare(a.name));updateFaultNavigation();
+   }else faults.skipped++;
+  }
+  faultScanStatus(faultProgress());
+  if(faults.enumerated&&!faults.pending.length)finishFaultScan();
+ }catch(error){
+  if(run!==faults.run)return;
+  faults.bytesRead+=error.bytesRead||0;
+  if(!faults.iterator&&!faults.enumerated){faults.scanning=false;faultScanStatus(error.name==='NotFoundError'?'Captured faults: logs folder not found':'Captured faults: '+error.message);}
+  else{faults.skipped++;faults.lastAction='read';faultScanStatus(faults.items.size+' captured faults · '+faults.skipped+' logs skipped');}
+ }finally{if(run===faults.run){faults.busy=false;scheduleFaultScan();}}
+}
+function findDocument(path){
+ if(path===CAPTURED_PATH)return capturedHome();
+ if(faults.items.has(path))return faults.items.get(path);
+ return explorer.pages.get(path);
+}
+/* EXPLORER_RUNTIME */
+/* EXPLORER_CHECKS */
+/* EXPLORER_PROJECTS */
+/* EXPLORER_PICKER */
+function packetPreviews(project){
+ const files=project.references;
+ const mode=promptState.mode;
+ const format=$('source-format').value;
+ const get=path=>{
+  const file=files.find(file=>file.path===path);
+  if(!file)throw new Error('Preview source missing: '+path);
+  return file.text;
+ };
+ const uploadId=exampleUpload.slice(0,12);
+ const intent=mode==='project'?promptState.intent:'change';
+ const id=mode==='project'?state.exampleId:null;
+ const prototypes=samplePrototype();
+ const docs=project.docs;
+ const task=$('example-task').value;
+ const source=includesProject()?previewSource(project,uploadId):null;
+ const prototype=intent==='port'?{name:'starting-point-'+uploadId+(prototypes.length===1?'.html':'.zip'),
+  entries:prototypes.map(file=>file.name)}:null;
+ const extraFiles=optionalSamples().flatMap(item=>item.game?(mode==='prompt'&&source?
+  [{name:source.filename,text:source.text,projectSource:true,size:source.bytes,lines:source.lines}]:[]):item.files.map(file=>({...file,indexLabel:draftLabel(item)})));
+ validateExample(mode,intent,task,extraFiles);
+ const extras=extraFiles.map(file=>file.name);
+ const trace={extraKinds:extraFiles.map(file=>file.snap?'screenshot':file.projectSource?'project':'resource')};
+ const packet=composeRequest({
+  mode,task,format,id,uploadId,prototype,extras,screenshot:false,
+  template:mode==='prompt'?null:get('Prompt/project-prompt.txt'),
+  creation:intent==='change'?null:get('Prompt/'+(intent==='create'?'create-game-prompt.txt':'port-game-prompt.txt')),
+  syntax:mode==='project'?get('Patch/'+format+'.txt'):null,
+  common:mode==='project'&&format!=='v4a'?get('Patch/aider-common.txt'):null,
+  inventory:project.inventory??=projectInventory(docs),
+  sources:source?[{name:source.filename,bytes:source.bytes??=sizeOf(source.text)}]:[]
+ },trace);
+ const result=[];
+ function add(path,title,text,other={}){
+  result.push({path:'@request/'+path,title,name:title,text,kind:'Example identifiers',
+   routingId:id,group:'Agent reading order',size:other.size??(typeof text==='string'?sizeOf(text):null),
+   modified:Math.max(...files.map(file=>file.modified)),icon:other.projectSource?'project-bundle':path.endsWith('.txt')?'text-file':'file',...other});
+ }
+ add('01-chat.md','Chat message',packet.launch,{icon:'chat-icon',ranges:trace.launch,base:mode==='project'?'project':null});
+ if(mode!=='prompt')add('02-instruction.txt',packet.files[0],packet.instructions,{ranges:trace.instructions,base:'project'});
+ if(mode==='project')add('03-project.txt',source.filename,source.text,{projectSource:true,size:source.bytes,lines:source.lines});
+ if(prototype){
+  const single=prototypes.length===1,raw=single?prototypes[0].text:null;
+  add('04-starting-point.'+(single?'html':'zip'),prototype.name,raw,
+   {htmlAttachment:raw!==null,binaryAttachment:raw===null,prototypeFiles:prototypes,icon:single?'code':'archive-file'});
+ }
+ for(const file of extraFiles){
+  const path=file.projectSource?'03-project.txt':'sample-'+file.name;
+  add(path,file.name,file.text??null,{indexLabel:file.indexLabel,kind:file.snap?'Sample snap':file.projectSource?'Project source':'Sample resource',
+   projectSource:file.projectSource,size:file.size??(file.text!=null?sizeOf(file.text):null),lines:file.lines,url:file.url,media:file.media,htmlAttachment:file.htmlAttachment,imagePlaceholder:file.imagePlaceholder||!!file.placeholder,placeholder:file.placeholder,snap:file.snap,icon:file.snap?'camera':file.projectSource?'project-bundle':'resource-icon'});
+ }
+ const attachments=result.slice(1);
+ validateExample(mode,intent,task,attachments);
+ if(attachments.length!==packet.files.length||attachments.some((entry,i)=>entry.name!==packet.files[i]))
+  throw new Error('Attachment list differs from the request manifest.');
+ return result;
+}
+$('example-task').oninput=()=>updateClearPrompt();
+let checking;
+function refresh(manual=false){
+ if(!checking)checking=checkInputs(manual).finally(()=>{checking=null;});
+ if(manual)return trackLoading('Refreshing files…',checking);
+ return checking;
+}
+async function checkInputs(manual){
+ if(!state.root&&!explorer.hostLogs)return;
+ state.scanning=true;document.body.classList.add('busy');const epoch=state.epoch;
+ try{
+  const permission=state.root?await state.root.queryPermission({mode:'read'}):'granted';
+  if(epoch!==state.epoch)return;
+  if(permission!=='granted'){
+   state.remembered=state.root;resetFaults();state.root=null;clearProjects();setConnected(false);notice('Allow read access to reopen this repository.',true);return;
+  }
+  if(isCapturedPage()&&!explorer.entering){if(manual)openDiagnostics();return;}
+  if(projectView())return await reloadSelected();
+  if(!state.root||explorer.loading)return;
+  await scanProjects(state.root,epoch);
+  if(epoch!==state.epoch)return;
+  state.lastError='';
+  setConnected(true);
+  await openRoute();
+ }catch(error){
+  const message=error.name==='NotFoundError'?'Agent documents are missing. Open the Game Studio repository.':error.message;
+  if(epoch===state.epoch){state.root=null;clearProjects();setConnected(false);notice(message,true);state.lastError=message;}
+ }finally{state.scanning=false;document.body.classList.remove('busy');}
+}
+function setConnected(connected){
+ $('refresh').disabled=!state.root;
+ document.body.classList.toggle('needs-folder',!connected&&!document.body.classList.contains('studio-hosted'));
+ const previous=state.remembered&&!state.root;
+ $('start-label').textContent=previous?'Reopen '+state.remembered.name:'Browse…';
+ $('connect-start').title=previous?state.remembered.name:'Select the folder containing GameStudio.sln';
+ $('choose-other').hidden=!state.remembered||!!state.root;
+}
+// The page location is a picker hint. Only a granted handle can verify a checkout.
+function pageFolder(href){
+ if(!href.startsWith('file:'))return '';
+ const url=new URL('.',href);
+ let path;
+ try{path=decodeURIComponent(url.pathname);}catch{return '';}
+ if(url.hostname)return ('//'+url.hostname+path).replaceAll('/','\\').replace(/\\$/,'');
+ if(/^\/[A-Za-z]:\//.test(path))return path.slice(1).replaceAll('/','\\').replace(/([^:])\\$/,'$1');
+ return path.replace(/\/$/,'')||'/';
+}
+async function chooseFolder(other=false){
+ let finish;
+ try{
+  if(!('showDirectoryPicker' in window))throw new Error('Open StudioExplorer.html in desktop Chrome or Edge to access local repositories.');
+  let root;
+  if(!other&&state.remembered&&!state.root){
+   if(await state.remembered.requestPermission({mode:'read'})==='granted')root=state.remembered;
+   else throw new Error('Read access denied. Retry or browse for another repository.');
+  }else root=await window.showDirectoryPicker({id:'studio-explorer',mode:'read',...(state.remembered?{startIn:state.remembered}:{})});
+  finish=startLoading('Connecting to '+root.name+'…');
+  await repositoryContent(root);
+  if(state.scanning){notice('Repository scan in progress. Try again shortly.',true);return;}
+  clearProjects();resetFaults();state.epoch++;state.root=root;state.remembered=root;
+  await refresh();
+  if(state.lastError||state.root!==root)return;
+  try{await preference('put','root',root);}catch{toast('Repository opened for this session only.');}
+ }catch(error){if(error.name!=='AbortError')notice(error.message,true);}
+ finally{finish?.();}
+}
+function renderNav(){
+ if(isCapturedPage())return;
+ if(projectView())return renderProjectNav();
+ $('nav').replaceChildren(element('div','no-results','Open a repository to inspect documents.'));
+}
+function inline(source,mask){
+ const visible=(text,offset)=>markedText(text,mask?.slice(offset,offset+text.length));
+ const pattern=/(`+)([\s\S]*?)\1|\[([^\]]+)\]\(([^\s)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+ let output='',cursor=0,match;
+ while((match=pattern.exec(source))){
+  output+=visible(source.slice(cursor,match.index),cursor);
+  if(match[1])output+='<code>'+visible(match[2],match.index+match[1].length)+'</code>';
+  else if(match[3]){
+   const href=match[4];
+   if(/^https?:\/\//i.test(href))output+='<a href="'+escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">'+visible(match[3],match.index+1)+'</a>';
+   else if(!/^[a-z][a-z0-9+.-]*:/i.test(href))output+='<a href="#" data-doc-link="'+escapeHtml(href)+'">'+visible(match[3],match.index+1)+'</a>';
+   else output+=visible(match[3],match.index+1);
+  }else if(match[5])output+='<strong>'+visible(match[5],match.index+2)+'</strong>';
+  else output+='<em>'+visible(match[6],match.index+1)+'</em>';
+  cursor=pattern.lastIndex;
+ }
+ return output+visible(source.slice(cursor),cursor);
+}
+function emptyFile(iconName){
+ return '<div class="empty-file" role="status">'+icon(iconName)+'This file is empty.</div>';
+}
+function promptInventory(rows,files){
+ const body=[];
+ for(const row of rows){
+  const match=/^- (.+) \| (\d+) lines \| (\d+) UTF-8 bytes$/.exec(row);
+  const file=match&&files.get(match[1]);
+  if(!file)return null;
+  const [,path,lines,bytes]=match;
+  body.push('<tr><td><a href="#" data-doc-link="#'+escapeHtml(file.id)+'">'+icon(file.icon)+
+   '<bdi>'+escapeHtml(path)+'</bdi></a></td><td>'+Number(lines).toLocaleString('en-GB')+
+   '</td><td>'+Number(bytes).toLocaleString('en-GB')+'</td></tr>');
+ }
+ return '<div class="table-wrap prompt-inventory"><table aria-label="File inventory"><thead><tr>'+
+  '<th scope="col">File</th><th scope="col">Lines</th><th scope="col">UTF-8 bytes</th>'+
+  '</tr></thead><tbody>'+body.join('')+'</tbody></table></div>';
+}
+function markdown(text,idPrefix='',documents=null,mask){
+ const sources=documents&&new Map(documents.map(doc=>['## File: '+doc.path,doc]));
+ const files=sources&&new Map();
+ let pendingSource,sourceStart,inventory;
+ const lines=text.replace(/\r\n?/g,'\n').split('\n');const html=[],headings=[];let i=0;const ids=new Map();
+ // CRLF occupies two source positions but renders as one line boundary.
+ const marks=mask?[]:null;
+ if(mask){
+  let offset=0;
+  for(const line of lines){
+   marks.push(mask.slice(offset,offset+line.length));
+   offset+=line.length;
+   offset+=text.startsWith('\r\n',offset)?2:1;
+  }
+ }
+ const cells=index=>{
+  const line=lines[index],trimmed=line.trim();
+  let start=line.length-line.trimStart().length+Number(trimmed.startsWith('|'));
+  return trimmed.replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>{
+   const value=cell.trim(),offset=start+cell.length-cell.trimStart().length;
+   start+=cell.length+1;
+   return inline(value,marks?.[index].slice(offset,offset+value.length));
+  });
+ };
+ while(i<lines.length){
+  const line=lines[i];if(!line.trim()){i++;continue;}
+  const fence=line.match(/^\s*(`{3,}|~{3,})([^\s]*)\s*$/);
+  if(fence){
+   const tag=fence[2]||'text';
+   const format=fenceFormat(tag,pendingSource);
+   const empty=pendingSource?.text==='';
+   const nested=format.markdown;
+   const bodyStart=i+1,body=[];i++;while(i<lines.length&&!new RegExp('^\\s*'+fence[1][0]+'{'+fence[1].length+',}\\s*$').test(lines[i]))body.push(lines[i++]);
+   i++;
+   const source=body.join('\n'),prefix='embedded-'+i+'-';
+   // Only verified project documents render as Markdown. Inner fences stay literal examples.
+   const content=empty&&source===''?emptyFile(format.icon):nested
+    ? '<section class="embedded-markdown" data-markdown-path="'+escapeHtml(pendingSource.path)+'" data-heading-prefix="'+prefix+'">'+markdown(source,prefix).html+'</section>'
+    : '<pre><code data-language="'+escapeHtml(format.language)+'">'+markedText(source,marks?.slice(bodyStart,bodyStart+body.length).join('0'))+'</code></pre>';
+   const action=nested?'Copy Markdown source':'Copy code';
+   const tip=nested?action:'Copy displayed code with normalised line breaks';
+   const disabled=empty&&source===''?' disabled':'';
+   const note=empty&&source!==''?'<span class="empty-note">This file is empty.</span>':'';
+   let anchor='',label='<span>'+icon(format.icon)+escapeHtml(format.label)+'</span>',metadata='';
+   if(pendingSource){
+    // Merge the verified file heading into its fence, retaining the original navigation target.
+    const parts=pendingSource.path.split('/'),name=parts.pop(),path=escapeHtml(pendingSource.path);
+    const folders=parts.map(part=>escapeHtml(part)+' &rsaquo; ').join('');
+    metadata=html.splice(sourceStart).slice(1).join('');
+    if(metadata)metadata='<div class="source-metadata">'+metadata+'</div>';
+    files.set(pendingSource.path,{id:headings.at(-1).id,icon:format.icon});
+    anchor=' id="'+escapeHtml(headings.at(-1).id)+'"';
+    label='<span class="source-path" role="heading" aria-level="2" aria-label="'+path+'" title="'+path+' · '+escapeHtml(format.label)+'">'+icon(format.icon)+
+     '<bdi>'+folders+'<strong>'+escapeHtml(name)+'</strong></bdi></span>'+
+     (tag.toLowerCase()==='json'?'<span>JSON array</span>':'');
+   }
+   html.push('<div class="code-wrap"'+anchor+'><div class="code-head">'+label+note+
+    '<button class="icon copy-code" aria-label="'+action+'" title="'+tip+'"'+disabled+'>'+icon('copy-icon')+'</button></div>'+metadata+content+'</div>');
+   pendingSource=null;
+   continue;
+  }
+  // Explicit packets put terminator metadata between the file heading and its JSON fence.
+  if(sources&&!line.startsWith('Source terminators (JSON): ')){
+   pendingSource=sources.get(line);
+   if(pendingSource)sourceStart=html.length;
+  }
+  const heading=line.match(/^(#{1,6})\s+(.+)$/);
+  if(heading){const level=heading[1].length;let id=heading[2].toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-')||'section';
+   const count=ids.get(id)||0;ids.set(id,count+1);if(count)id+='-'+count;
+   id=idPrefix+id;html.push('<h'+level+' id="'+escapeHtml(id)+'">'+inline(heading[2],marks?.[i].slice(-heading[2].length))+'</h'+level+'>');if(level<=3)headings.push({level,id,title:heading[2]});i++;continue;}
+  if(/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)){html.push('<hr>');i++;continue;}
+  if(line.includes('|')&&i+1<lines.length&&/^\s*\|?\s*:?-+:?\s*\|/.test(lines[i+1])){
+   const header=cells(i);i+=2;const rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim())rows.push(cells(i++));
+   html.push('<div class="table-wrap"><table><thead><tr>'+header.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue;}
+  if(/^\s*>/.test(line)){
+   const block=[],styles=[];
+   while(i<lines.length&&/^\s*>/.test(lines[i])){
+    const prefix=lines[i].match(/^\s*>\s?/)[0].length;
+    block.push(lines[i].slice(prefix));if(marks)styles.push(marks[i].slice(prefix));i++;
+   }
+   html.push('<blockquote><p>'+inline(block.join(' '),styles.join('0'))+'</p></blockquote>');continue;
+  }
+  const item=line.match(/^\s*(?:([-+*])|(\d+)\.)\s+(.+)$/);
+  if(item){
+   const start=i;
+   const ordered=!!item[2],tag=ordered?'ol':'ul',items=[];
+   while(i<lines.length){const match=lines[i].match(/^\s*(?:([-+*])|(\d+)\.)\s+(.+)$/);if(!match||!!match[2]!==ordered)break;
+    let value=match[3],style=marks?.[i].slice(-value.length);i++;
+    while(i<lines.length&&/^\s{2,}\S/.test(lines[i])&&!/^\s*(?:[-+*]|\d+\.)\s/.test(lines[i])){
+     const next=lines[i].trim(),start=lines[i].length-lines[i].trimStart().length;
+     if(marks)style+='0'+marks[i].slice(start,start+next.length);
+     value+=' '+next;i++;
+    }
+    items.push('<li>'+inline(value,style)+'</li>');
+   }
+   if(sources&&!inventory&&lines[start-2]==='# File inventory'&&!lines[start-1].trim()){
+    inventory={index:html.length,rows:lines.slice(start,i)};
+   }
+   html.push('<'+tag+'>'+items.join('')+'</'+tag+'>');continue;}
+  const paragraph=[line];i++;
+  while(i<lines.length&&lines[i].trim()&&!/^(?:#{1,6}\s|\s*(`{3,}|~{3,})|\s*[-+*>]\s|\s*\d+\.\s)/.test(lines[i]))paragraph.push(lines[i++]);
+  html.push('<p>'+inline(paragraph.join(' '),marks?.slice(i-paragraph.length,i).join('0'))+'</p>');
+ }
+ // Resolve links only after the actual file fences have supplied their unique targets.
+ if(inventory)html[inventory.index]=promptInventory(inventory.rows,files)??html[inventory.index];
+ return {html:html.join('\n'),headings};
+}
+const COLOURS={project:'Boilerplate',format:'Patch format',resource:'Resource',screenshot:'Snap',task:'Task'};
+const colourHints={
+ project:'Boilerplate — highlight standard text added by Game Studio',
+ format:'Highlight the selected patch format and its rules',
+ resource:'Highlight resource filenames and starting point references',
+ screenshot:'Highlight snap filenames',
+ task:'Highlight your prompt and request identifiers'
+};
+const colourIcons={project:'template-layout',format:'file-diff',resource:'resource-icon',screenshot:'camera',task:'chat-icon'};
+const enabledColours=new Set(['format','screenshot','task','resource']);
+const colourKeys=Object.keys(COLOURS);
+// One code per UTF-16 unit. Slice it alongside visible Markdown, never search
+// rendered text for an occurrence of a task, filename or format label.
+function highlightPlan(file){
+ const used=new Set();
+ let base=file.base,ranges=file.ranges;
+ if(!ranges){
+  if(file.path.startsWith('Patch/'))base='format';
+  else if(file.path.startsWith('Prompt/'))base='project';
+  else return {used};
+  ranges=[];
+  for(const match of file.text.matchAll(/\{\{([^{}\r\n]+)\}\}/g)){
+   const key=match[1];
+   if(key==='RESOURCE_INVENTORY')continue;
+   const kind=key.includes('SCREENSHOT')?'screenshot':key==='TASK'||key.endsWith('_ID')||key.startsWith('USER_')?'task':
+    key==='STARTING_POINT_ATTACHMENTS'?'resource':key.startsWith('PATCH_')||key==='AIDER_ENCODING'?'format':base;
+   ranges.push({start:match.index,end:match.index+match[0].length,kind});
+  }
+ }
+ let mask='',cursor=0;
+ function run(end,kind){
+  if(end<=cursor)return;
+  if(kind)used.add(kind);
+  const code=kind&&state.colourKey&&enabledColours.has(kind)?colourKeys.indexOf(kind)+1:0;
+  mask+=String(code).repeat(end-cursor);
+  cursor=end;
+ }
+ for(const range of ranges){run(range.start,base);run(range.end,range.kind);}
+ run(file.text.length,base);
+ return {mask,used};
+}
+function markedText(text,mask){
+ if(!mask)return escapeHtml(text);
+ let html='';
+ for(let start=0;start<text.length;){
+  let end=start+1;
+  while(end<text.length&&mask[end]===mask[start])end++;
+  const kind=colourKeys[Number(mask[start])-1],value=text.slice(start,end);
+  html+=kind&&value.trim()?'<span class="colour-run colour-'+kind+'" data-colour="'+kind+'" title="'+COLOURS[kind]+'">'+escapeHtml(value)+'</span>':escapeHtml(value);
+  start=end;
+ }
+ return html;
+}
+function closeDocumentPanels(){
+ for(const panel of document.querySelectorAll('.workspace :popover-open'))panel.hidePopover();
+}
+function applyColourKey(file,{used}){
+ const legend=$('colour-legend'),button=$('colour-key');
+ legend.replaceChildren();
+ legend.hidden=button.disabled=!used.size;
+ button.setAttribute('aria-pressed',String(state.colourKey));
+ button.onclick=()=>{
+  state.colourKey=!state.colourKey;
+  renderDocument(file,true);
+ };
+ for(const key of colourKeys){
+  if(!used.has(key))continue;
+  const label=element('label','colour-switch colour-'+key);
+  const input=document.createElement('input');input.type='checkbox';input.disabled=!state.colourKey;input.checked=enabledColours.has(key);input.dataset.colourToggle=key;
+  input.onchange=()=>{if(input.checked)enabledColours.add(key);else enabledColours.delete(key);renderDocument(file,true);$('colour-legend').querySelector('[data-colour-toggle="'+key+'"]').focus({preventScroll:true});};
+  label.title=colourHints[key];
+  input.setAttribute('aria-label',COLOURS[key]);
+  label.append(input);
+  label.insertAdjacentHTML('beforeend',icon(colourIcons[key]));
+  legend.append(label);
+ }
+}
+function renderIndex(file,headings){
+ const toc=$('toc');toc.hidden=headings.length<2;
+ const label=document.createElement('div');label.className='toc-title';label.textContent='On this page';toc.append(label);
+ const project=file.projectSource;let reference=false,referenceSections=null,group='';
+ for(const heading of headings){
+  const doc=project&&heading.title.startsWith('File: ');
+  const shared=project&&heading.title==='Shared Game Studio reference (read-only, not a patch target)';
+  if(shared)reference=true;
+  if(project){
+   const next=reference?'Shared reference':doc?'Game documents':group||'Overview';
+   if(next!==group){group=next;const title=document.createElement('div');title.className='toc-group';title.textContent=group;toc.append(title);}
+   if(heading.title==='Documents'||(reference&&!shared&&heading.level===1))continue;
+  }
+  const link=document.createElement('a');link.href='#'+heading.id;link.textContent=heading.title;
+  if(doc){
+   const path=heading.title.slice(6);const titles={'agents_docs/README.md':'Project handbook','agents_docs/architecture.md':'Architecture','agents_docs/verification.md':'Verification'};
+   link.className='doc';link.textContent=titles[path]||path.split('/').pop();
+   const detail=document.createElement('span');detail.className='toc-path';detail.textContent=path;link.append(detail);
+  }else if(shared){link.className='doc';link.textContent='Game Studio reference';}
+  else if(heading.level===3)link.className='sub';
+  link.onclick=event=>{event.preventDefault();if(projectView())linkToPosition({heading:heading.id});else document.getElementById(heading.id)?.scrollIntoView({behavior:'smooth'});};
+  if(reference&&!shared){
+   if(!referenceSections){referenceSections=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Reference sections';referenceSections.append(summary);toc.append(referenceSections);}
+   referenceSections.append(link);
+  }else toc.append(link);
+ }
+}
+// The template runs in an isolated Published session with no saved progress or write access.
+let activePreview=null;
+function endPreview(){
+ if(!activePreview)return;
+ const {session,modes,lifecycle}=activePreview;
+ activePreview=null;
+ lifecycle.end();modes.end();session.end(true);
+ session.frame.remove();
+}
+function launchPreview(content,html){
+ endPreview();
+ const frame=document.createElement('iframe');
+ frame.className='template-frame starter-frame';frame.title='Game preview';frame.referrerPolicy='no-referrer';
+ content.append(frame);
+ const session=new FrameSession(frame),sessionId=crypto.randomUUID();
+ const report=state=>{if(state.reason)toast(state.reason);};
+ const modes=new ModeSession(frame,report);
+ const lifecycle=new LifecycleSession(frame,report,()=>modes.snapshot);
+ activePreview={session,modes,lifecycle};
+ modes.begin(sessionId,'published');lifecycle.begin(sessionId);
+ session.launch(html,{sessionId,userAccess:'unavailable',lifecycle:LIFECYCLE_CHANNEL,modes:modes.bootstrap});
+}
+window.addEventListener('message',event=>{
+ if(!activePreview)return;
+ const {session,modes,lifecycle}=activePreview;
+ if(modes.accept(event)||lifecycle.accept(event))return;
+ const context=session.accept(event);
+ if(!context)return;
+ switch(context.request.action){
+  case 'ready':session.reply(context,true,{available:false,records:[],status:session.status});break;
+  case 'authoring-status':session.reply(context,true,session.status);break;
+  case 'read':session.reply(context,true,null);break;
+  case 'ack':case 'discard':break;
+  default:session.reply(context,false,'Saving is unavailable in Studio Explorer.');
+ }
+});
+function renderDocument(file,keepScroll=false){
+ cancelPendingDocument();
+ releaseSourceView();
+ if(!keepScroll)closeDocumentPanels();
+ if(projectView()&&!file?.capturedIndex&&!file?.capturedFault)return renderProject(file,keepScroll);
+ if(faults.selection&&faults.selection.path!==file?.path)faults.selection=null;
+ $('raw-mode').disabled=false;
+ if(file?.capturedFault||file?.capturedIndex){
+  $('toc').hidden=true;
+  $('doc-layout').classList.remove('with-index');
+ }
+ $('doc-layout').classList.toggle('fault-layout',!!(file?.capturedFault||file?.capturedIndex));
+ $('scroll').classList.toggle('fault-scroll',!!(file?.capturedFault||file?.capturedIndex));
+ if(!file?.capturedFault&&!file?.capturedIndex)document.querySelector('#doc-layout .document').scrollTop=0;
+ if(file?.capturedIndex){renderFaultHome(keepScroll);return;}
+ if(file?.capturedFault){renderCapturedFault(file,keepScroll);return;}
+ $('welcome').hidden=false;
+ $('doc-layout').hidden=$('docbar').hidden=$('colour-legend').hidden=true;
+ $('welcome-note').textContent='Choose a document from the index.';
+ $('content').replaceChildren();$('metadata').replaceChildren();$('doc-title').textContent='';$('toc').replaceChildren();
+}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied to clipboard.');}catch{toast('Clipboard access was refused. Use Raw view to select and copy the text.');}}
+function toggleMenu(open){$('sidebar').classList.toggle('open',open);$('scrim').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));}
+$('forget').onclick=async()=>{
+ if(!state.root)return;
+ state.epoch++;
+ state.root=state.remembered=null;
+ resetFaults();clearProjects();toggleMenu(false);notice('');
+ $('connect-start').disabled=true;
+ try{await preference('delete','root');}
+ catch{notice('Disconnected, but the browser could not forget the repository. It may reopen on reload.',true);}
+ finally{$('connect-start').disabled=false;$('connect-start').focus();}
+};
+$('connect-start').onclick=()=>chooseFolder();$('choose-other').onclick=()=>chooseFolder(true);$('refresh').onclick=()=>refresh(true);
+$('search').oninput=renderNav;$('menu').onclick=()=>toggleMenu(!$('sidebar').classList.contains('open'));$('scrim').onclick=()=>toggleMenu(false);
+function displayMode(raw){
+ if(sampleDisplay)return sampleDisplay(raw?'raw':'read');
+ const file=findDocument(state.selected);
+ const keep=numberedSource(file)&&!!$('content').querySelector('pre.raw');
+ showDocument(file,()=>{state.raw=raw;renderDocument(file,keep);});
+}
+$('read-mode').onclick=()=>displayMode(false);
+$('raw-mode').onclick=()=>displayMode(true);
+$('copy').onclick=()=>{const file=findDocument(state.selected);if(file?.capturedFault){const text=faults.selection?.copy;if(typeof text==='string')copy(text);}else if(file&&typeof file.text==='string')copy(file.text);};
+$('content').onclick=event=>{
+ const button=event.target.closest('.copy-code');
+ if(button){
+  const body=button.closest('.code-wrap').lastElementChild;
+  copy(body.dataset.markdownPath?explorer.pages.get(body.dataset.markdownPath).text:body.textContent);
+  return;
+ }
+ const link=event.target.closest('a[data-doc-link]');if(!link)return;event.preventDefault();const href=link.dataset.docLink;
+ const embedded=link.closest('[data-markdown-path]');
+ if(embedded&&href.startsWith('#')){
+  const target=document.getElementById(embedded.dataset.headingPrefix+href.slice(1));
+  if(target&&embedded.contains(target))target.scrollIntoView({block:'nearest'});
+  return;
+ }
+ if(href.startsWith('#')){
+  if(projectView())linkToPosition({heading:href.slice(1)});
+  else document.getElementById(href.slice(1))?.scrollIntoView();
+  return;
+ }
+ const file=explorer.pages.get(localLinkPath(link));
+ if(file)openPage(file.path,false,()=>followHeading(href),{anchor:{heading:href.split('#')[1]}});
+ else toast('That link points outside the indexed agent documents.');
+};
+document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+ event.preventDefault();if($('search').disabled)return;if(innerWidth<=760)toggleMenu(true);$('search').focus();}if(event.key==='Escape')toggleMenu(false);});
+window.addEventListener('focus',()=>{if(!document.hidden)void refresh();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelFaultTimer();else{refresh();scheduleFaultScan();}updateFaultLoading();});
+document.addEventListener('input',()=>{faults.lastInput=performance.now();updateFaultLoading();});
+$('fault-browser').addEventListener('focusout',()=>setTimeout(()=>{if(isCapturedPage())renderFaultIndex(true);},0));
+setInterval(()=>{if(!document.hidden)refresh();},REFRESH_MS);
+(async()=>{
+ const snapshot=/* HOST_SNAPSHOT */null;
+ updateAreas();
+ if(!snapshot){
+  standaloneTheme();
+  const path=pageFolder(location.href);
+  if(path){
+   $('folder-path').textContent=path;
+   $('page-folder').hidden=false;
+   $('copy-folder').onclick=async()=>{
+    try{await navigator.clipboard.writeText(path);toast('Folder path copied.');}
+    catch{const range=document.createRange();range.selectNodeContents($('folder-path'));
+     getSelection().removeAllRanges();getSelection().addRange(range);toast('Press Ctrl+C to copy the selected path.');}
+   };
+  }
+ }
+ $('source-format').value=snapshot?.format||exportSettings.defaultFormat;
+ if(snapshot){
+  explorerLogo(snapshot.graphite);
+  document.body.classList.replace('needs-folder','studio-hosted');
+  try{
+   await trackLoading('Opening project…',openHosted(snapshot));
+  }catch(error){
+   document.body.classList.add('needs-folder');
+   $('folder-heading').textContent='Could not open Studio Explorer';
+   $('folder-help').hidden=true;
+   $('start-label').textContent='Try again';
+   $('connect-start').title='Retry opening the workspace';
+   $('connect-start').onclick=()=>location.reload();
+   $('choose-other').hidden=true;
+   notice(error.message,true);
+  }
+  return;
+ }
+ const finish=startLoading('Connecting to repository…');
+ try{state.remembered=await preference('get','root')||null;
+  if(state.remembered&&await state.remembered.queryPermission({mode:'read'})==='granted'){
+   await repositoryContent(state.remembered);
+   state.root=state.remembered;
+   await refresh();
+  }
+ }catch(error){
+  state.remembered=null;
+  notice(error.message,true);
+ }finally{finish();}
+ if(!state.root)setConnected(false);
+ if(!('showDirectoryPicker' in window)){
+  $('connect-start').hidden=$('choose-other').hidden=true;
+  $('page-folder').hidden=true;
+  $('folder-help').textContent='Open StudioExplorer.html in desktop Chrome or Edge to access local repositories.';
+ }
+})().finally(()=>{
+ if(!pendingDocument||pendingDocument.timer)delete document.documentElement.dataset.starting;
+});
+</script>
+</body>
+</html>

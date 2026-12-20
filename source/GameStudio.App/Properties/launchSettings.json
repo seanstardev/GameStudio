@@ -1,0 +1,27 @@
+{
+  "profiles": {
+    "Authoring": {
+      "commandName": "Project",
+      "commandLineArgs": "--authoring"
+    },
+    "New user": {
+      "commandName": "Project",
+      "commandLineArgs": "--new-user"
+    },
+    "Workspace changes": {
+      "commandName": "Project",
+      "commandLineArgs": "--workspace-changes"
+    },
+    "Workspace changes (resume)": {
+      "commandName": "Project",
+      "commandLineArgs": "--workspace-changes-resume"
+    },
+    "Installed": {
+      "commandName": "Project"
+    },
+    "WSL": {
+      "commandName": "WSL2",
+      "distributionName": ""
+    }
+  }
+}

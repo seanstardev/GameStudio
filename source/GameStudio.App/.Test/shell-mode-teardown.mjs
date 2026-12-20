@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {ModeSession} from '../../GameStudio.Content/Build/Shell/mode-session.js';
+import {LifecycleSession} from '../../GameStudio.Content/Build/Shell/lifecycle-session.js';
+import {FrameSession} from '../../GameStudio.Content/Build/Shell/frame-session.js';
+
+const main=fs.readFileSync(new URL('../../GameStudio.Content/Build/Shell/main.js',import.meta.url),'utf8');
+const loading=main.slice(main.indexOf('function showLoading(){'),main.indexOf('function render(){'));
+const render=main.slice(main.indexOf('function render(){'),main.indexOf('async function report('));
+const end=main.slice(main.indexOf('function end(){'),main.indexOf('async function load(){'));
+assert.ok(render&&end);
+for(const confirmed of ['editor','published',null]){
+ const elements=new Map();
+ const $=id=>{if(!elements.has(id))elements.set(id,{setAttribute(){},classList:{toggle(){}},textContent:''});return elements.get(id);};
+ const frame={srcdoc:'old game',contentWindow:{postMessage(){}}};
+ const oldSession='8f5fa840-4aa5-4cc5-9835-5dbfdb12e918',nextSession='3c4cef00-cfb9-41e7-8ea7-3717c25b8941';
+ let shell;
+ const mode=new ModeSession(frame,()=>shell?.render());
+ mode.id=oldSession;mode.state={mode:confirmed,pending:null,ready:confirmed!==null,reason:''};
+ const lifecycle=new LifecycleSession(frame,()=>shell?.render(),()=>mode.snapshot);
+ lifecycle.id=oldSession;lifecycle.state={ready:confirmed!==null,reason:''};
+ const session=new FrameSession(frame);session.id=oldSession;
+ const reports=[];
+ const services={reportMode:async value=>reports.push(value)};
+ const configuration={modes:{allowed:['editor','published']},storage:{access:{data:'read-write'}},ui:{modeNotifications:true}};
+ const setup=`let selected='Fixture',mutating=false,preferredMode='editor',changesAtRisk=false,saveNotice='',lastModeReport=${JSON.stringify(oldSession+':'+confirmed)},modeReportVersion=2,loadVersion=0,ending=false;`;
+ shell=Function('$','mode','lifecycle','session','playback','configuration','services','log',setup+loading+render+end+'return {render,end};')($,mode,lifecycle,session,{setEnabled(){}},configuration,services,()=>{});
+ shell.end();
+ await Promise.resolve();
+ assert.deepEqual(reports,[]);
+ assert.equal(session.id,null);
+ assert.equal(mode.id,null);
+ assert.equal(lifecycle.id,null);
+ assert.equal(frame.srcdoc,'');
+ console.log('PASS '+confirmed+': teardown retires the frame without an outgoing mode report');
+ session.id=nextSession;shell.render();
+ await Promise.resolve();
+ assert.equal(reports.length,1);
+ assert.equal(reports[0].sessionId,nextSession);
+ assert.equal(reports[0].mode,null);
+ console.log('PASS '+confirmed+': new-session mode reporting resumes after teardown');
+}

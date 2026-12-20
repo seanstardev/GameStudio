@@ -1,0 +1,19 @@
+/StudioExplorer.html text eol=lf
+# Embedded scripts, text and encoded artwork must have stable input bytes.
+/source/GameStudio.Content/Build/** text=auto eol=lf
+/source/GameStudio.Content/Data/** text=auto eol=lf
+/source/GameStudio.Engine/Library/** text=auto eol=lf
+/source/GameStudio.Engine/ThirdParty/** text=auto eol=lf
+/source/GameStudio.Engine/Container/Runtime/** text=auto eol=lf
+/source/GameStudio.App/Assets/** text=auto eol=lf
+/source/GameStudio.StudioExplorer/** text=auto eol=lf
+*.ico -text
+*.png -text
+*.glb -text
+*.wav -text
+*.webm -text
+# Keep exact container bytes across platforms for History and fixture comparisons.
+/source/GameStudio.Content/Workspace/games/*/game.html -text diff
+/source/GameStudio.Content/Workspace/demos/*/game.html -text
+/source/GameStudio.Engine/.Test/Fixtures/Games/*.html -text
+/source/GameStudio.Content/Data/Template/game-template.html -text

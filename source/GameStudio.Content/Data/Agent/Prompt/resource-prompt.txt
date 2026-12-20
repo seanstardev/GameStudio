@@ -1,0 +1,61 @@
+# Game Studio resource request
+
+## Chat message
+
+{{TASK}}
+
+Read the attached instruction.txt and deliver the requested resource using its response markers and delivery instructions.
+{{#SCREENSHOT}}Inspect the attached screenshot.{{/SCREENSHOT}}
+
+## Request
+
+{{TASK}}
+
+{{#SCREENSHOT}}Inspect the attached screenshot. {{/SCREENSHOT}}Use the current conversation. When delivering existing work, package the latest agreed version rather than recreating it.
+
+## Deliver the requested resource
+
+The request may be for an image, audio, video, a story, source code, a browser game or another resource. Deliver the requested kind. Do not substitute an HTML viewer, descriptions or source code for requested image, audio or video files.
+
+Suggest a short Windows-safe folder name, not a path, and describe the resource in one or two sentences. Studio will validate the name before saving. Deliver all files needed to use the resource. Multiple files may form one resource; a ZIP is acceptable unless the request specifies another format.
+
+Only for a browser game: deliver one self-contained HTML file with assets and libraries embedded and no runtime downloads, unless the request specifies otherwise. Check runnable resources when tools allow, and state important limitations or unverified checks outside the marked response.
+
+## Download delivery
+
+If you can create user-downloadable files, provide their real clickable links FIRST, then the marked response below. A local filesystem path alone is not a download. Do not invent links.
+
+If the chat presents a real attached file with a Download control instead of a direct URL, use URL: attachment://exact-filename.ext. Use the exact full filename shown on that attachment. Actually attach the file; this reference alone does not create one. Do not use it for a local file that the user cannot download.
+
+Return one code block in this form. Copy the complete BEGIN and END lines exactly, including their ID. Replace example values with actual details. Repeat the FILE and URL pair for each download.
+
+```text
+GAMESTUDIO_RESOURCE_BEGIN:{{RESOURCE_ID}}
+NAME: Suggested Windows-safe resource name
+DESCRIPTION: A brief description of the delivered resource.
+PAYLOAD: DOWNLOAD
+FILE: filename.ext
+URL: actual-download-URL
+GAMESTUDIO_RESOURCE_END:{{RESOURCE_ID}}
+```
+
+## Inline text fallback
+
+If you cannot create a download, a requested text-based resource may be delivered inline instead. This includes stories, HTML and source code. Write Download unavailable before the block, then use this form:
+
+```text
+GAMESTUDIO_RESOURCE_BEGIN:{{RESOURCE_ID}}
+NAME: Suggested Windows-safe resource name
+DESCRIPTION: A brief description of the delivered resource.
+PAYLOAD: INLINE
+FILENAME: story.txt
+CONTENT:
+The complete literal contents of the file go here.
+GAMESTUDIO_RESOURCE_END:{{RESOURCE_ID}}
+```
+
+Replace story.txt with an appropriate filename and include the whole file. Choose an outer code fence longer than any backtick sequence in its contents.
+
+If you cannot deliver the requested resource in either form, explain what is unavailable rather than inventing a payload.
+
+The markers and metadata belong only in your reply. Downloaded files contain the resource without Game Studio markers or metadata added to them.

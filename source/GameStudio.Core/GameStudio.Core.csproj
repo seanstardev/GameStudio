@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove=".Test/**/*.cs" />
+    <EmbeddedResource Include="../GameStudio.Content/Data/Agent/Prompt/project-prompt.txt" LogicalName="GameStudio.Core.Instructions.template.txt" />
+    <EmbeddedResource Include="../GameStudio.Content/Data/Agent/Patch/aider-common.txt" LogicalName="GameStudio.Core.Instructions.aider-common.txt" />
+    <EmbeddedResource Include="../GameStudio.Content/Data/Agent/Patch/aider-explicit.txt" LogicalName="GameStudio.Core.Instructions.aider-explicit.txt" />
+    <EmbeddedResource Include="../GameStudio.Content/Data/Agent/Patch/aider.txt" LogicalName="GameStudio.Core.Instructions.aider.txt" />
+    <EmbeddedResource Include="../GameStudio.Content/Data/Agent/Patch/v4a.txt" LogicalName="GameStudio.Core.Instructions.v4a.txt" />
+    <None Update="ThirdParty/**/*" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="ThirdParty" />
+  </ItemGroup>
+</Project>

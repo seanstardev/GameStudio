@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title description">
+  <title id="title">Game Studio</title>
+  <desc id="description">Graphite. Light GS lettering on a charcoal disc.</desc>
+  <circle id="disc" cx="512" cy="512" r="508" fill="#2f3031" data-theme-fill="#1C3044"/>
+  <g id="monogram" fill="#e9e9ea" data-theme-fill="#DCE7F7">
+    <path id="letter-g" transform="matrix(1.0567441860465117,0,0,1.3503296703296703,-62.4520930232558,-179.3687912087912)" d="M244 330 H496 Q500 330 500 334 V410 Q500 414 496 414 H274 Q250 414 250 438 V586 Q250 610 274 610 H414 V552 H312 V478 H496 Q500 478 500 482 V690 Q500 694 496 694 H244 C195 694 156 655 156 606 V418 C156 369 195 330 244 330 Z"/>
+    <path id="letter-s" transform="matrix(1.0567441860465117,0,0,1.3503296703296703,4.3460465116279465,-179.3687912087912)" d="M612 330 H864 Q868 330 868 334 V410 Q868 414 864 414 H628 Q610 414 610 432 V452 Q610 470 628 470 H780 C829 470 868 509 868 558 V606 C868 655 829 694 780 694 H528 Q524 694 524 690 V614 Q524 610 528 610 H756 Q774 610 774 592 V572 Q774 554 756 554 H612 C563 554 524 515 524 466 V418 C524 369 563 330 612 330 Z"/>
+  </g>
+</svg>

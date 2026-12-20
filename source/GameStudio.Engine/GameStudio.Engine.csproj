@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- Game API generation reads the Content SDK and its transitive JS imports on every build. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ProjectEngine.Tests" />
+    <Compile Remove=".Test/**/*.cs" />
+    <ProjectReference Include="../GameStudio.Core/GameStudio.Core.csproj" />
+    <ProjectReference Include="../GameStudio.History/GameStudio.History.csproj" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+    <None Update="ThirdParty/**/*" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="ThirdParty" />
+  </ItemGroup>
+  <Target Name="PrepareGameApi" BeforeTargets="PrepareForBuild">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/game-api.mjs&quot; &quot;$(IntermediateOutputPath)game-api.json&quot;" />
+  </Target>
+  <ItemGroup>
+    <EmbeddedResource Include="$(IntermediateOutputPath)game-api.json" LogicalName="GameStudio.Engine.Runtime.game-api.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Workspace/**;Build/Generated/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove=".Test/**/*.cs;Build/**/*.cs;Workspace/**/*.cs;Data/**/*.cs" />
+  </ItemGroup>
+  <Target Name="PrepareStudioContent" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <_StudioSnapshotDir>$(MSBuildProjectDirectory)/Build/Generated/$(Configuration)/$(TargetFramework)/$([System.Guid]::NewGuid())</_StudioSnapshotDir>
+    </PropertyGroup>
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/Build/prepare.mjs&quot; --snapshot &quot;$(_StudioSnapshotDir)&quot;" />
+    <ItemGroup>
+      <_StudioPayload Include="$(_StudioSnapshotDir)/*.bin" />
+      <EmbeddedResource Include="@(_StudioPayload)">
+        <LogicalName>GameStudio.Content.Payload.%(_StudioPayload.Filename)</LogicalName>
+      </EmbeddedResource>
+      <EmbeddedResource Include="$(_StudioSnapshotDir)/manifest.xml" LogicalName="GameStudio.Content.Manifest" />
+    </ItemGroup>
+  </Target>
+</Project>

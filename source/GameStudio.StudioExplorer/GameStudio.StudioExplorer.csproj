@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.56">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <!-- Re-evaluate shared sources every time. The generator only replaces changed bytes. -->
+  <Target Name="BuildStudioExplorer" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="node build.mjs" />
+  </Target>
+</Project>

@@ -1,0 +1,61 @@
+# Private local records and runtime state. Never publish these.
+*.[lL][nN][kK]
+/GameStudio.Docs/
+# Only the reviewed Authoring examples are shared. Keep new projects and all sidecars private.
+/source/GameStudio.Content/Workspace/**
+!/source/GameStudio.Content/Workspace/games/
+!/source/GameStudio.Content/Workspace/games/Castle Town/
+!/source/GameStudio.Content/Workspace/games/Castle Town/game.html
+!/source/GameStudio.Content/Workspace/games/Metroidvania/
+!/source/GameStudio.Content/Workspace/games/Metroidvania/game.html
+!/source/GameStudio.Content/Workspace/games/Sector Zero/
+!/source/GameStudio.Content/Workspace/games/Sector Zero/game.html
+!/source/GameStudio.Content/Workspace/games/Voxel Racer/
+!/source/GameStudio.Content/Workspace/games/Voxel Racer/game.html
+!/source/GameStudio.Content/Workspace/games/Willowmere/
+!/source/GameStudio.Content/Workspace/games/Willowmere/game.html
+!/source/GameStudio.Content/Workspace/demos/
+!/source/GameStudio.Content/Workspace/demos/Circle/
+!/source/GameStudio.Content/Workspace/demos/Circle/game.html
+!/source/GameStudio.Content/Workspace/demos/Square/
+!/source/GameStudio.Content/Workspace/demos/Square/game.html
+!/source/GameStudio.Content/Workspace/demos/Triangle/
+!/source/GameStudio.Content/Workspace/demos/Triangle/game.html
+/source/GameStudio.Content/Workspace/**/game.html/
+# Local session files are private. Allow only the reviewed source directories with the same name on Windows.
+**/session
+!/source/GameStudio.Content/Session/
+!/source/GameStudio.Content/Shared/Dto/Session/
+!/source/GameStudio.History/Dto/Session/
+!/source/GameStudio.History/Session/
+!/source/GameStudio.History/Shared/Dto/Session/
+# Local assistant instructions contain private guidance and machine-specific paths.
+/AGENTS.md
+/source/GameStudio.App/AGENTS.md
+# Optional local provider evidence and legacy oracle tooling inputs.
+/source/GameStudio.App/.Test/fixture/provider-pages/captures.json
+# Developer credentials and local IDE settings.
+.env
+.env.*
+*.user
+*.suo
+*.pfx
+*.p12
+*.key
+*.pem
+*.pubxml.user
+# Generated content snapshots and disposable verification output.
+/source/GameStudio.Content/Build/Generated/
+/artifacts/
+**/bin/
+**/obj/
+**/.vs/
+**/BrowserProfiles/
+**/OracleWork/
+# Defensive exclusions for retired runtime locations; the old trees are outside the repo.
+/avalonia/
+/projects/
+/resources/
+/Logs/
+/.resource-staging/
+/*.lock

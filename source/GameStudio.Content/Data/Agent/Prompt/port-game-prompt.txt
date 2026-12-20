@@ -1,0 +1,13 @@
+Port the supplied starting-point game into the supplied target project.
+
+Starting-point material: {{STARTING_POINT_ATTACHMENTS}}
+Target project: {{PROJECT_SOURCE_NAME}}
+
+Preserve the prototype's gameplay, appearance, controls and content except for the changes requested below. Reuse its implementation where practical; adapt packaging and integration to the target project's documented interfaces.
+
+Requested changes:
+{{USER_REQUESTED_CHANGES_OR_PRESERVE_DEFAULT}}
+
+Treat the starting-point material as source to port, not as a patch target. Make the implementation changes in the target project and update its handbook to describe the resulting game and integration.
+
+Use the documented Game API. Direct launch must play in Published mode only. If the game saves progress, integrate game-styled feedback for unavailable saving and read/write failures. Test those cases and avoid repeated autosave warnings. For progress use userStatus and loadUser with a game decoder. Test direct and hosted play. A User save failure must leave gameplay and unsaved Data intact without reloading or retrying.

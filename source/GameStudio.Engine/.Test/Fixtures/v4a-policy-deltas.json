@@ -1,0 +1,907 @@
+[
+  {
+    "index": 55,
+    "command": "applyV4a",
+    "inputHash": "A919C0EC81E2DDD4AB3FEBE23AC4B135F39DED84B7E70CD5135BE878D7C1D98E",
+    "accepted": false,
+    "expected": {
+      "message": "new.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 6. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "new.txt",
+        "block": 1,
+        "responseLine": 6,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 62,
+    "command": "applyV4a",
+    "inputHash": "18D01A049A558780A855C3180BFA40E1CC955C2EFAA8EFADF98382FEE7E7D78E",
+    "accepted": false,
+    "expected": {
+      "message": "x.js block 1: The @@ source-line anchor was not found after V4A matching fallbacks. Use the source already supplied; ask for sources only if you need them. Validation stopped at this error; additional issues may remain.",
+      "diagnostic": {
+        "code": "search-not-found",
+        "path": "x.js",
+        "block": 1,
+        "responseLine": 3,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": 0
+      }
+    },
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 72,
+    "command": "applyV4a",
+    "inputHash": "1A873B75932D3C6B29FA85681CA39501CB7E4FD9D1EBB219BD800C8ABAD4F66F",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 80,
+    "command": "applyV4aText",
+    "inputHash": "B6CCE928C5AFFB77E693BC846BA3D28950B8D9B7BA1E7B628279BCA4D0A3B390",
+    "accepted": true,
+    "expected": "B\n",
+    "reason": "Codex matching/finalization: first strongest match, sentinel retry and a final line terminator."
+  },
+  {
+    "index": 82,
+    "command": "applyV4aText",
+    "inputHash": "8557967B90768424A157E87EDA2B9179DD73EF7752F20E9F7559F1F430CE2017",
+    "accepted": true,
+    "expected": "a\n\nB\n",
+    "reason": "Codex matching/finalization: first strongest match, sentinel retry and a final line terminator."
+  },
+  {
+    "index": 88,
+    "command": "applyV4aText",
+    "inputHash": "9ECFE56DCF9DFDA2BE0AF7751BBA727AA017A95F7A3D4740712696C13B0B1812",
+    "accepted": true,
+    "expected": "a\nB\nb\n",
+    "reason": "Codex matching/finalization: first strongest match, sentinel retry and a final line terminator."
+  },
+  {
+    "index": 99,
+    "command": "applyV4aText",
+    "inputHash": "00DAD9B4D7E71F77884A22A67D181F042DCF841B4FBE0914F196DB3865B18488",
+    "accepted": false,
+    "expected": {
+      "message": "x.txt block 1: File operation 1, hunk 2. This hunk's context occurs at original source line 2, above the current search position (source line 3). Hunks search the original file in forward order. Check hunk order or overlapping context.",
+      "diagnostic": {
+        "code": "search-not-found",
+        "path": "x.txt",
+        "block": 1,
+        "responseLine": 6,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Source-match diagnostics refer to original-file coordinates and a forward source cursor."
+  },
+  {
+    "index": 110,
+    "command": "applyV4aText",
+    "inputHash": "870A206FAFDA6A1D7E44A38499347967BBA289E4B91255185CB19F1AB39677F8",
+    "accepted": true,
+    "expected": "a\r\nB\r\nc\r\n",
+    "reason": "Bare CR is a source line ending; each original terminator is preserved and missing endings finalized."
+  },
+  {
+    "index": 112,
+    "command": "applyV4aText",
+    "inputHash": "195652F6728BBBB33849908AAB0B0046414F7DC6A491C53839F99F01E3B98052",
+    "accepted": true,
+    "expected": "B\n",
+    "reason": "Codex matching/finalization: first strongest match, sentinel retry and a final line terminator."
+  },
+  {
+    "index": 114,
+    "command": "applyV4aText",
+    "inputHash": "34B738D0FB0FEE026C86023129D704B4907FEF02F06EFE19AE6787510D6EE140",
+    "accepted": true,
+    "expected": "B\nb\n",
+    "reason": "Codex matching/finalization: first strongest match, sentinel retry and a final line terminator."
+  },
+  {
+    "index": 121,
+    "command": "applyV4aText",
+    "inputHash": "AB891596D1E669E8413B4ED6B97F69408D5BCCD84963D3E80A84AEF4448BD18F",
+    "accepted": true,
+    "expected": "last\nlast\nB\n",
+    "reason": "Codex matching/finalization: first strongest match, sentinel retry and a final line terminator."
+  },
+  {
+    "index": 219,
+    "command": "parseV4a",
+    "inputHash": "2352BBE9ACD912FB68DE5BF7FBBC75E94D7FC91FDBAF312FDE8805BDFAA5FD20",
+    "accepted": false,
+    "expected": {
+      "message": "first.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 4. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "first.txt",
+        "block": 1,
+        "responseLine": 4,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 220,
+    "command": "parseV4a",
+    "inputHash": "BA4C0D96DBE1DEF6DD5108EA1BCF52AFFDC02D663996501BB6EB38261D7F1E59",
+    "accepted": false,
+    "expected": {
+      "message": "first.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 4. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "first.txt",
+        "block": 1,
+        "responseLine": 4,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 223,
+    "command": "parseV4a",
+    "inputHash": "611F0951CE5B373389AD983D1127C8DE918A36006EC7C4D200C123003B667947",
+    "accepted": false,
+    "expected": {
+      "message": "new.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 4. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "new.txt",
+        "block": 1,
+        "responseLine": 4,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 225,
+    "command": "parseV4a",
+    "inputHash": "7842D6CF34B90509206D8B9DA68C630189256C92714CD7363051A6D242DBF287",
+    "accepted": false,
+    "expected": {
+      "message": "new.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 6. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "new.txt",
+        "block": 1,
+        "responseLine": 6,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 239,
+    "command": "parseV4a",
+    "inputHash": "6E035B07D1C0334BDBEEE821469CCF57471BFB726FDEDF74EEBFC72636458A17",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": "-1,1 +1,1 @@",
+            "search": [
+              "b"
+            ],
+            "replacement": [
+              "B"
+            ],
+            "responseLine": 3,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 245,
+    "command": "parseV4a",
+    "inputHash": "279E27C8B85C5817112A5AD84906D6D4DB2C228849B18C39F72104A0D11BBD60",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              "a",
+              "b",
+              ""
+            ],
+            "replacement": [
+              "a",
+              "B",
+              "",
+              ""
+            ],
+            "responseLine": 3,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "A bare final update blank is preserved as source context rather than discarded as decoration."
+  },
+  {
+    "index": 248,
+    "command": "parseV4a",
+    "inputHash": "0666F61D0567E0EF52C93168D5B419AD6B3D5E3820A48924BBD6860B6FDF4BA5",
+    "accepted": false,
+    "expected": {
+      "message": "other.js block 2: Too many hunks across this response. Detected at response body line 12295. Received: \"*** End Patch\".",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "other.js",
+        "block": 2,
+        "responseLine": 12295,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Retained total-hunk bound; detection records the actual boundary completing the first excess hunk."
+  },
+  {
+    "index": 254,
+    "command": "parseV4a",
+    "inputHash": "316588946D2960E1DF8154DDAC19D60ADF5B91A9D5813556CF0F3E385EA314FE",
+    "accepted": false,
+    "expected": {
+      "message": "Missing *** End Patch or unexpected text after it. Put optional GAMESTUDIO_DIFF_SUMMARY: after *** End Patch and before the routing END marker. Received: \"More prose\".",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": null,
+        "responseLine": 9,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Malformed closing boundary retains its actual body coordinate under the revised structural parser."
+  },
+  {
+    "index": 261,
+    "command": "parseV4a",
+    "inputHash": "8CC15B722035E26EC041668CF61453E0E8FCAF545C3CD5D44A4138C2701FB062",
+    "accepted": false,
+    "expected": {
+      "message": "x.js block 1: Too many hunks across this response. Detected at response body line 12294. Received: \"*** End Patch\".",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "x.js",
+        "block": 1,
+        "responseLine": 12294,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Retained total-hunk bound; detection records the actual boundary completing the first excess hunk."
+  },
+  {
+    "index": 262,
+    "command": "parseV4a",
+    "inputHash": "0046D2F59E558A86119E11CAAEF686C7F5020280D0F2CEBDF311824C537A62EC",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 3,
+            "eof": true
+          },
+          {
+            "anchor": null,
+            "search": [
+              "x"
+            ],
+            "replacement": [
+              "y"
+            ],
+            "responseLine": 8,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "A nonempty EOF-marked hunk may be followed by another explicit @@ hunk."
+  },
+  {
+    "index": 263,
+    "command": "parseV4a",
+    "inputHash": "5A22C75ABD6A0848EF88DD9635C4FD4E9F2AD57D2E35E32AAE60F13A6B6EEE88",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 3,
+            "eof": true
+          },
+          {
+            "anchor": null,
+            "search": [
+              "x"
+            ],
+            "replacement": [
+              "y"
+            ],
+            "responseLine": 8,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "A nonempty EOF-marked hunk may be followed by another explicit @@ hunk."
+  },
+  {
+    "index": 276,
+    "command": "parseV4a",
+    "inputHash": "81E7BD110D375774DEE140ECE1DCE72072B8E898A04F26947875B848DF0F2225",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              ""
+            ],
+            "replacement": [
+              ""
+            ],
+            "responseLine": 3,
+            "eof": false
+          },
+          {
+            "anchor": "-1 +1 @@",
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 4,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 277,
+    "command": "parseV4a",
+    "inputHash": "57B563A58BD5601A57C5AF1472E4A2FE1FD38AD54A14A1B7300082D1C1F1A60B",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              ""
+            ],
+            "replacement": [
+              ""
+            ],
+            "responseLine": 3,
+            "eof": false
+          },
+          {
+            "anchor": "-1 +1 @@",
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 4,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 280,
+    "command": "parseV4a",
+    "inputHash": "2E5A5D629024A28110483D1CF1C981401CCF20C1BDCD19DE9D71667D44376D8C",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.txt",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": "-1 +1 @@",
+            "search": [
+              "a"
+            ],
+            "replacement": [
+              "A"
+            ],
+            "responseLine": 3,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 298,
+    "command": "parseV4a",
+    "inputHash": "545F8ADA12CAEBAB3B5AC0AB9BFC0C93A138EE01D719468A2CA8AA0057737E7E",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 299,
+    "command": "parseV4a",
+    "inputHash": "82E9840EBDE287811074457EB1DFAA0BF247F3BA3AB2B329DD57D3EB0B969CDF",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 300,
+    "command": "parseV4a",
+    "inputHash": "81B70BEF9540056E74CB35A1D96FD4F741CC5F897BA0ADA8A5298FB45AA1CCDE",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 301,
+    "command": "parseV4a",
+    "inputHash": "CB3D443AEB632F1452663A278C5538746847748D572634E6B41A9A91C5137454",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 302,
+    "command": "parseV4a",
+    "inputHash": "D57DD7BBC3932F12B3CB594D42892D35D5AFF17795EBC3688AFFCBFF3F27585A",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 303,
+    "command": "parseV4a",
+    "inputHash": "B4DF5DDDF2B94A3A2026911E322D91530927B7F63705520FC9E50BD6F20236A3",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 305,
+    "command": "parseV4a",
+    "inputHash": "2E632195524D708D30A773F862613A33A012770BF91CC6B96D1AA9CAA23C514C",
+    "accepted": false,
+    "expected": {
+      "message": "first.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 4. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "first.txt",
+        "block": 1,
+        "responseLine": 4,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 306,
+    "command": "parseV4a",
+    "inputHash": "1AF60F1801913BF5A877AA18E47B351A39ACCA88B20DB403988E15212FC342ED",
+    "accepted": false,
+    "expected": {
+      "message": "first.txt block 1: Every new-file content line must start with +, including blank lines. Detected at response body line 4. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": "first.txt",
+        "block": 1,
+        "responseLine": 4,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 311,
+    "command": "parseV4a",
+    "inputHash": "BB8B8C5784F3F42A9BA3C7346919834FF40169CEB14C16EDA7BEF68BD91C929A",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 3,
+            "eof": true
+          },
+          {
+            "anchor": null,
+            "search": [
+              "x"
+            ],
+            "replacement": [
+              "y"
+            ],
+            "responseLine": 8,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "A nonempty EOF-marked hunk may be followed by another explicit @@ hunk."
+  },
+  {
+    "index": 312,
+    "command": "parseV4a",
+    "inputHash": "170FF4A4C27C6B727207EACC9D9887E6EEEA61ABDA5339C283AB3A22C528D293",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 3,
+            "eof": true
+          },
+          {
+            "anchor": null,
+            "search": [
+              "x"
+            ],
+            "replacement": [
+              "y"
+            ],
+            "responseLine": 8,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "A nonempty EOF-marked hunk may be followed by another explicit @@ hunk."
+  },
+  {
+    "index": 321,
+    "command": "parseV4a",
+    "inputHash": "946605DCE6D4A6E97E9B8AE5BA5EAA64418856EE4467239006FB07F3E3904D60",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              ""
+            ],
+            "replacement": [
+              ""
+            ],
+            "responseLine": 3,
+            "eof": false
+          },
+          {
+            "anchor": "-1 +1 @@",
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 4,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 322,
+    "command": "parseV4a",
+    "inputHash": "B2B5A9107A4DB805CEF5B1D82DD5753BCCB0C55E37D8A9D4B7B863DBED57460B",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.js",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": null,
+            "search": [
+              ""
+            ],
+            "replacement": [
+              ""
+            ],
+            "responseLine": 3,
+            "eof": false
+          },
+          {
+            "anchor": "-1 +1 @@",
+            "search": [
+              "old"
+            ],
+            "replacement": [
+              "new"
+            ],
+            "responseLine": 4,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 325,
+    "command": "parseV4a",
+    "inputHash": "91A4A5735DF82126257856F77DAC97EB030340386214C15B8DE71B6E870E85B2",
+    "accepted": true,
+    "expected": [
+      {
+        "kind": "update",
+        "path": "x.txt",
+        "number": 1,
+        "responseLine": 2,
+        "chunks": [
+          {
+            "anchor": "-1 +1 @@",
+            "search": [
+              "a"
+            ],
+            "replacement": [
+              "A"
+            ],
+            "responseLine": 3,
+            "eof": false
+          }
+        ]
+      }
+    ],
+    "reason": "Numeric-looking headings are literal anchors; bare blanks may create an implicit first context chunk."
+  },
+  {
+    "index": 328,
+    "command": "parseV4a",
+    "inputHash": "C2502E5EC8B4B777AA0DE6116EEAD82644B2E852AFABD25762116ECEE165B644",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  },
+  {
+    "index": 329,
+    "command": "parseV4a",
+    "inputHash": "A8CBCEF8AA9A57E62BE831C3CE27446A16DD30EA1B32589E905819896E089619",
+    "accepted": false,
+    "expected": {
+      "message": "Expected *** Add File:, *** Update File: or *** Delete File:. Detected at response body line 2. Received: an empty line (no prefix).",
+      "diagnostic": {
+        "code": "malformed-delimiter",
+        "path": null,
+        "block": 1,
+        "responseLine": 2,
+        "sourceLine": null,
+        "sourceEndLine": null,
+        "column": null,
+        "matches": null
+      }
+    },
+    "reason": "Upstream blank-line parsing: formatting blanks outside update context are rejected at the actual offending line."
+  }
+]

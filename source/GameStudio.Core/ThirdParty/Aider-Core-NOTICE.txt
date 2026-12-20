@@ -1,0 +1,11 @@
+Aider marker grammar adaptation for GameStudio.Core
+Upstream: https://github.com/Aider-AI/aider
+Revision: 5dc9490bb35f9729ef2c95d00a19ccd30c26339c
+Source: aider/coders/editblock_coder.py
+License: Apache License 2.0; retained in Aider-Core-LICENSE.txt.
+
+Modified for Game Studio on 1 December 2026: marker recognizers ported to
+C#/.NET Standard 2.0 and shared by response-summary handling and Engine parsing.
+Core does not include the Aider runtime, file retargeting or command execution.
+Marker whitespace includes Python's control-whitespace range. Engine carries
+its separate adaptation notice for the full block parser and matching routines.

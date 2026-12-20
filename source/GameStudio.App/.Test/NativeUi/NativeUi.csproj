@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StudioTestWorker>true</StudioTestWorker>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationManifest>../../app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <Target Name="RemoveUnusedWebViewFrameworks" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf' Or '%(Reference.Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <Compile Include="../../../GameStudio.Engine/.Test/TestUserPlanner.cs" Link="GameStudio.Engine/.Test/TestUserPlanner.cs" />
+    <ProjectReference Include="../../GameStudio.App.csproj" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(NetCoreRoot)sdk/$(NETCoreSdkVersion)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(NetCoreRoot)sdk/$(NETCoreSdkVersion)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+  <Target Name="WriteNativeUiSources" AfterTargets="Build">
+    <MSBuild Projects="../../GameStudio.App.csproj" Targets="GetNativeUiSources" Properties="NativeUiSourceQuery=true">
+      <Output TaskParameter="TargetOutputs" ItemName="_AppSources" />
+    </MSBuild>
+    <WriteLinesToFile File="$(TargetDir)app-sources.txt" Lines="@(_AppSources)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>

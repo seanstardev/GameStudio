@@ -1,0 +1,19 @@
+OpenAI Codex V4A adaptation
+
+Source: https://github.com/openai/codex/tree/494c43b0c53d946a7e9ea7226116413fa5b74af5/codex-rs/apply-patch/src
+Files: parser.rs, streaming_parser.rs, seek_sequence.rs, file_update.rs, text_file.rs.
+Adapted 1 December 2026 for GameStudio.ProjectEngine.
+Changes: C# netstandard2.0 implementation; cancellable KMP search rather than nested loops;
+Upstream grammar, original-file replacement calculation, context preservation and line-ending finalization.
+Studio protected paths, resource bounds, routing and atomic project commits remain separate.
+Test reference translates the upstream nested-loop matching algorithm.
+Licensed under Apache License 2.0; see Codex-LICENSE.txt.
+
+Original upstream NOTICE follows:
+
+OpenAI Codex
+Copyright 2025 OpenAI
+
+This project includes code derived from [Ratatui](https://github.com/ratatui/ratatui), licensed under the MIT license.
+Copyright (c) 2016-2022 Florian Dehau
+Copyright (c) 2023-2025 The Ratatui Developers

@@ -1,0 +1,129 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StudioTestWorker>true</StudioTestWorker>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="NativeUi/**/*.cs;ClipboardNative/**/*.cs;NoWebViews/**/*.cs" />
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <Compile Include="../Browser/BrowserDownloadPath.cs" Link="Browser/BrowserDownloadPath.cs" />
+    <Compile Include="../Browser/BrowserProfilePath.cs" Link="Browser/BrowserProfilePath.cs" />
+    <Compile Include="../UI/Theme/StudioTheme.cs" Link="UI/Theme/StudioTheme.cs" />
+    <Compile Include="../UI/Theme/Dto/WrapperThemeDto.cs" Link="UI/Theme/Dto/WrapperThemeDto.cs" />
+    <Compile Include="../Game/Publish/GamePublisher.cs" Link="Game/Publish/GamePublisher.cs" />
+    <Compile Include="../Enums/PromptLayoutEnum.cs" Link="Enums/PromptLayoutEnum.cs" />
+    <Compile Include="../Settings/AppSettings.cs" Link="Settings/AppSettings.cs" />
+    <Compile Include="../Model/Prompt/PromptLibraryModel.cs" Link="Model/Prompt/PromptLibraryModel.cs" />
+    <Compile Include="../Dto/Prompt/PromptAttachmentDto.cs" Link="Dto/Prompt/PromptAttachmentDto.cs" />
+    <Compile Include="../Dto/Prompt/UnfinishedPromptDto.cs" Link="Dto/Prompt/UnfinishedPromptDto.cs" />
+    <Compile Include="../Model/Prompt/PromptDraftModel.cs" Link="Model/Prompt/PromptDraftModel.cs" />
+    <Compile Include="../Dto/Prompt/PromptEntryDto.cs" Link="Dto/Prompt/PromptEntryDto.cs" />
+    <Compile Include="../Enums/PromptRequestModeEnum.cs" Link="Enums/PromptRequestModeEnum.cs" />
+    <Compile Include="../Dto/PhraseBook/PhraseEntryDto.cs" Link="Dto/PhraseBook/PhraseEntryDto.cs" />
+    <Compile Include="../Dto/PhraseBook/PhraseActionDto.cs" Link="Dto/PhraseBook/PhraseActionDto.cs" />
+    <Compile Include="../Enums/PhraseActionEnum.cs" Link="Enums/PhraseActionEnum.cs" />
+    <Compile Include="../PhraseBook/PhraseBookText.cs" Link="PhraseBook/PhraseBookText.cs" />
+    <Compile Include="../Prompt/PromptTimestampFormatter.cs" Link="Prompt/PromptTimestampFormatter.cs" />
+    <Compile Include="../Engine/StudioContent.cs" Link="Engine/StudioContent.cs" />
+    <Compile Include="../Browser/BrowserSourcePolicy.cs" Link="Browser/BrowserSourcePolicy.cs" />
+    <Compile Include="../Proxy/Project/ProjectFilesProxy.cs" Link="Proxy/Project/ProjectFilesProxy.cs" />
+    <Compile Include="../Dto/Project/ProjectFileStateDto.cs" Link="Dto/Project/ProjectFileStateDto.cs" />
+    <Compile Include="../../GameStudio.Engine/.Test/TestUserPlanner.cs" Link="GameStudio.Engine/.Test/TestUserPlanner.cs" />
+    <Compile Include="../Engine/NativeProjectEngine.cs" Link="Engine/NativeProjectEngine.cs" />
+    <Compile Include="../Engine/NativeEngineWire.cs" Link="Engine/NativeEngineWire.cs" />
+    <Compile Include="../Dto/Project/ProjectHistoryUpdateDto.cs" Link="Dto/Project/ProjectHistoryUpdateDto.cs" />
+    <Compile Include="../Project/NativeWorkspaceAdapter.cs" Link="Project/NativeWorkspaceAdapter.cs" />
+    <Compile Include="../Dto/Project/ProjectInfoDto.cs" Link="Dto/Project/ProjectInfoDto.cs" />
+    <Compile Include="../Project/ProjectStudioState.cs" Link="Project/ProjectStudioState.cs" />
+    <Compile Include="../Model/Project/ProjectSelectionModel.cs" Link="Model/Project/ProjectSelectionModel.cs" />
+    <Compile Include="../Project/ProjectTransfer.cs" Link="Project/ProjectTransfer.cs" />
+    <Compile Include="../Dto/Project/PacketTextDto.cs" Link="Dto/Project/PacketTextDto.cs" />
+    <Compile Include="../Dto/Project/ProjectPacketDto.cs" Link="Dto/Project/ProjectPacketDto.cs" />
+    <Compile Include="../Prompt/PrototypeAttachment.cs" Link="Prompt/PrototypeAttachment.cs" />
+    <Compile Include="../Development/DevelopmentSwitches.cs" Link="Development/DevelopmentSwitches.cs" />
+    <Compile Include="../StudioRuntime.cs" Link="StudioRuntime.cs" />
+    <Compile Include="../Development/TestWorkspace.cs" Link="Development/TestWorkspace.cs" />
+    <Compile Include="../Development/RecoveryScenario.cs" Link="Development/RecoveryScenario.cs" />
+    <Compile Include="../Dto/Project/ProjectSourceDto.cs" Link="Dto/Project/ProjectSourceDto.cs" />
+    <Compile Include="../Project/ProjectSourceExport.cs" Link="Project/ProjectSourceExport.cs" />
+    <Compile Include="../Diagnostic/AppLog.cs" Link="Diagnostic/AppLog.cs" />
+    <Compile Include="../Diagnostic/DiagnosticFailureReporter.cs" Link="Diagnostic/DiagnosticFailureReporter.cs" />
+    <Compile Include="../Engine/EngineDiagnosticWatch.cs" Link="Engine/EngineDiagnosticWatch.cs" />
+    <Compile Include="../Download/Dto/DownloadFailureContextDto.cs" Link="Download/Dto/DownloadFailureContextDto.cs" />
+    <Compile Include="../Download/DownloadFailureException.cs" Link="Download/DownloadFailureException.cs" />
+    <Compile Include="../Download/DownloadHttpFailure.cs" Link="Download/DownloadHttpFailure.cs" />
+    <Compile Include="../Dto/Download/DownloadHopDto.cs" Link="Dto/Download/DownloadHopDto.cs" />
+    <Compile Include="../Dto/Diagnostic/FailureReportDto.cs" Link="Dto/Diagnostic/FailureReportDto.cs" />
+    <Compile Include="../Diagnostic/ErrorDetails.cs" Link="Diagnostic/ErrorDetails.cs" />
+    <Compile Include="../Dto/Diagnostic/RejectedPatchEvidenceDto.cs" Link="Dto/Diagnostic/RejectedPatchEvidenceDto.cs" />
+    <Compile Include="../Diagnostic/LogRetention.cs" Link="Diagnostic/LogRetention.cs" />
+    <Compile Include="../Diagnostic/Dto/LogRetentionResultDto.cs" Link="Diagnostic/Dto/LogRetentionResultDto.cs" />
+    <Compile Include="../Dto/Diff/Clipboard/DiffClipboardRequestDto.cs" Link="Dto/Diff/Clipboard/DiffClipboardRequestDto.cs" />
+    <Compile Include="../Dto/Diff/Clipboard/DiffClipboardMatchDto.cs" Link="Dto/Diff/Clipboard/DiffClipboardMatchDto.cs" />
+    <Compile Include="../Diff/Clipboard/DiffClipboardParser.cs" Link="Diff/Clipboard/DiffClipboardParser.cs" />
+    <Compile Include="../Enums/ClipboardTextReadStatusEnum.cs" Link="Enums/ClipboardTextReadStatusEnum.cs" />
+    <Compile Include="../Contract/Clipboard/IClipboardTextSource.cs" Link="Contract/Clipboard/IClipboardTextSource.cs" />
+    <Compile Include="../Dto/Clipboard/ClipboardTextReadDto.cs" Link="Dto/Clipboard/ClipboardTextReadDto.cs" />
+    <Compile Include="../Clipboard/WindowsClipboardTextSource.cs" Link="Clipboard/WindowsClipboardTextSource.cs" />
+    <Compile Include="../Diff/Clipboard/DiffClipboardMonitor.cs" Link="Diff/Clipboard/DiffClipboardMonitor.cs" />
+    <Compile Include="../Model/Diagnostic/RejectedFaultNoticeModel.cs" Link="Model/Diagnostic/RejectedFaultNoticeModel.cs" />
+    <Compile Include="../Diff/DiffImportSession.cs" Link="Diff/DiffImportSession.cs" />
+    <Compile Include="../Enums/DiffImportPhaseEnum.cs" Link="Enums/DiffImportPhaseEnum.cs" />
+    <Compile Include="../Contract/Diff/IDiffResponseSource.cs" Link="Contract/Diff/IDiffResponseSource.cs" />
+    <Compile Include="../Contract/Diff/IDiffResponseCandidates.cs" Link="Contract/Diff/IDiffResponseCandidates.cs" />
+    <Compile Include="../Contract/Diff/IDiffCandidateValidator.cs" Link="Contract/Diff/IDiffCandidateValidator.cs" />
+    <Compile Include="../Contract/Diff/IDiffReadDiagnostics.cs" Link="Contract/Diff/IDiffReadDiagnostics.cs" />
+    <Compile Include="../Dto/Diff/DiffValidationDto.cs" Link="Dto/Diff/DiffValidationDto.cs" />
+    <Compile Include="../Dto/Diff/UpdatePreviewDto.cs" Link="Dto/Diff/UpdatePreviewDto.cs" />
+    <Compile Include="../Dto/Diff/Download/DiffDownloadLinkDto.cs" Link="Dto/Diff/Download/DiffDownloadLinkDto.cs" />
+    <Compile Include="../Dto/Diff/DiffLinkReadDto.cs" Link="Dto/Diff/DiffLinkReadDto.cs" />
+    <Compile Include="../Dto/Diff/Download/DiffDownloadResultDto.cs" Link="Dto/Diff/Download/DiffDownloadResultDto.cs" />
+    <Compile Include="../Diff/Dto/IgnoredDiffDownloadDto.cs" Link="Diff/Dto/IgnoredDiffDownloadDto.cs" />
+    <Compile Include="../Diff/DiffLinkReader.cs" Link="Diff/DiffLinkReader.cs" />
+    <Compile Include="../Contract/Diff/IDiffDownloadSource.cs" Link="Contract/Diff/IDiffDownloadSource.cs" />
+    <Compile Include="../Model/Diff/Download/DiffDownloadSessionModel.cs" Link="Model/Diff/Download/DiffDownloadSessionModel.cs" />
+    <Compile Include="../Resource/ResourceDownloadClient.cs" Link="Resource/ResourceDownloadClient.cs" />
+    <Compile Include="../Diff/Download/DiffDownloadClient.cs" Link="Diff/Download/DiffDownloadClient.cs" />
+    <Compile Include="../Download/DownloadRedirectReader.cs" Link="Download/DownloadRedirectReader.cs" />
+    <Compile Include="../Dto/Diff/DiffReadStatusDto.cs" Link="Dto/Diff/DiffReadStatusDto.cs" />
+    <Compile Include="../Dto/Diff/DiffReadContextDto.cs" Link="Dto/Diff/DiffReadContextDto.cs" />
+    <Compile Include="../Contract/Diff/IDiffReadContextSource.cs" Link="Contract/Diff/IDiffReadContextSource.cs" />
+    <Compile Include="../Diff/DiffWatchLog.cs" Link="Diff/DiffWatchLog.cs" />
+    <Compile Include="../Diff/DiffWatchProgress.cs" Link="Diff/DiffWatchProgress.cs" />
+    <Compile Include="../Dto/Activity/ActivityFailureDto.cs" Link="Dto/Activity/ActivityFailureDto.cs" />
+    <Compile Include="../Dto/Activity/DiffActivityDto.cs" Link="Dto/Activity/DiffActivityDto.cs" />
+    <Compile Include="../Activity/ActivityFeedback.cs" Link="Activity/ActivityFeedback.cs" />
+    <Compile Include="../Dto/Activity/ActivityFeedbackContextDto.cs" Link="Dto/Activity/ActivityFeedbackContextDto.cs" />
+    <Compile Include="../Activity/ActivityCorrectionComposer.cs" Link="Activity/ActivityCorrectionComposer.cs" />
+    <Compile Include="../Activity/ActivityFaultReport.cs" Link="Activity/ActivityFaultReport.cs" />
+    <Compile Include="../Source/SourcePreviewFile.cs" Link="Source/SourcePreviewFile.cs" />
+    <Compile Include="../Model/Activity/DiffActivityModel.cs" Link="Model/Activity/DiffActivityModel.cs" />
+    <Compile Include="../Browser/BrowserScriptReader.cs" Link="Browser/BrowserScriptReader.cs" />
+    <Compile Include="../Browser/BrowserPostingTransport.cs" Link="Browser/BrowserPostingTransport.cs" />
+    <Compile Include="../Source/SourceContextCatalog.cs" Link="Source/SourceContextCatalog.cs" />
+    <Compile Include="../Dto/Source/SourceResourceDto.cs" Link="Dto/Source/SourceResourceDto.cs" />
+    <Compile Include="../Source/SourceInventoryCache.cs" Link="Source/SourceInventoryCache.cs" />
+    <Compile Include="../Browser/Favicon/ProviderFaviconLoader.cs" Link="Browser/Favicon/ProviderFaviconLoader.cs" />
+    <Compile Include="../Dto/Agent/AgentDefinitionDto.cs" Link="Dto/Agent/AgentDefinitionDto.cs" />
+    <Compile Include="../Dto/Agent/AgentCatalogDto.cs" Link="Dto/Agent/AgentCatalogDto.cs" />
+    <Compile Include="../Enums/AgentDiffFormatEnum.cs" Link="Enums/AgentDiffFormatEnum.cs" />
+    <Compile Include="../Agent/AgentDiffFormats.cs" Link="Agent/AgentDiffFormats.cs" />
+    <Compile Include="../Dto/Agent/AgentRatingsDto.cs" Link="Dto/Agent/AgentRatingsDto.cs" />
+    <Compile Include="../Enums/AgentRatingEnum.cs" Link="Enums/AgentRatingEnum.cs" />
+    <Compile Include="../Agent/AgentCatalogStore.cs" Link="Agent/AgentCatalogStore.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../GameStudio.Core/GameStudio.Core.csproj" />
+    <ProjectReference Include="../../GameStudio.Engine/GameStudio.Engine.csproj" />
+    <ProjectReference Include="../../GameStudio.Content/GameStudio.Content.csproj" />
+    <ProjectReference Include="../../GameStudio.Platform/GameStudio.Platform.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../UI/CountText.cs" Link="UI/CountText.cs" />
+    <Compile Include="../Dto/Project/ProjectDeletionInfoDto.cs" Link="Dto/Project/ProjectDeletionInfoDto.cs" />
+  </ItemGroup>
+</Project>

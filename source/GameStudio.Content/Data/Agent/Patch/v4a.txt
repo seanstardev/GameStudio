@@ -1,0 +1,37 @@
+## V4A syntax
+
+Use exactly one literal *** Begin Patch line and one literal *** End Patch line as the outer wrapper for the entire patch. Inside that pair, start each file operation with its own *** Add File:, *** Update File: or *** Delete File: header. Do not put *** End Patch between files. Neither delimiter takes trailing asterisks. Do not mix formats. Block/operation numbers count file headers from 1.
+
+- Update: *** Update File: path, then hunks normally introduced by @@. The first @@ is optional. After @@ you may supply one literal source-line anchor; matching skips to after that line. Numeric ranges are not line coordinates.
+- Prefix each hunk line with space (unchanged), - (removed) or + (added), followed by the complete literal line. The prefix is additional to source indentation: an unchanged line beginning with two spaces needs three spaces in the patch (one context prefix + two source spaces). Use a prefix alone for a blank source line. Bare blank lines in update hunks are context, not decoration. Blank lines after *** End of File are ignored.
+- Context, removed lines and @@ anchors must use complete physical source lines. A line ends only at an actual newline in the supplied source—not at a sentence ending or a visual wrap in the attachment viewer. Include the entire line from its beginning.
+- Supply enough context to identify the intended location. Matching tries exact text, trailing-whitespace trimming, both-edge trimming, then selected Unicode punctuation/space normalization. The first match at the strongest successful level wins. Unchanged context retains actual source text; additions are literal. No substrings, ellipses or omitted source lines.
+- Order all hunks within one Update File by ascending position in the original file, earliest to latest; later hunks must not overlap earlier context. A subsequent Update File for the same path sees the previous operation's result.
+- An additions-only hunk appends at EOF, even with an anchor. To insert elsewhere, include unchanged source context around the insertion.
+- *** End of File asserts that the preceding hunk matches the file's end. Another explicit @@ may follow if it can still match in forward order. Matching may retry without one final empty sentinel line; missing internal blank lines are not ignored.
+- Create: *** Add File: new/path, then + content lines directly; do not insert an @@ line. Prefix EVERY content line with +, including blanks. No content creates an empty file. The path must not exist.
+- Delete: *** Delete File: path, with no content. The file must exist.
+- Move: *** Update File: old/path, then *** Move to: new/path and a nonempty content hunk. The destination must not exist; update affected references.
+- LF patch text can match LF, CRLF or bare-CR source. Unchanged lines keep their endings; insertions use the first source ending (LF if absent). An update supplies a final terminator if missing. New files use LF. Do not add a special no-newline escape line.
+
+## Complete format example
+
+Illustrative only: example.js and example.test.js are not requested edits. Replace these sample edits with the actual task's patch; keep the routing lines exactly. Keep the complete patch and both routing lines inside the fenced block: the fence preserves literal whitespace during display and extraction.
+
+````text
+GAMESTUDIO_DIFF_BEGIN:{{DIFF_ID}}
+*** Begin Patch
+*** Update File: example.js
+@@
+ export function count() {
+-  return 1;
++  return 2;
+ }
+*** Update File: example.test.js
+@@
+-assert.equal(count(), 1);
++assert.equal(count(), 2);
+*** End Patch
+GAMESTUDIO_DIFF_SUMMARY: Update count() to return 2 and its test to expect 2.
+GAMESTUDIO_DIFF_END:{{DIFF_ID}}
+````

@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const here=new URL('./',import.meta.url),origin=new URL('../../GameStudio.Content/Build/Shell/.Test/v4a-context-feedback.test.mjs',here);
+const captured=[];globalThis.__nativeContextVectors=captured;
+let source=fs.readFileSync(origin,'utf8');
+source=source.replace('parseV4a,applyV4aText','parseV4a,applyV4aText as originalApply');
+source=source.replace('{v4aContextFeedback}', '{v4aContextFeedback as originalFeedback}');
+source=source.replace(/from '([^']+)'/g,(full,name)=>name.startsWith('.')?'from '+JSON.stringify(new URL(name,origin).href):full);
+source+=`\nfunction applyV4aText(source,operation){const item={kind:'apply',source,operation};try{const result=originalApply(source,operation);globalThis.__nativeContextVectors.push({...item,result});return result;}catch(error){globalThis.__nativeContextVectors.push({...item,error:error.message,diagnostic:error.diffDiagnostic});throw error;}}\nfunction v4aContextFeedback(current,chunk,cursor){const result=originalFeedback(current,chunk,cursor);globalThis.__nativeContextVectors.push({kind:'feedback',source:current.map(row=>row.text+row.eol).join(''),chunk,cursor,result});return result;}\n`;
+process.on('exit',code=>{if(code===0){fs.writeFileSync(new URL('Fixtures/context-feedback-vectors.json',here),JSON.stringify(captured));console.log('Captured '+captured.length+' current context-feedback vectors.');}});
+await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));

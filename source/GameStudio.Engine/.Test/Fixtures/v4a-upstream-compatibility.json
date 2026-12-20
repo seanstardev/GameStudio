@@ -1,0 +1,392 @@
+[
+  {
+    "id": "baseline",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "implicit-first-hunk",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "padded-start",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "  *** Begin Patch  \n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "padded-end",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n  *** End Patch  \n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "outer-blank",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "\n*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "padded-add-header",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n *** Add File: y.txt  \n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "Parsed 1 operations"
+  },
+  {
+    "id": "trailing-update-header",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt \n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "leading-update-header",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n *** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "trailing-hunk-marker",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@  \n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "trailing-eof-marker",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End of File  \n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "following-eof-hunk",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End of File\n@@\n+tail\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\ntail\n"
+  },
+  {
+    "id": "numeric-looking-literal-anchor",
+    "mode": "apply",
+    "source": "-1\nold\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@ -1\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "-1\nnew\n"
+  },
+  {
+    "id": "heredoc",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "<<'EOF'\n*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\nEOF\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "environment-id",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Environment ID: env\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "empty-patch",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** End Patch\n",
+    "accepted": true,
+    "result": "Parsed 0 operations"
+  },
+  {
+    "id": "empty-add",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Add File: empty.txt\n*** End Patch\n",
+    "accepted": true,
+    "result": "Parsed 1 operations"
+  },
+  {
+    "id": "move-only",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n*** Move to: y.txt\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "empty-hunk",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "unprefixed-added-line",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Add File: y.txt\nnew\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "initial-format-blank",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "add-format-blank",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Add File: y.txt\n+new\n\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "two-final-bare-blanks",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n\n\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "blank-before-hunk",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "context-only",
+    "mode": "plan",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.js\n@@\n a\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "no-change"
+  },
+  {
+    "id": "add-existing",
+    "mode": "plan",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Add File: x.js\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "path-conflict"
+  },
+  {
+    "id": "add-case-collision",
+    "mode": "plan",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Add File: X.js\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "path-conflict"
+  },
+  {
+    "id": "move-existing",
+    "mode": "plan",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.js\n*** Move to: host/main.js\n@@\n-b\n+B\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "path-conflict"
+  },
+  {
+    "id": "unsafe-parent",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Add File: ../outside.txt\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "unsafe-path"
+  },
+  {
+    "id": "protected-document",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: host/bridge.js\n@@\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "unsafe-path"
+  },
+  {
+    "id": "module-invalid",
+    "mode": "plan",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.js\n@@\n-a\n-b\n-c\n+const bad = ;\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "module-invalid"
+  },
+  {
+    "id": "no-final-newline",
+    "mode": "apply",
+    "source": "old",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "bare-cr-source",
+    "mode": "apply",
+    "source": "a\rb\r",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-b\n+B\n*** End Patch\n",
+    "accepted": true,
+    "result": "a\rB\r"
+  },
+  {
+    "id": "anchored-add-only",
+    "mode": "apply",
+    "source": "anchor\ntail\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@ anchor\n+inserted\n*** End Patch\n",
+    "accepted": true,
+    "result": "anchor\ntail\ninserted\n"
+  },
+  {
+    "id": "later-hunk-created-line",
+    "mode": "apply",
+    "source": "a\nb\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-a\n+A\n+new\n@@\n-new\n+NEW\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "overlapping-context",
+    "mode": "apply",
+    "source": "a\nb\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-a\n+A\n b\n@@\n-b\n+B\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "anchor-trailing-space-priority",
+    "mode": "apply",
+    "source": "anchor\nold\nanchor  \nold\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@ anchor  \n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "anchor\nnew\nanchor  \nold\n"
+  },
+  {
+    "id": "repeated-match",
+    "mode": "apply",
+    "source": "old\nold\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\nold\n"
+  },
+  {
+    "id": "blank-line-repair-not-supported",
+    "mode": "apply",
+    "source": "a\nb\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n a\n \n-b\n+B\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "partial-line-not-supported",
+    "mode": "apply",
+    "source": "prefix old suffix\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null
+  },
+  {
+    "id": "input-size-limit",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "",
+    "accepted": false,
+    "result": null,
+    "code": "invalid-edit",
+    "generate": "input-size-limit"
+  },
+  {
+    "id": "hunk-count-limit",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "",
+    "accepted": false,
+    "result": null,
+    "code": "malformed-delimiter",
+    "generate": "hunk-count-limit"
+  },
+  {
+    "id": "operation-count-limit",
+    "mode": "parse",
+    "source": "old\n",
+    "body": "",
+    "accepted": false,
+    "result": null,
+    "code": "malformed-delimiter",
+    "generate": "operation-count-limit"
+  },
+  {
+    "id": "append-before-earlier-hunk",
+    "mode": "apply",
+    "source": "a\nb\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n+tail\n@@\n-a\n+A\n*** End Patch\n",
+    "accepted": true,
+    "result": "A\nb\ntail\n"
+  },
+  {
+    "id": "transport-bom",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "\ufeff*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "optional-history-summary",
+    "mode": "apply",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n@@\n-old\n+new\n*** End Patch\nGAMESTUDIO_DIFF_SUMMARY: Change old to new.\n",
+    "accepted": true,
+    "result": "new\n"
+  },
+  {
+    "id": "atomic-later-file-failure",
+    "mode": "plan",
+    "source": "old\n",
+    "body": "*** Begin Patch\n*** Update File: x.js\n@@\n-b\n+B\n*** Update File: missing.txt\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": false,
+    "result": null,
+    "code": "document-not-found"
+  },
+  {
+    "id": "blank-before-hunk-position",
+    "mode": "apply",
+    "source": "old\n\nold\n",
+    "body": "*** Begin Patch\n*** Update File: x.txt\n\n@@\n-old\n+new\n*** End Patch\n",
+    "accepted": true,
+    "result": "old\n\nnew\n"
+  }
+]

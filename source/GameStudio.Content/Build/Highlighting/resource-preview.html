@@ -1,0 +1,106 @@
+<style>
+body:has(#source){flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden}
+#visual{display:grid;place-items:center;min-height:0;flex:1}
+#visual[hidden],#source[hidden]{display:none}
+#source{flex:1;min-height:0;box-sizing:border-box;margin:0;padding:16px;overflow:auto;white-space:pre;tab-size:4;line-height:1.6}
+nav{order:-1;display:flex;flex:none;align-items:center;justify-content:flex-end;gap:9px;padding:0 0 12px;background:#182437}
+.modes{display:flex;padding:3px;border:1px solid #33465f;border-radius:9px;background:#0b121d}
+button{border:0;border-radius:6px;background:none;color:#bbc9dd;font:600 11px "Segoe UI",sans-serif;height:26px;padding:0 10px;cursor:pointer}
+button:hover{background:#24364e;color:white}
+button[aria-pressed=true]{background:#33465f;color:white}
+button:focus-visible{outline:2px solid #8ac8f1;outline-offset:-2px}
+#copy{width:34px;height:34px;display:grid;place-items:center;border:1px solid #33465f;border-radius:9px;background:#24364e;padding:0}
+#copy:hover{border-color:#87cefa;color:white}
+#copy svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none}
+#copy.done{color:#8edda4}
+#feedback{font-size:12px}
+::highlight(key){color:#c4a7ff}
+::highlight(string){color:#9fd2b1}
+::highlight(number){color:#e9b981}
+::highlight(comment){color:#869cb9}
+::highlight(property){color:#8ac8f1}
+</style>
+<nav aria-label="Source controls">
+ <span id="feedback" role="status"></span>
+ <div class="modes" role="group" aria-label="Document display">
+  <button id="view" hidden>View</button><button id="read">Read</button><button id="raw">Raw</button>
+ </div>
+ <button id="copy" title="Copy source" aria-label="Copy source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="COPY_PATH"/></svg></button>
+</nav>
+<script>
+const source=document.getElementById('source');
+const visual=document.getElementById('visual');
+const styles=['key','string','number','comment','property'];
+let worker,timer,runs;
+function stop(){
+ clearTimeout(timer);
+ worker?.terminate();
+ worker=null;
+}
+function colour(){
+ if(!CSS.highlights||!source.querySelector("code").firstChild)return;
+ if(!runs){
+  const text=source.textContent;
+  if(text.length>512*1024||text.split('\n').some(line=>line.length>16384))return;
+  const url=URL.createObjectURL(new Blob([/* worker */],{type:'text/javascript'}));
+  try{
+   worker=new Worker(url);
+   worker.onerror=stop;
+   worker.onmessage=({data})=>{
+    stop();
+    runs=data[0];
+    if(!source.hidden)colour();
+   };
+   timer=setTimeout(stop,1800);
+   worker.postMessage([{language:source.dataset.language,text}]);
+  }finally{URL.revokeObjectURL(url);}
+  return;
+ }
+ if(runs.length>90000)return;
+ const groups=styles.map(()=>new Highlight());
+ for(let i=0;i<runs.length;i+=3){
+  const range=new Range();
+  range.setStart(source.querySelector("code").firstChild,runs[i]);
+  range.setEnd(source.querySelector("code").firstChild,runs[i+1]);
+  groups[runs[i+2]-1].add(range);
+ }
+ styles.forEach((name,i)=>CSS.highlights.set(name,groups[i]));
+}
+const modes=document.querySelectorAll('.modes button');
+function select(mode){
+ source.hidden=mode==='view';
+ if(visual)visual.hidden=!source.hidden;
+ for(const button of modes)button.setAttribute('aria-pressed',String(button.id===mode));
+ if(mode==='read'){
+  if(!worker&&!CSS.highlights?.has('key'))colour();
+ }else{
+  stop();
+  for(const name of styles)CSS.highlights?.delete(name);
+ }
+}
+for(const button of modes)button.onclick=()=>select(button.id);
+document.getElementById('view').hidden=!visual;
+select(visual?'view':'read');
+const copy=document.getElementById('copy');
+const path=copy.querySelector('path');
+const icon=path.getAttribute('d');
+const feedback=document.getElementById('feedback');
+let reset;
+copy.onclick=async()=>{
+ clearTimeout(reset);
+ try{
+  await navigator.clipboard.writeText(source.textContent);
+  path.setAttribute('d','M4 12l5 5L20 6');
+  copy.classList.add('done');
+  feedback.textContent='Copied';
+ }catch{
+  feedback.textContent='Copy failed';
+ }
+ reset=setTimeout(()=>{
+  feedback.textContent='';
+  path.setAttribute('d',icon);
+  copy.classList.remove('done');
+ },1600);
+};
+addEventListener('pagehide',stop);
+</script>

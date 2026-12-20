@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ApplicationManifest>app.manifest</ApplicationManifest><OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Controls.WebView" Version="11.4.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../GameStudio.App/.Test/NativeUi/Fixture/FixtureProcessJob.cs" Link="GameStudio.App/.Test/NativeUi/Fixture/FixtureProcessJob.cs" />
+  </ItemGroup>
+</Project>
+

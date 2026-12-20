@@ -1,0 +1,26 @@
+## Aider-family SEARCH/REPLACE rules
+
+Each SEARCH/REPLACE block is one edit operation. Block N counts from 1 across the patch, including repeated edits to one file.
+
+Never guess SEARCH text.
+
+- Emit the canonical form shown below: exact relative path on its own line, then `<<<<<<< SEARCH`, `=======` and `>>>>>>> REPLACE`. Use seven delimiter
+  characters. Studio also accepts upstream's five-to-nine-character markers and surrounding marker whitespace; do not rely on those variations when
+  generating a patch.
+- SEARCH must contain complete physical source lines. A line ends only at an actual newline in the supplied source—not at a sentence ending or a visual
+  wrap in the attachment viewer. Include the entire line from its beginning.
+- The first exact occurrence is replaced. If none exists, Studio tries upstream's uniform indentation correction,
+  then one accidental initial blank SEARCH line (when SEARCH has more than two lines). Include enough surrounding context to select the intended
+  occurrence; repeated matches are not rejected automatically. Preserve relative indentation and blank lines rather than relying on fallback.
+- Prefer small contiguous blocks. Paired standalone `...` lines may preserve omitted regions: use identical ellipsis separators on both sides, and each
+  nonempty literal piece must occur exactly once in the working document. Do not use prose summaries, line numbers or diff +/- prefixes in source content.
+- Blocks apply in order to the named document. Later SEARCH text must match the result of earlier blocks. Studio does not guess filenames or retry against
+  another file. Keep paths explicit even when several blocks target the same file.
+- Empty or whitespace-only SEARCH creates a missing file or appends REPLACE to an existing file. Include any needed separating newline in REPLACE when the
+  existing file has no final newline. Empty REPLACE removes matched text; removing all contents retains an empty file and its identity. SEARCH/REPLACE does
+  not delete or rename files; do not describe clearing a file as deleting it.
+- Keep corpus headings and wrapper fences out of the source content.
+- Aider uses universal-newline text input (CRLF and CR become LF). For a nonempty SEARCH, nonempty matched output has a final LF. Empty SEARCH appends the
+  replacement text without inventing a separator. No special end-of-file marker is needed.
+
+{{AIDER_ENCODING}}

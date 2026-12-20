@@ -1,0 +1,35 @@
+import {artwork,icon,gameMark,spinner,spinnerCss} from '../artwork.mjs';
+import {modules as publisherModules,loadModules} from './publisher-modules.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import {writeChanged} from '../write-changed.mjs';
+import {fileURLToPath} from 'node:url';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../../Data');
+const modules={...publisherModules};for(const name of ['browser-store.js','index-store.js','index-session.js','lifecycle-session.js','game-frame.js','game-audio.js','volume-bars.js','game-controls.js','frame-session.js','mode-values.js','mode-session.js','storage-values.js','authored-data.js','read-only-storage.js','wrapper-theme.js','host-startup.js','local-services.js','user-saves.js','main.js'])modules[name]=fs.readFileSync(path.join(here,name),'utf8');
+modules['catalog-codec.js']=fs.readFileSync(path.resolve(here,'../../../GameStudio.Engine/Container/Runtime/catalog-codec.js'),'utf8')+'\nexport {decodeCatalog};\n';
+const args=process.argv.slice(2);
+const bridge=args[0]==='--engine-bridge';
+if(args.length && (args.length!==2||(!bridge && args[0]!=='--output')))throw new Error('Usage: node studio/build.mjs [--output <html path>]');
+const output=args.length?path.resolve(args[1]):path.join(root,'index.html');
+const empty='<div id="emptyWorkspace" class="empty-workspace" hidden role="region" aria-label="Game workspace"><div class="empty-card">'+gameMark('GameWindow').replace('<svg ','<svg class="empty-art" ')+'<span class="file-symbol">'+icon('HtmlFile')+'</span><span class="failure-symbol">'+icon('ActivityFault')+'</span><h1 id="emptyTitle">Open a game</h1><p id="emptyDescription">Drop a game HTML file here or choose one below.</p><button id="emptyOpenBtn" class="open-game" type="button">Open game</button><button id="hostRetryBtn" type="button" hidden>Retry</button><details id="startupDetails" hidden><summary>Details</summary><pre id="startupReason"></pre></details><p id="emptyFootnote"  class="empty-footnote">Your original file stays unchanged.</p></div></div>';
+
+const loading='<div id="workspaceLoading" class="workspace-loading" role="status" aria-live="polite">'+spinner+'<p id="loadingCaption">Loading…</p></div>';
+const busyCover='<div id="applicationBusy" tabindex="-1" hidden role="status" aria-live="polite">'+spinner+'<h2>Applying game changes</h2><p>Please wait while changes are applied and history is saved.</p></div>';
+const css=spinnerCss+fs.readFileSync(path.join(here,'theme.css'),'utf8');
+// Keep the offline editor self-contained. The publishing bridge has no Studio UI.
+const studioIcon=bridge?'':'data:image/svg+xml;base64,'+
+  fs.readFileSync(path.resolve(here,'../../../GameStudio.App/Assets/game-studio.svg')).toString('base64');
+const header=fs.readFileSync(path.join(here,'header.html'),'utf8').replace('{{studioIcon}}',studioIcon).replace(/\{\{icon:(\w+)\}\}/g,(_,name)=>icon(name));
+const moduleLoader=`const sources=JSON.parse(document.getElementById('gamestudio-shell').textContent);`+loadModules;
+const loader=`(async()=>{${moduleLoader}const main=await import(await moduleUrl('main.js'));await main.start(()=>moduleUrl('local-services.js').then(url=>import(url)));})().catch(e=>{console.error(e);const get=id=>document.getElementById(id);get('workspaceLoading').hidden=true;get('gamePane').setAttribute('aria-busy','false');get('gameSurface').hidden=true;get('emptyWorkspace').hidden=false;get('emptyTitle').textContent='Unable to start Game Studio';get('emptyWorkspace').classList.add('startup-failed');get('emptyDescription').textContent='The editor could not load. Try starting it again.';get('startupReason').textContent=e.message||'The workspace could not start.';get('startupDetails').hidden=false;get('emptyOpenBtn').hidden=true;get('emptyFootnote').hidden=true;const retry=get('hostRetryBtn');retry.hidden=false;retry.disabled=false;retry.onclick=()=>location.reload();const host=window.gameStudioDesktop;if(host?.protocol==='gamestudio.wrapper-host/v1'&&typeof host.request==='function')void host.request('game-startup-state',{version:1,sessionId:'',phase:'failed',reason:String(e.message||'The workspace could not start.').slice(0,500)}).catch(()=>{});});`;
+const playback='<div id="gamePlaybackControls" class="game-playback"><div class="game-audio"><div id="gameVolume" class="game-volume" role="slider" tabindex="0" aria-label="Game volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><svg viewBox="0 0 94 18" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<rect data-level="'+Math.round((i+1)/24*100)+'" x="'+(i*4)+'" y="0" width="2" height="18"/>').join('')+'</svg></div><button id="gameMuteBtn" data-sound="'+artwork.icons.Sound+'" data-muted="'+artwork.icons.Muted+'" class="game-round" type="button" aria-label="Mute game"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button></div><button id="gameReloadBtn" class="game-round" type="button" title="Reload game" aria-label="Reload game">'+icon('Refresh')+'</button><button id="gameFullscreenBtn" class="game-round" type="button" title="Game fullscreen" aria-label="Game fullscreen">'+icon('Expand')+'</button></div>';
+const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Studio</title><link rel="icon" type="image/svg+xml" href="'+studioIcon+'"><style>'+css+'</style></head><body>'+header+'<main id="workspace"><section id="gamePane" aria-busy="true"><div id="gameModeControls" class="mode-controls" hidden><div id="gameModeChoices" class="mode-choices" role="radiogroup" aria-label="Game mode"><button id="editorModeBtn" type="button" role="radio" aria-checked="false" disabled>'+icon('Pencil')+'Editor</button><button id="publishedModeBtn" type="button" role="radio" aria-checked="false" disabled>'+icon('Play')+'Play</button></div><p id="gameModeStatus" role="status" aria-live="polite">Waiting for game mode…</p>'+playback+'</div>'+empty+'<div id="gameSurface">'+loading+'<iframe id="gameFrame" hidden title="Game and creation workspace" sandbox="allow-scripts allow-pointer-lock"></iframe></div></section>'+busyCover+'</main><div id="fullscreenHint" hidden>Press Esc to exit full screen</div><script type="application/json" id="gamestudio-shell">'+JSON.stringify(modules).replace(/</g,'\\u003c')+'</script><script>'+loader+'</script></body></html>\n';
+function bridgePage(){
+  const library={...publisherModules};
+  library['engine-bridge.js']=fs.readFileSync(path.join(here,'engine-bridge.js'),'utf8');
+  return '<!doctype html><meta charset="utf-8"><script type="application/json" id="gamestudio-shell">'+
+    JSON.stringify(library).replace(/</g,'\\u003c')+'</script><script>(async()=>{'+moduleLoader+
+    'await import(await moduleUrl("engine-bridge.js"));})().catch(()=>chrome.webview.postMessage("failed"));</script>';
+}
+writeChanged(output,bridge?bridgePage():html);
+console.log('Built '+output+'; '+fs.statSync(output).size+' bytes.');

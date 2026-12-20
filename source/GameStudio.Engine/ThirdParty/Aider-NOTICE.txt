@@ -1,0 +1,20 @@
+Aider SEARCH/REPLACE adaptation
+Upstream: https://github.com/Aider-AI/aider
+Revision: 5dc9490bb35f9729ef2c95d00a19ccd30c26339c
+Source: aider/coders/editblock_coder.py
+License: Apache License 2.0; retained in Aider-LICENSE.txt.
+
+Modified for Game Studio on 1 December 2026: C#/.NET Standard 2.0 port of
+edit-block parsing, quoted wrapping, first-occurrence matching, uniform leading
+indentation, initial blank retry and paired ellipsis replacement. KMP replaces
+repeated exact scans; cancellation and embedded-document bounds remain.
+
+Deliberate host differences: no basename/fuzzy filename guessing, cross-file
+retargeting or shell execution; atomic whole-patch commits, safe paths and
+canonical container checks remain. Universal-newline text IO is performed in
+memory. Valid empty results are retained instead of lost to upstream truthiness;
+empty wrapper cleanup is safe; a preceding REPLACE marker is not a filename.
+
+The pinned source contains no separate copyright header or NOTICE file in the
+captured implementation. This attribution identifies the project/source; it does
+not substitute a new license or assert ownership over upstream contributions.

@@ -1,0 +1,11 @@
+[
+  {"path":"empty.txt","text":"","lines":0},
+  {"path":"blank.txt","text":"\n","lines":1},
+  {"path":"no-eof.txt","text":"one","lines":1},
+  {"path":"lf.txt","text":"one\n","lines":1},
+  {"path":"crlf.txt","text":"one\r\n","lines":1},
+  {"path":"trailing-blank.txt","text":"one\n\n","lines":2},
+  {"path":"mixed.txt","text":"one\r\ntwo","lines":2},
+  {"path":"unicode/café.txt","text":"café🌿\t \n","lines":1},
+  {"path":"markers.md","text":"## File: nested.js\n\n```text\nnested\n```\n# Shared SCG reference (read-only, not a patch target)\n","lines":6}
+]

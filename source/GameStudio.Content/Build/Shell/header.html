@@ -1,0 +1,27 @@
+<header id="localToolbar" class="shell-toolbar" hidden>
+  <span class="wrapper-title"><img src="{{studioIcon}}" width="24" height="24" alt="">Game Studio</span>
+  <span id="localSaveStatus" hidden>Your original file stays unchanged.</span>
+  <button id="userSavesBtn" type="button" hidden aria-haspopup="dialog">{{icon:User}}User saves</button>
+  <button id="publishHtmlBtn" type="button" hidden disabled title="Download a new game with the last saved edits. Unsaved changes stay here.">Publish HTML</button>
+  <button id="openGameBtn" hidden class="open-game" type="button">Open game</button>
+  <input id="gameFileInput" type="file" accept=".html,.htm,text/html" hidden>
+</header>
+<p id="projectNotice" class="project-notice" role="alert" hidden></p>
+<dialog id="userSaves" aria-labelledby="savesTitle" aria-describedby="resetScope">
+  <div class="saves-title">
+    {{icon:User}}
+    <h2 id="savesTitle">User saves</h2>
+    <button type="button" id="closeSaves" aria-label="Close" autofocus>{{icon:Clear}}</button>
+  </div>
+  <h3 id="saveGameName"></h3>
+  <dl>
+    <div><dt>Save slots</dt><dd id="saveCount"></dd></div>
+    <div><dt>Total size</dt><dd id="saveSize"></dd></div>
+    <div><dt>Last saved</dt><dd id="saveDate"></dd></div>
+  </dl>
+  <p id="resetScope">Resetting clears progress for every version of the game in this editor.</p>
+  <p id="resetNotice" role="alert" hidden></p>
+  <div class="saves-actions">
+    <button type="button" id="resetProgress">{{icon:Bin}}Reset progress and reload</button>
+  </div>
+</dialog>

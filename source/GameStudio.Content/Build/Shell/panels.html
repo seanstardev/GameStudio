@@ -1,0 +1,39 @@
+    <aside id="studioPane" class="bg-slate-900 border border-slate-800 rounded-lg">
+      <nav id="studioRail" aria-label="Collapsed studio panels" hidden>
+        <button id="expandStudio" type="button" class="studio-round rail-button" title="Expand studio panels" aria-label="Expand studio panels to the left" aria-expanded="false" aria-controls="historyPane logsPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6 L11 12 L5 18 M13 6 L19 12 L13 18"/></svg></button>
+        <button id="railHistory" type="button" class="studio-round rail-button" title="Open History" aria-label="Open History" aria-controls="historyPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5 L7 19 M17 5 L17 19 M7 12 L17 12"/></svg></button>
+        <button id="railLogs" type="button" class="studio-round rail-button" title="Open Logs" aria-label="Open Logs" aria-controls="logsPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5 L7 19 L17 19"/></svg></button>
+      </nav>
+      <div class="studio-heading">
+      <div class="studio-tabs" role="tablist" aria-label="Studio panels">
+        <button id="studioHistoryTab" type="button" role="tab" aria-selected="true" aria-controls="historyPane">History</button>
+        <button id="studioLogsTab" type="button" role="tab" aria-selected="false" aria-controls="logsPane" tabindex="-1">Logs</button>
+      </div>
+      <button id="collapseStudio" type="button" class="studio-round" aria-label="Collapse studio panels to the right" title="Collapse to the right" aria-expanded="true" aria-controls="historyPane logsPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6 L11 12 L5 18 M13 6 L19 12 L13 18"/></svg></button>
+      </div>
+      <section id="historyPane" role="tabpanel" aria-labelledby="studioHistoryTab">
+      <div>
+        <div class="history-toolbar"><button id="undoDiffBtn" type="button" disabled class="self-start px-3 py-1.5 text-xs font-medium rounded bg-amber-800 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed">Undo</button><button id="redoDiffBtn" type="button" disabled class="px-3 py-1.5 text-xs font-medium rounded bg-sky-800 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed">Redo</button><div class="history-actions">
+          <button id="clearDiffsBtn" type="button" disabled class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-red-900">Clear diffs</button>
+          </div></div>
+        <span id="undoDiffStatus" role="status" class="w-full text-xs text-slate-400">Connect a folder to view history.</span>
+      </div>
+
+      <div id="historyConfirm" hidden class="text-xs rounded border border-amber-700 p-2 bg-amber-950/40">
+        <p id="historyConfirmText" class="mb-2"></p>
+        <button id="confirmHistoryBtn" type="button" class="px-2 py-1 rounded bg-amber-700">Confirm</button>
+        <button id="cancelHistoryBtn" type="button" class="ml-2 px-2 py-1 rounded bg-slate-700">Cancel</button>
+      </div>
+      <div id="historyBody">
+        <div id="diffHistoryList" role="list" aria-label="Diff history"></div>
+        <div id="diffDetails" hidden aria-label="Selected diff changes"></div>
+      </div>
+      </section>
+      <section id="logsPane" role="tabpanel" aria-labelledby="studioLogsTab" hidden>
+        <h2 class="text-sm font-semibold text-amber-200 mb-1">Studio Log</h2>
+        <div id="studioLog" role="log" aria-label="Studio Log" aria-live="off" tabindex="0">Ready. Connect GameStudio folder for direct disk write and auto-diff watch.</div>
+        <div class="log-actions"><span id="copyLogsStatus" role="status" class="text-xs text-slate-400"></span><button id="copyLogsBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded bg-slate-800 hover:bg-slate-700 border border-slate-600">Copy Logs</button></div>
+      </section>
+    </aside>
+
+<div id="applicationBusy" tabindex="-1" hidden role="status" aria-live="polite"><svg class="apply-spinner" viewBox="0 0 25 25" aria-hidden="true"><path transform="translate(.5 .5)" d="M12 3 A9 9 0 1 1 3 12" fill="none" stroke="#47d5fa" stroke-width="1.8" stroke-linecap="round"/></svg><h2>Applying game changes</h2><p>Please wait while changes are applied and history is saved.</p></div>

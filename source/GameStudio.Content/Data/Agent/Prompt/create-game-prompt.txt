@@ -1,0 +1,9 @@
+Create a complete playable game in the supplied project, using its template and documented interfaces.
+
+Game brief:
+{{USER_GAME_BRIEF}}
+
+Replace the template's placeholder experience with the requested game. Make reasonable choices for unspecified details and deliver a coherent first version.
+Update the project handbook to describe the game you actually implement.
+
+Use the documented Game API. Direct launch must play in Published mode only. If the game saves progress, integrate game-styled feedback for unavailable saving and read/write failures. Test those cases and avoid repeated autosave warnings. For progress use userStatus and loadUser with a game decoder. Test direct and hosted play. A User save failure must leave gameplay and unsaved Data intact without reloading or retrying.

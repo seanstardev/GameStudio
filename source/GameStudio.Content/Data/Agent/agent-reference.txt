@@ -1,0 +1,266 @@
+# Game Studio reference — read-only
+
+**Editing documents:** follow the selected patch format in the matching request instructions. That attachment owns the complete return syntax, optional history summaries and error-line numbering. Document paths identify editable source; this shared reference is read-only.
+
+This reference defines the game-facing contracts. Read the sections relevant to your task. The project handbook describes the facilities that the particular game actually implements.
+
+## Game API and game integration
+
+The Host supplies the Game API. Its modules are intentionally absent from project attachments and cannot be patched. Use these named imports from host/main.js or the equivalent relative paths from other modules.
+
+- import {gameStorage} from './storage.js'
+- import {gameMode} from './mode.js'
+- import {gameHost} from './lifecycle.js'
+
+The same objects are available on window. Use only the documented interfaces. Do not recreate missing API modules or request their source. The game owns its schemas, editing tools, Save/Discard wiring and feedback. Explicitly await gameStorage.ready() when using storage. Describe the facilities actually integrated in the game handbook.
+
+A direct launch runs in Published mode only. If your game uses progress, show a game-styled indication when saving is unavailable, and report read and write failures without repeated autosave alerts. Never claim progress was saved before success. Games without progress need no warning. Test game behaviour using public interfaces or test doubles. Some existing tests need the Host's test environment. Report unavailable dependencies separately from failed assertions.
+
+## 1. Standalone packaging and modules
+
+The published game is one self-contained HTML file. All required code, open-source libraries, styles, fonts, images, audio and data must be embedded. Useful open-source libraries are welcome; keep the file small and include only needed parts. No runtime dependency downloads or external services are permitted.
+
+Project documents use ordinary relative JavaScript imports, including multiline, side-effect, re-export and literal dynamic imports. Studio packages them for the browser. For a dynamically chosen project path, use gameStudioProject.importModule(path); it can only load embedded modules. Read embedded text with gameStudioProject.read(path). Node-only tests run against extracted source, not in the game browser. Do not patch the generated host/bridge.js loader or project-manifest.json.
+
+## 2. Startup, modes and final readiness
+
+A game starts Published when opened standalone. In Studio, the initial Editor request is available before startup. Entering Editor exposes authoring/development tools over normal gameplay; it does not itself pause simulation or activate object manipulation. A user-selected tool may deliberately pause or change controls. A game need not have an editor yet; refuse Editor with a clear reason if unavailable.
+
+Required order: initialise required services, read and apply authored data, apply the initial mode, prepare gameplay, then report game ready. Optional assets need not be preloaded. Keep authoring controls hidden by default, before mode confirmation. Standalone must not provide its own route into Editor.
+
+- await gameStorage.ready(options) initialises required storage and returns its client. Configure userKey before its first use; repeated calls return the same client and incompatible slot options are rejected. This is not game readiness.
+- await gameMode.initialize(handler) applies the requested mode. Register one handler per load. Its (requested, {initial,current}) callback changes game-owned presentation then returns {accepted:true}; or returns {accepted:false,reason:'Clear reason'} without changing mode/drafts. Required-service failure must be reported, not silently replaced with defaults.
+- await gameHost.ready() reports that required startup succeeded, authored data is applied, the initial mode is settled and normal interaction can begin. Studio acknowledges it; standalone resolves locally. Report only after preparing a usable game. The SDK handles correlation and a bounded acknowledgement wait.
+- gameHost.fail(error) reports failed startup to Studio without an acknowledgement wait. Show the actual error in the game too. A game that catches and handles a startup exception must call this API; an exception allowed to escape main is reported by the embedded loader's existing error boundary. Use one reporting boundary, rather than reporting and then rethrowing the same error.
+
+Game-mode refusal may protect an active edit/save, but cannot prevent source updates, Undo/Redo, reload or teardown. Data Save/Discard remain within Editor; User saving is allowed in either mode when permitted. Do not confuse confirmed Editor with an active editing tool.
+
+### Startup error boundary
+
+Required startup failure must stop the gameplay loop from starting and must not be reported as ready. A readiness acknowledgement failure is also a startup failure. initialiseGame, startGameLoop and showStartupError below are game-owned functions; initialiseGame includes required services, authored data and initial mode. The same boundary works standalone, where fail has no host to notify and the game still shows its error.
+
+```js
+async function start() {
+  try {
+    await initialiseGame();
+    await gameHost.ready();
+    startGameLoop();
+  } catch (error) {
+    gameHost.fail(error);
+    showStartupError('Game could not start: ' + error.message);
+  }
+}
+await start();
+```
+
+## 3. Data
+
+Data is authored JSON embedded at data/<key>.json, readable in either mode and standalone, writable only in confirmed Editor. Store authored fields, not player progress or transient simulation state. The game owns schemas and stable entity IDs.
+
+Data and User use filename-safe keys: 1–64 lowercase letters, digits, underscores or hyphens, starting with a letter/digit; no paths or reserved Windows names. Payloads must be finite JSON, at most 2 MiB.
+
+Opening a Data document reads and validates; it never saves. Do not save authored Data during startup. Invalid existing Data is an error. Missing Data may use in-memory defaults; saving unchanged defaults is a no-op. Add required initial JSON and schema changes in your source patch. A later changed save can create the document.
+
+Use storage.openDataDocument(key,{defaults,validate,restore}) once per key per game session; retain the returned document. It provides copied snapshot/committed values, state, edit(operation), save(), discard(restore) and subscribe(listener). Await edit: its synchronous callback must return the complete valid draft; runtime simulation must not call it. discard restores the last-saved Data; it waits for any in-flight save, rather than undoing it. The optional restore callback restores presentation after failure.
+
+The helper owns revisions, no-op detection and save ordering. save() resolves with {saved,newerEdits,revision}; newer edits can remain pending. No-op saves create no History. Read state initially; subscribe observes changes. Saves keep gameplay running; Undo/Redo reload it. Do not build another queue or diff engine.
+
+### Complete integration example
+
+applyLayout, applyGameMode, prepareGameplay, startGameLoop and showSaveResult below are game-owned functions. Wire authored changes, Save and Discard only to explicit Editor actions. Handle startup failures using the boundary above, or let them reach the loader's existing boundary.
+
+```js
+const storage = await window.gameStorage.ready();
+const layout = await storage.openDataDocument('scene-layout', {
+  defaults: {schemaVersion: 1, trees: []},
+  validate: value => value?.schemaVersion === 1 && Array.isArray(value.trees)
+    && value.trees.every(tree => typeof tree.id === 'string'
+      && Number.isFinite(tree.x) && Number.isFinite(tree.y)),
+  restore: value => applyLayout(value)
+});
+applyLayout(layout.snapshot);
+await window.gameMode.initialize(applyGameMode);
+await prepareGameplay();
+await window.gameHost.ready();
+startGameLoop();
+
+async function addTree(x, y) {
+  await layout.edit(draft => {
+    draft.trees.push({id: crypto.randomUUID(), x, y});
+    return draft;
+  });
+  applyLayout(layout.snapshot);
+}
+async function saveData() {
+  try {
+    const result = await layout.save();
+    showSaveResult(result.newerEdits ? 'Earlier changes saved; newer edits remain'
+      : result.saved ? 'Changes saved' : 'No changes to save');
+  } catch (error) {
+    showSaveResult(layout.state.phase === 'unconfirmed'
+      ? 'Save unconfirmed. Edits retained. Use Save to check again.'
+      : 'Save failed: ' + error.message + (layout.state.phase === 'discarded' ? '. Unsaved edits were discarded.' : ''));
+  }
+}
+async function discardData() {
+  try {
+    await layout.discard(saved => applyLayout(saved));
+  } catch (error) {
+    showSaveResult(error.message);
+  }
+}
+```
+
+### Write failures and timeouts
+
+Studio discards unsaved authored edits and requests committed-state reload on a confirmed Data write failure. Other Hosts may retain edits. This policy applies only to Data. Show the actual error and keep gameplay usable as far as possible. A refused or failed save is not a fatal game error: catch it without ending the game, stopping its loop or using the startup-failure boundary. Respect the SDK's restoration/reload handling; do not promise retained drafts, force revisions, automatically repeat writes or pretend a save succeeded.
+
+Data saves wait for confirmation even after 30 seconds. Keep showing saving while pending. An unconfirmed outcome retains edits. Show the error and let the editor explicitly check again with save(), which verifies the previously submitted Data without resending it. Keep newer edits dirty. Report success only after save resolves. Studio owns atomic commits and recovery.
+
+## 4. User
+
+User records hold private gameplay progress outside game.html, uploads and authored Undo/Redo. Progress is separate for each Host and for direct Published play. Use only the Game API. Saving may be unavailable. Games without progress need no save UI.
+
+Choose a stable key (for example 'progress'). Use the client returned by await gameStorage.ready({userKey:key}). In either mode check storage.userStatus(key) for {canSave,reason}. If canSave or reason is 'read-only', await storage.loadUser(key,decode). This returns null for an empty slot or a record with payload and revision. Your synchronous decode receives a copy. Return valid JSON, upgrading known formats in memory, or throw for incompatible progress. Persist conversions only on the next normal save. Raw read('user',key) and list('user') do not validate your schema or resume paused saves.
+
+When allowed, await storage.save('user',key,payload,{expectedRevision}) or, after explicit reset confirmation, storage.delete('user',key,{expectedRevision}). Supply the loaded revision or null for an empty slot. Await success and use the new revision after saving. Serialize autosaves per key. Use the Data document helper for authored changes.
+
+Show a game-styled warning once for unavailable or read-only saving and catch load and write errors. Keep gameplay and unsaved Data intact. Never reload, silently overwrite, switch storage or retry automatically on User failure. Pause saves on conflict, timeout, corrupt-record or incompatible progress. Let the player explicitly reload progress with loadUser before resuming. A timeout may have committed. Test reopening, disabled storage, failed saves and conflicts without losing editor changes.
+
+### Optional authoring status
+
+getAuthoringStatus()/subscribeAuthoringStatus(listener) expose {version,canSave,changesAtRisk}; subscription immediately supplies current status. This is courtesy information, not a lock. Source replacement can discard edits; games cannot veto it. Ordinary saves do not imply replacement risk. Do not add automatic update-warning banners.
+
+## 5. Relevant verification
+
+Test what your change affects: startup and standalone reads; mode acceptance/refusal; gameplay continuing when tools appear; explicit tool activation; Data Save/reopen, Discard, no-op, failures/timeouts and newer edits during Save. For User integration, test repeated autosaves, revisions, failures and reopening. Test actual game integration, not merely source-string matches. Keep deferred facilities deferred, use real project entry points, report baseline failures separately and state what could not run. Suitable visual previews are welcome when useful to the task.
+
+Game Studio maintains shared SDK/framework tests outside game projects; their absence from this corpus does not mean the SDK is untested. Game tests must cover the game-specific integration affected by your change, rather than duplicating the shared suite. A framework test pass does not prove that game integration works.
+
+Keep recorded baselines concise: actual run date, command/scope, result counts and failing test names. Update affected facts when verification is performed; distinguish historical observations from current runs and checks not run. A recorded failure is not a waiver. Compare relevant checks before/after when tools permit; otherwise state that execution or comparison was unavailable.
+
+## Optional: extracting project source
+
+Use this only when your tools need separate files. You may use another method or request individual Source documents. The project corpus and individual Source sections use the same wrapper; the shared reference is read-only material outside the editable documents.
+
+For literal text sections, a file's text begins immediately after its opening fence line. The single LF immediately before the matching closing fence is a wrapper separator: exclude exactly that LF, retaining all preceding content. An empty body is an empty file. Preserve tabs, spaces, Unicode and any source final newline. Inventory line counts mean LF-terminated lines plus an unterminated final line; an empty file has zero lines. UTF-8 byte counts describe the original file text, excluding wrappers.
+
+Aider Explicit attachments instead put a JSON array of source-line strings inside a json fence. Decode each element once. Source terminator metadata preserves original endings and the final newline (including bare CR and Unicode separators recognised by Aider); a single JSON string applies to all terminated lines, while a mixed-ending array lists each line's terminator. The final line has no terminator when final newline is no. Headings, metadata and fences are packaging, never source or patch elements. The shared reference remains ordinary read-only text.
+
+Source can contain LF, CRLF or bare CR. Read attachment bytes without text-mode newline conversion if reconstructing exact files. Ordinary LF patches match CRLF source. V4A retains existing line-ending style and supplies a final terminator if missing. Aider uses universal-newline text input (CRLF/CR become LF); a nonempty SEARCH finalizes nonempty output with LF, while empty SEARCH appends replacement text without inventing a separator. Follow the selected format's matching and end-of-file rules. Do not add/remove a final newline merely because the wrapper has one.
+
+If Python 3 is available, save this example as unpack.py and run `python unpack.py project-a7f32bc91e04.txt extracted-a7f32bc91e04`, substituting the current upload ID throughout and choosing a new output directory. For multipart uploads use `python unpack.py extracted-a7f32bc91e04 "project-a7f32bc91e04-*-of-*.txt"`; it verifies and sorts the complete numbered set. It uses only Python's standard library, preserves source bytes and refuses existing output files, unsafe paths and standalone reference attachments. It ignores the read-only appendix, skips header-like text inside file bodies and rejects a corpus missing listed documents.
+
+```python
+from pathlib import Path, PurePosixPath
+import json
+import re
+import sys
+
+import glob
+
+if len(sys.argv) == 3 and Path(sys.argv[1]).is_file():
+    inputs, destination = [sys.argv[1]], sys.argv[2]
+else:
+    destination = sys.argv[1]
+    inputs = [name for pattern in sys.argv[2:] for name in glob.glob(pattern)]
+if not inputs:
+    raise ValueError("No project attachments found")
+texts = [Path(name).read_bytes().decode("utf-8") for name in inputs]
+multipart = texts[0].startswith("# Game Studio multipart project source\n")
+if multipart:
+    ordered = {}
+    sets = set()
+    for text in texts:
+        match = re.match(r"# Game Studio multipart project source\nPart: project-([0-9a-f]{12})-(\d{4})-of-(\d{4})\.txt\n", text)
+        if not match or int(match[2]) in ordered:
+            raise ValueError("Invalid or duplicate project part")
+        label = re.match(r"[0-9a-f]{32}$", text.split("Upload set: ", 1)[1].split("\n", 1)[0]) if "Upload set: " in text[:200] else None
+        if not label or not label[0].startswith(match[1]):
+            raise ValueError("Missing upload-set identity")
+        sets.add(label[0])
+        ordered[int(match[2])] = (int(match[3]), text)
+    total = next(iter(ordered.values()))[0]
+    if len(sets) != 1 or set(ordered) != set(range(1, total + 1)) or any(value[0] != total for value in ordered.values()):
+        raise ValueError("Incomplete project part set")
+    corpus = "\n".join(ordered[index][1] for index in range(1, total + 1))
+else:
+    if len(texts) != 1:
+        raise ValueError("Expected one project source file or a complete multipart set")
+    corpus = texts[0]
+if corpus.startswith(("# Game Studio reference", "# SCG reference")):
+    raise ValueError("The Game Studio reference is not editable project source")
+output = Path(destination).resolve()
+header = re.compile(
+    r"^## File: ([^\r\n]+)\n\n"
+    r"(?:Source terminators \(JSON\): (.+?); final newline: (yes|no)"
+    r"\. Metadata is not a patch element\.\n\n)?(`{3,})(text|json)\n", re.M
+)
+appendix = "# Shared Game Studio reference (read-only, not a patch target)\n"
+listed = corpus.partition("# File inventory\n\n")[2].partition("\nShared Game Studio reference:")[0]
+expected = set(re.findall(r"^- (.+?) \| \d+ lines \| \d+ UTF-8 bytes$", listed, re.M))
+if multipart:
+    index = corpus.split("Source part (JSON):", 1)[0]
+    expected = set(re.findall(r"^- (.+?) \| start: project-[0-9a-f]{12}-\d{4}-of-\d{4}\.txt \| end: project-[0-9a-f]{12}-\d{4}-of-\d{4}\.txt$", index, re.M))
+written = set()
+contents = {}
+cursor = 0
+while match := header.search(corpus, cursor):
+    reference = corpus.find(appendix, cursor)
+    if reference >= 0 and reference < match.start():
+        break
+    name, endings, final, fence, encoding = match.groups()
+    closing = "\n" + fence + "\n"
+    end = corpus.find(closing, match.end())
+    if end < 0:
+        raise ValueError("Missing closing fence: " + name)
+    content = corpus[match.end():end]
+    if encoding == "json":
+        lines, terminators = json.loads(content), json.loads(endings or "null")
+        if not isinstance(lines, list) or any(not isinstance(line, str) for line in lines):
+            raise ValueError("Invalid source-line array: " + name)
+        if isinstance(terminators, str):
+            terminators = [terminators] * len(lines)
+            if lines and final == "no":
+                terminators[-1] = ""
+        if not isinstance(terminators, list) or len(terminators) != len(lines) or any(
+            value not in ("", "\n", "\r\n", "\r", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029") for value in terminators
+        ) or bool(terminators and terminators[-1]) != (final == "yes"):
+            raise ValueError("Invalid source terminators: " + name)
+        content = "".join(line + eol for line, eol in zip(lines, terminators))
+    elif endings is not None:
+        raise ValueError("Unexpected encoded-source metadata: " + name)
+    if multipart:
+        metadata = re.findall(r"^Source part \(JSON\): (.+)$", corpus[cursor:match.start()], re.M)
+        if len(metadata) != 1:
+            raise ValueError("Missing or ambiguous source-part metadata")
+        info = json.loads(metadata[0])
+        if info.get("path") != name or not isinstance(info.get("readOnly"), bool):
+            raise ValueError("Invalid source-part identity")
+        if info["readOnly"]:
+            cursor = end + len(closing)
+            continue
+    elif name in contents:
+        raise ValueError("Duplicate document: " + name)
+    contents.setdefault(name, []).append(content)
+    written.add(name)
+    cursor = end + len(closing)
+if not written or (expected and written != expected):
+    raise ValueError("Missing editable documents; request the missing project parts")
+# Validate all paths before creating output. No partial source is treated as complete.
+for name in contents:
+    relative = PurePosixPath(name)
+    if relative.is_absolute() or "\\" in name or ":" in name or any(
+        part in ("", ".", "..") for part in name.split("/")
+    ):
+        raise ValueError("Unsafe document path: " + name)
+output.mkdir(parents=True, exist_ok=False)
+for name, fragments in contents.items():
+    target = output.joinpath(*PurePosixPath(name).parts)
+    target.resolve().relative_to(output)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as stream:
+        stream.write("".join(fragments).encode("utf-8"))
+```
+
+Run the game's documented tests against these extracted paths. For an ES-module Node project with no package.json, you can add `{"type":"module"}` as a temporary local package.json for verification; preserve any package.json supplied by the project and do not include local extraction/test setup in the game patch. If execution tools are unavailable, report that and continue with useful source review rather than claiming tests ran.

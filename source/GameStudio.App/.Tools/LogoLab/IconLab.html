@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Studio · Icon lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#edf1f7;font:14px "Segoe UI",sans-serif;--accent:#7de2d0;--line:#333b47;--quiet:#a3afbf;color-scheme:dark}
+button,input,select{font:inherit;accent-color:var(--accent);cursor:pointer}button,select{color:inherit;background:#232a34;padding:8px 13px;border:1px solid #3c4653;border-radius:7px;white-space:nowrap}
+button:hover,select:hover{border-color:#8b9aaf}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #a8dfff;outline-offset:2px}
+button[aria-pressed=true]{background:#193535;border-color:#68c8ba;color:#a1ffef}
+.primary{background:var(--accent);color:#0f2828;border-color:transparent;font-weight:650}.primary:hover{background:#a7f4e6}
+header,.row,.bar,.actions{display:flex;align-items:center;gap:10px}.push{margin-left:auto}header{padding:15px 24px;border-bottom:1px solid var(--line);background:#161b22}
+header strong{font-size:17px}header b{color:var(--quiet);font-weight:400}small,.muted{font-size:12px;color:var(--quiet)}h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-.4px}h2{font-size:15px;font-weight:600}
+main{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:190px minmax(0,1fr) 258px;gap:20px;padding:20px 24px}
+section,aside{min-width:0}.card,.preset{background:#191f27;border:1px solid var(--line);border-radius:11px}
+.card{padding:16px;margin-top:14px}.label{font-size:11px;color:#adbacb;text-transform:uppercase;letter-spacing:1.4px;font-weight:650}
+.preset{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:9px 0;padding:12px 10px;font-weight:600}.preset small{display:block;font-weight:400;margin-top:4px}.preset span{line-height:1.15}
+#variants{margin-top:16px} .hint{line-height:1.55;color:var(--quiet);font-size:12px;margin:13px 0}
+.row{min-height:32px}.plain{border:0;background:transparent;padding:5px;color:var(--accent);font-size:13px}.plain:hover{text-decoration:underline}
+canvas{display:block;flex-shrink:0}.compare{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:9px;overflow:hidden;margin:12px 0}
+.surface{background:#101318;color:#ecf1f8}.light .surface{background:#f1f3f6;color:#242b31}
+.zoom{min-height:181px;padding:12px;display:grid;justify-items:center;align-content:center;gap:13px;position:relative}
+.zoom img{image-rendering:pixelated;display:block}.zoom .bar{height:34px;font-weight:500;font-size:13px;justify-content:center}
+.pixels{position:relative}.grid .pixels:after{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,#8194ac38 1px,transparent 1px),linear-gradient(to bottom,#8194ac38 1px,transparent 1px);background-size:var(--pitch) var(--pitch)}
+#strip{display:flex;align-items:stretch;overflow-x:auto;gap:4px;padding-bottom:4px;scrollbar-width:thin}
+.size{min-width:44px;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px;gap:5px;font-size:12px;border:1px solid transparent;border-radius:7px}
+.size div{height:64px;min-width:100%;display:grid;place-items:center}.size[aria-pressed=true]{border-color:var(--accent)}
+.mock{margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.bar{padding:8px 12px;font-size:13px;min-height:36px}
+.caption{background:#fafafa;color:#14171c}.light .caption{background:#252a33;color:white}
+.toolbar{border-bottom:1px solid #80868f44;min-height:54px}.tool{padding:5px 10px;border:1px solid #939daa60;border-radius:6px}
+.task{background:#242b35;color:white;min-height:50px}.light .task{background:#dce2eb;color:#151a21}.slot{height:38px;min-width:44px;display:grid;place-items:center;background:#8aa1be22;border-radius:5px;border-bottom:2px solid #6dacdf}
+#inspector{margin:0;padding:17px}hr{height:1px;background:var(--line);border:0;margin:16px 0}
+.control{display:block;margin:14px 0;font-size:13px}.control output{float:right;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:16px;margin:8px 0 0}input[type=color]{width:36px;height:27px;border:none;background:none;padding:0}
+.swatch{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}.swatch code{color:var(--quiet);font-size:12px;margin-left:auto}
+#palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#palette button{padding:6px 9px;font-size:12px}
+.check{display:flex;align-items:center;gap:5px;font-size:13px}input[type=checkbox]{width:15px;height:15px;margin:0 3px 0 0}
+.actions{flex-wrap:wrap;margin-top:15px}.actions button{flex:1}#status{min-height:16px;font-size:12px;color:var(--accent);margin-top:8px}
+#custom{display:flex;align-items:center;gap:10px;font-size:12px;margin-top:8px}#custom input{flex:1;min-width:60px}#custom output{min-width:45px;text-align:right}
+#original{font-size:12px;max-width:170px;padding:6px}
+@media(max-width:1100px){main{grid-template-columns:165px minmax(0,1fr) 223px;gap:12px;padding:14px}.preset{gap:8px;padding:10px 7px;font-size:13px}.card,#inspector{padding:12px}.tool{padding:5px}.extra{display:none}}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr) 226px}nav{grid-column:1/-1}#variants{display:flex;gap:8px;overflow:auto;margin:0}.preset{min-width:max-content;width:auto}.preset small,nav .hint,nav .label{display:none}header{padding:12px}}
+@media(max-width:720px){main{display:block}#inspector{margin-top:12px}header b,header small,.hide{display:none}.row{flex-wrap:wrap}.zoom{padding:6px}.task,.toolbar{gap:6px}}
+@media(min-width:941px) and (max-height:940px){header{padding-block:10px}main{padding-block:12px}.card{margin-top:9px;padding-block:11px}hr{margin:11px 0}.control{margin:12px 0}.zoom{padding:8px;gap:6px}.compare{margin:8px 0}.hint{margin:9px 0}#palette button{padding:6px 7px}.actions{margin-top:10px}}
+#source{padding:6px 24px;background:#1a2a2d;color:#b2e7df;font-size:12px;overflow-wrap:anywhere}
+#source.error{background:#493421;color:#ffdfa0}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:960px){header{flex-wrap:wrap}header small{display:none}#open{margin-left:auto}}
+.targets{margin:0 0 14px}
+.targets button{width:100%;text-align:left;white-space:normal;padding:9px;display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px}
+.targets small{display:block;line-height:1.4;margin-top:3px;color:inherit;opacity:.78}
+.targets .sample{min-width:26px;display:grid;place-items:center}
+.targets p{margin:6px 0 0}
+#gameInfo,.targets small{overflow-wrap:anywhere}
+[data-ref=game] .sample{display:grid;place-items:center;height:26px;background:#969da5;border-radius:5px}
+aside.editing{display:flex;flex-direction:column;gap:14px}
+aside.editing #inspector{order:-1}
+#gameOpen{justify-content:center;color:var(--accent)}
+</style>
+<header><div id="brand"></div><strong>Game Studio</strong><b>/</b><strong>Icon lab</strong><small class="push" id="mode">Local preview</small><button id="reload" hidden>Studio SVG</button><button id="open">Open SVG…</button><input id="file" type="file" accept=".svg,image/svg+xml" hidden><button id="light">Light surfaces</button><button id="export" class="primary">Export trial ICO ↓</button></header>
+<div id="source" role="status">Loading artwork…</div><main inert>
+<nav><div class="row label">Variants</div><div id="variants"></div>
+<button class="plain" id="duplicate">＋ Copy variant</button>
+<p class="hint">Each variant keeps its own adjustments while this window is open.</p>
+<button id="pin">Set as reference</button>
+<p class="hint">Pin a version on the left, then try another on the right.</p></nav>
+<section>
+<div class="row"><h1 id="name"></h1><span class="push muted" id="density"></span></div>
+<div class="card">
+<div class="row"><h2 id="inspect"></h2><label class="check push"><input id="grid" type="checkbox" checked>Pixel grid</label></div>
+<div class="compare grid" id="pair"></div>
+<div class="row"><select id="original" aria-label="Reference"><option value="theme">SVG · Graphite</option><option value="default">SVG · Default</option><option value="ico">On-disk ICO</option><option value="web">index.html · SVG</option><option value="game" hidden>Game favicon</option></select><span class="push muted">Reference on left</span></div>
+<hr>
+<div class="row"><h2>Actual sizes</h2><small class="push">Select to inspect</small></div>
+<div id="strip"></div><label id="custom">Custom<input type="range" min="12" max="256" value="16" id="size"><output id="readout"></output></label>
+</div>
+<div class="card">
+<div class="row"><h2>In context</h2><select class="push" id="scale" aria-label="Simulated Windows scale"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div>
+<div class="mock surface"><div class="bar caption"><div id="titleIcon"></div>Game Studio<span class="push">—　　 □　　 ×</span></div>
+<div class="bar toolbar"><div id="toolIcon"></div><span class="tool">Workspace</span><span class="push tool extra">New game</span><span class="tool">Open game</span></div>
+<div class="bar task"><span>⊞</span><span class="slot" id="taskIcon"></span><span>Game Studio</span><span class="push">⌃</span><div id="trayIcon"></div><span>◖))</span><span>06:13</span></div></div>
+<p class="hint" id="context"></p></div>
+</section>
+<aside>
+<div class="card targets">
+<h2>Compare against</h2>
+<p class="hint">Select a reference for the left side.</p>
+<button data-ref="theme"><span class="sample"></span><span>Studio window<small>Graphite preview · 96 px SVG</small></span></button>
+<button data-ref="ico"><span class="sample"></span><span>Windows EXE<small id="icoInfo">ICO on disk</small></span></button>
+<button data-ref="web"><span class="sample"></span><span>index.html<small>SVG preview · tab and toolbar</small></span></button>
+<p class="hint">Building Studio embeds the master SVG in the editor and refreshes the ICO when the source changes.</p>
+<hr>
+<h2>Published game</h2>
+<p class="hint">Games can supply their own host/favicon.svg. Without it, Studio leaves the tab icon unset.</p>
+<button data-ref="game" hidden style="display:none"><span class="sample"></span><span>Game favicon<small id="gameName"></small></span></button>
+<button id="gameOpen">Inspect game HTML…</button>
+<input type="file" id="gameFile" accept=".html,.htm" hidden>
+<p id="gameInfo" class="hint" role="status"></p>
+</div>
+<div class="card" id="inspector">
+<div class="row"><h2>Artwork</h2><button class="plain push" id="reset">Reset</button></div>
+<div id="sourceHint" class="hint" hidden>The SVG drives every size. Presets and exports stay separate from Studio’s master.</div><div id="edits"><div id="controls"></div>
+<label class="check"><input id="pixel" type="checkbox">Pixel letters up to 24 px</label>
+<hr><div class="label">Colour</div><div id="palette"></div><div id="colours"></div>
+</div><hr><label class="check" style="margin-top:10px"><input type="checkbox" id="resample">Scale from 96 px</label>
+<p class="hint">Use 96 px to simulate the window icon. Direct mode renders each size from SVG.</p>
+<div class="actions"><button id="png">PNG ↓</button><button id="svg">SVG ↓</button></div><div id="status" role="status"></div>
+</div></aside>
+</main>
+<script src="IconLab.js"></script></html>
+
