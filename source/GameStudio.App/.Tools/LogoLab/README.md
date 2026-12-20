@@ -13,7 +13,7 @@ IconLab.html and IconLab.js. Use Open SVG there to load or refresh artwork.
 Select a size to inspect physical pixels. Windows scale changes the simulated
 contexts. Set as reference freezes a comparison. Copy variant creates an
 editable alternative. Use Scale from 96 px for the Studio window preview. Browser
-rasterisation may differ from Sharp, Avalonia and Windows. The on-disk ICO
+rasterisation may differ from SkiaSharp, Avalonia and Windows. The on-disk ICO
 is a separate comparison and only changes when regenerated.
 
 Export PNG at the selected size, ICO at all nine sizes or SVG for exploration.

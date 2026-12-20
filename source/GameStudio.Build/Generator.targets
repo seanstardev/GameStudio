@@ -1,0 +1,21 @@
+<Project>
+  <!-- Order builds in Visual Studio and on the CLI without shipping the tool or its dependencies. -->
+  <PropertyGroup>
+    <_StudioBuildProject>$(MSBuildThisFileDirectory)GameStudio.Build.csproj</_StudioBuildProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../GameStudio.Build/GameStudio.Build.csproj" ReferenceOutputAssembly="false" Private="false"
+                      PrivateAssets="all" SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+  <Target Name="LocateStudioBuild" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="$(_StudioBuildProject)" Targets="GetTargetPath"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained">
+      <Output TaskParameter="TargetOutputs" ItemName="_StudioBuildAssembly" />
+    </MSBuild>
+    <PropertyGroup>
+      <StudioGenerator>dotnet &quot;@(_StudioBuildAssembly)&quot;</StudioGenerator>
+      <StudioSource>$(MSBuildThisFileDirectory)..</StudioSource>
+    </PropertyGroup>
+  </Target>
+</Project>

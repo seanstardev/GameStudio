@@ -1,5 +1,0 @@
-{
-  "private": true,
-  "scripts": { "icons": "node build-icons.cjs" },
-  "devDependencies": { "sharp": "0.35.5" }
-}

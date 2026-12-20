@@ -6,10 +6,11 @@ Start in **Authoring** to work from a checkout.
 
 ## Building and launching
 
-Install the .NET 10 SDK, Node.js 20 or later with npm, and the WebView2
-runtime. Use a Visual Studio version that supports the SDK selected by
-[global.json](global.json). First restore needs access to the required NuGet
-packages. Icon generation can also restore pinned npm packages.
+Install the .NET 10 SDK and WebView2 runtime. Use a Visual Studio version
+that supports the SDK selected by [global.json](global.json). The first
+restore needs access to NuGet. The solution, launcher and resource checks
+use .NET alone for generation. Node.js 20 or later is only needed for
+JavaScript tests and development tools that explicitly invoke it.
 
 From the checkout root, run
 
@@ -30,6 +31,8 @@ Use the published directory instead to check a distribution. Debug builds keep
 local source paths for debugging. Omit the switch when checking Debug resources.
 Keep the LF rules in [.gitattributes](.gitattributes) when editing embedded
 text or artwork. A change of line endings can change the generated HTML.
+The [clean build check](source/GameStudio.Build/README.md#clean-build-check)
+also tests regeneration from the Git index with Node and npm unavailable.
 
 The launcher builds Release and passes `--authoring`. In Visual Studio, open
 [GameStudio.sln](GameStudio.sln), select GameStudio.App as the startup project
@@ -38,14 +41,39 @@ three shape demos. Studio also works with an empty workspace.
 Create a game or import a supported HTML file. No existing games, sign-ins or
 private test captures are required to build.
 
+## Updating NuGet packages
+
+Visual Studio and command-line restores use locked mode by default across
+the solution. Projects that maintain a `packages.lock.json` should keep it
+in Git. If an ordinary restore fails, check the first NuGet error and your
+package sources. Leave locked mode enabled while troubleshooting.
+
+For a deliberate update, edit the `PackageReference` version in the owning
+project. From the repository root, allow NuGet to recalculate the lockfiles
+for that restore only, then verify the result with the normal settings.
+
+```powershell
+dotnet restore GameStudio.sln --force-evaluate -p:RestoreLockedMode=false
+git diff -- "*.csproj" "*packages.lock.json"
+dotnet restore GameStudio.sln
+dotnet build GameStudio.sln --no-restore
+```
+
+Stop if the update restore fails. Review changes in dependent projects too,
+run the affected tests and commit the project and corresponding lockfile
+changes together. Keep the shared setting in [Directory.Build.targets](source/Directory.Build.targets)
+in place.
+
 ## Solution and runtime folders
 
 - [App](source/GameStudio.App/README.md) owns the native UI, browser integration
   and user actions. See [native UI tests](source/GameStudio.App/.Test/NativeUi/README.md).
+- [GameStudio.Build](source/GameStudio.Build/README.md) generates browser
+  resources, artwork, the game API and build snapshots. It runs only on the developer machine.
 - [Content](source/GameStudio.Content/README.md) owns supplied Data, the
   starter, agent instructions, shell build and demo packaging.
 - [Studio Explorer](source/GameStudio.StudioExplorer/README.md) owns the
-  standalone and embedded viewer, samples, generator and browser checks.
+  standalone and embedded viewer, samples and browser checks.
 - [Core](source/GameStudio.Core/README.md) owns portable response contracts.
 - [Engine](source/GameStudio.Engine/README.md) owns game containers, patch
   validation, project storage and the [JavaScript library](source/GameStudio.Engine/Library).
@@ -87,8 +115,7 @@ The Studio menu opens the integrated version.
 Build GameStudio.StudioExplorer in Visual Studio or run
 `dotnet build source/GameStudio.StudioExplorer` to regenerate just the page.
 Building GameStudio.App also builds Explorer and embeds the same HTML. After changing inputs,
-include the regenerated file and verify it with
-`node source/GameStudio.StudioExplorer/build.mjs --check`.
+include the regenerated file and run the [resource checks](#building-and-launching).
 
 ## Studio UI Gallery
 

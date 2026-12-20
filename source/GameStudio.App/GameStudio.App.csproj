@@ -46,33 +46,24 @@
     <EmbeddedResource Include="../GameStudio.Content/Build/Lucide-LICENSE.txt" LogicalName="GameStudio.Lucide-LICENSE.txt" />
     <EmbeddedResource Include="../../StudioExplorer.html" LogicalName="GameStudio.StudioExplorer.html" />
   </ItemGroup>
-  <Target Name="GenerateStudioIcons" BeforeTargets="PrepareForBuild"
+  <ItemGroup>
+    <Compile Include="$(IntermediateOutputPath)StudioIcons.g.cs" Condition="'$(NativeUiSourceQuery)' != 'true' and ('$(DesignTimeBuild)' != 'true' or Exists('$(IntermediateOutputPath)StudioIcons.g.cs'))" />
+  </ItemGroup>
+  <Target Name="GenerateStudioIcons" BeforeTargets="AssignTargetPaths" DependsOnTargets="LocateStudioBuild"
           Condition="'$(DesignTimeBuild)' != 'true'"
-          Inputs="Assets/game-studio.svg;Assets/studio-explorer.svg;.Tools/build-icons.cjs;.Tools/package.json;.Tools/package-lock.json"
+          Inputs="Assets/game-studio.svg;Assets/studio-explorer.svg;@(_StudioBuildAssembly)"
           Outputs="$(ApplicationIcon);Assets/game-studio.png;Assets/studio-explorer.ico;Assets/studio-explorer.png">
-    <Exec WorkingDirectory=".Tools" Condition="!Exists('.Tools/node_modules/sharp/package.json')"
-          Command="npm ci --include=dev --include=optional --ignore-scripts --prefer-offline --no-audit --no-fund" />
-    <Exec WorkingDirectory=".Tools" Command="node build-icons.cjs" />
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) icons &quot;$(MSBuildProjectDirectory)/Assets&quot;" />
   </Target>
-  <Target Name="GenerateStudioArtwork" BeforeTargets="CoreCompile">
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/native-icons.mjs&quot; &quot;$(IntermediateOutputPath)StudioIcons.g.cs&quot;" />
-    <ItemGroup>
-      <Compile Include="$(IntermediateOutputPath)StudioIcons.g.cs" />
-    </ItemGroup>
-  </Target>
-  <Target Name="PrepareResourcePreview" BeforeTargets="AssignTargetPaths">
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/Highlighting/resource-preview.mjs&quot; &quot;$(IntermediateOutputPath)resource-preview.html&quot;" />
+  <Target Name="PrepareStudioApp" Condition="'$(DesignTimeBuild)' != 'true'" BeforeTargets="AssignTargetPaths" DependsOnTargets="LocateStudioBuild">
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) app &quot;$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', '.'))/.&quot;" />
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)resource-preview.html" LogicalName="GameStudio.ResourcePreview.html" />
-    </ItemGroup>
-  </Target>
-  <Target Name="PrepareEngineBridge" BeforeTargets="AssignTargetPaths">
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/Shell/build.mjs&quot; --engine-bridge &quot;$(IntermediateOutputPath)engine-bridge.html&quot;" />
-    <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)engine-bridge.html" LogicalName="GameStudio.EngineBridge.html" />
     </ItemGroup>
   </Target>
-  <Target Name="DeveloperSession" AfterTargets="Build">
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/developer-session.mjs&quot; build &quot;$(TargetDir).&quot;" />
+  <Target Name="DeveloperSession" Condition="'$(DesignTimeBuild)' != 'true'" AfterTargets="Build" DependsOnTargets="LocateStudioBuild">
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) session &quot;$(TargetDir).&quot;" />
   </Target>
+  <Import Project="../GameStudio.Build/Generator.targets" />
 </Project>

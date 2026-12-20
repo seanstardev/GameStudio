@@ -9,7 +9,7 @@ Pinned upstream packages and archive integrity are recorded in packages.json.
 
 License texts are adjacent. Acorn's license is prepended to its shipped module;
 the generated standalone lexer factory includes the lexer license. Run
-`node studio/build-lexer.mjs` after an intentional pinned lexer update, then build
-Studio with `node studio/build.mjs`. These build-time packages are embedded in the
+`node source/GameStudio.Content/Build/Shell/build-lexer.mjs` after an intentional pinned lexer update, then build
+Studio with `dotnet build GameStudio.sln`. These build-time packages are embedded in the
 application; published games need no npm, parser download or dependency server.
 Games retain only the small embedded lexer and native browser module loading.

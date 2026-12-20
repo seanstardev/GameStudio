@@ -1,7 +1,6 @@
 # Offline source highlighting
 
-The [Explorer builder](../../../GameStudio.StudioExplorer/build.mjs) embeds the worker string exported by
-[worker-source.mjs](worker-source.mjs). Create a dedicated Blob worker and post an
+[GameStudio.Build](../../../GameStudio.Build/README.md) assembles the Prism worker for both hosts. Create a dedicated Blob worker and post an
 array of objects containing text and language. The response is one transferable
 Uint32Array per input, containing sorted start, exclusive end and colour triples.
 Offsets are UTF-16 indices into the original string. The five styles are keyword,
@@ -9,7 +8,7 @@ string, number, comment and property. Unknown grammars and tokenisation failures
 produce empty ranges. The host owns cancellation, timeouts and rendering.
 Never run, import or render inspected markup as HTML.
 
-The App build also embeds [the resource viewer](resource-preview.html) with this worker using [resource-preview.mjs](resource-preview.mjs).
+The App build also embeds [the resource viewer](resource-preview.html) with this worker.
 The WebView applies CSS highlights to one encoded text node. No resource text enters the script.
 Run NativeUi with `--resource-transport` to verify literal source and HTML preview state.
 

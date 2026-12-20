@@ -1,4 +1,10 @@
 <Project>
+  <!-- Protect committed NuGet lockfiles during IDE and command-line restores.
+       Override for one deliberate dependency update as documented in the root README. -->
+  <PropertyGroup>
+    <RestoreLockedMode Condition="'$(RestoreLockedMode)' == ''">true</RestoreLockedMode>
+  </PropertyGroup>
+
   <!-- Keep local checkout paths out of Release debug records and portable symbols. -->
   <!-- TestUserPlanner uses CallerFilePath to start its checkout-local Node worker. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(StudioTestWorker)' != 'true'">

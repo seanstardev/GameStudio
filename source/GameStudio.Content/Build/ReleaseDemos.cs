@@ -5,6 +5,14 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using GameStudio.Engine;
 
+if (args is ["--pack"])
+{
+    var bytes = Convert.FromBase64String(Console.In.ReadToEnd());
+    Console.Write(Convert.ToBase64String(GameArchive.Pack(bytes)));
+
+    return 0;
+}
+
 // Build-only reader. Keep the portable Content assembly independent of Engine.
 var releases = new List<object>();
 foreach (var project in JsonSerializer.Deserialize<string[]>(Console.In.ReadToEnd())!)

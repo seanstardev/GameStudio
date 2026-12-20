@@ -13,11 +13,10 @@ and the letter-g and letter-s paths with individual six-value matrix
 transforms. Graphite uses fill. Other palettes use data-theme-fill as their
 colour inputs.
 
-Build GameStudio.App after editing the master. GenerateStudioIcons runs before
-PrepareForBuild when the SVG, generator or package files are newer than either
-output, or when either output is missing. It uses Node and restores Sharp with
-npm ci from the .Tools lockfile if missing. The first restore needs access to
-the npm registry or a populated cache. Unchanged builds skip icon generation.
+Build GameStudio.App after editing the master. GenerateStudioIcons runs when a
+master or GameStudio.Build changes, or a PNG or ICO is missing. SkiaSharp
+renders the fixed disc and letter geometry. The generator shares the
+Lanczos reduction code with Studio's window icons. The tool restores via NuGet.
 Windows can cache icons for pinned shortcuts.
 
 The Content build embeds the SVG in the offline editor's tab and toolbar.

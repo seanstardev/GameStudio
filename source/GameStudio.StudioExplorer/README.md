@@ -5,13 +5,14 @@ with the [Studio prerequisites](../../README.md#building-and-launching).
 
 ```powershell
 dotnet build source/GameStudio.StudioExplorer
+
+# Optional JavaScript checks require Node.js 20 or later.
 node source/GameStudio.StudioExplorer/build.mjs --check
 node --test (Get-ChildItem source/GameStudio.StudioExplorer/.Test/*.test.mjs).FullName
 ```
 
 The pinned Microsoft.Build.NoTargets SDK gives Visual Studio a build project
-without shipping another assembly. To regenerate with Node alone, omit
-`--check` from the second command. The output is [StudioExplorer.html](../../StudioExplorer.html).
+without shipping another assembly. The normal build runs [GameStudio.Build](../GameStudio.Build/README.md). The output is [StudioExplorer.html](../../StudioExplorer.html).
 The generator reads the current sources on every build and replaces the page
 only when bytes change. Reload open tabs after rebuilding.
 

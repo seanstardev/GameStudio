@@ -1,0 +1,1 @@
+.apply-spinner{width:48px;height:48px;animation:apply-spin .99s linear infinite}@keyframes apply-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.apply-spinner{animation:none}}

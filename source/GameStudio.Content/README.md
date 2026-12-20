@@ -3,8 +3,8 @@
 This portable library owns supplied content, portable folder discovery and Data
 installation. The assembly has no UI, browser, Core or Engine dependency.
 The build reads Engine's JavaScript library and catalog codec and App's SVG.
-[Studio Explorer](../GameStudio.StudioExplorer/README.md) consumes shared
-build modules directly. Its UI and generator live in that project. App selects its
+[Studio Explorer](../GameStudio.StudioExplorer/README.md) owns its UI and samples.
+[GameStudio.Build](../GameStudio.Build/README.md) assembles the shared resources. App selects its
 policy explicitly through StudioRuntime's startup --authoring argument. No
 argument selects installed policy; the library itself has no command-line parsing.
 
@@ -29,7 +29,7 @@ build. The editor embeds GameStudio.App/Assets/game-studio.svg for its tab and
 toolbar at generation time. Published games retain their own optional
 host/favicon.svg. The game container's separate embedded loader remains with Engine.
 
-Build/demo-export.mjs discovers Workspace/games. For Release candidates it
+GameStudio.Build discovers Workspace/games. For Release candidates it
 builds ReleaseDemos.cs with the .NET 10 SDK in an isolated temporary directory.
 The tool calls Engine's CheckpointStore without adding a runtime dependency
 to Content. For each game, the highest numbered Release checkpoint supplies
@@ -40,8 +40,8 @@ private state, but only the two demo files enter the package. Missing required
 files, corruption, invalid containers, linked paths and changed selections fail
 the build. No working copy is modified.
 Run node --test source/GameStudio.Content/Build/demo-export.test.mjs from the repo root.
-Both plain and versioned compressed game catalogs are admitted; exported HTML bytes
-remain unchanged. The trusted wrapper imports Engine's shared browser catalog
+Compressed checkpoint bytes are kept intact. Readable legacy releases use
+Engine archive compression for the distributed copy only. The trusted wrapper imports Engine's shared browser catalog
 decoder during its build. Regenerate [Studio Explorer](../../README.md#studio-explorer) when changing the decoder.
 
 

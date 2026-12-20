@@ -6,7 +6,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <!-- Re-evaluate shared sources every time. The generator only replaces changed bytes. -->
-  <Target Name="BuildStudioExplorer" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="node build.mjs" />
+  <Target Name="BuildStudioExplorer" DependsOnTargets="LocateStudioBuild" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) explorer &quot;$(MSBuildProjectDirectory)/../../StudioExplorer.html&quot;" />
   </Target>
+  <Import Project="../GameStudio.Build/Generator.targets" />
 </Project>

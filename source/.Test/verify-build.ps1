@@ -4,7 +4,6 @@ $ErrorActionPreference = 'Stop'
 $output = (Resolve-Path -LiteralPath $OutputDirectory).Path
 $source = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $source 'GameStudio.Content/Build'
-$explorer = Join-Path $source 'GameStudio.StudioExplorer/build.mjs'
 $standalone = Join-Path (Split-Path -Parent $source) 'StudioExplorer.html'
 
 function Assert-StudioResource([string]$Project, [string]$Name, [string]$File) {
@@ -82,33 +81,31 @@ if ($Release) {
     Write-Output "PASS Release paths in $($assemblies.Count) assemblies and available symbols"
 }
 
-& node $explorer --check
-if ($LASTEXITCODE) { throw 'Rebuild Studio Explorer.' }
-Assert-StudioResource App GameStudio.StudioExplorer.html $standalone
+foreach ($name in 'GameStudio.Build.dll', 'Acornima.dll') {
+    if (Test-Path (Join-Path $output $name)) { throw "Build-only dependency in Studio output: $name" }
+}
 
+# Recreate expected bytes from the checkout, independent of the build's intermediate files.
 $directory = [IO.Directory]::CreateTempSubdirectory('GameStudio-build-')
-$bridge = Join-Path $directory.FullName 'engine-bridge.html'
-$api = Join-Path $directory.FullName 'game-api.json'
-$viewer = Join-Path $directory.FullName 'resource-preview.html'
+$expected = $directory.FullName
+Push-Location $source
 try {
-    & node "$build/Highlighting/resource-preview.mjs" $viewer
-    if ($LASTEXITCODE) { throw 'Resource preview generation failed.' }
-    Assert-StudioResource App GameStudio.ResourcePreview.html $viewer
-    & node "$build/Shell/build.mjs" --output $bridge
-    if ($LASTEXITCODE) { throw 'Shell generation failed.' }
-    if ((Get-FileHash $bridge).Hash -ne (Get-FileHash "$build/../Data/index.html").Hash) {
-        throw 'Rebuild the Content shell.'
+    dotnet build GameStudio.Build --artifacts-path $expected -p:RestoreLockedMode=true -c Release -v:q
+    if ($LASTEXITCODE) { throw 'Failed to compile GameStudio.Build.' }
+    $generator = Join-Path $expected 'bin/GameStudio.Build/release/GameStudio.Build.dll'
+    $targets = @{app = $expected; api = "$expected/game-api.json"; shell = "$expected/index.html"; explorer = "$expected/StudioExplorer.html"}
+    foreach ($task in $targets.Keys) {
+        dotnet $generator $task $targets[$task]
+        if ($LASTEXITCODE) { throw "Failed to generate $task." }
     }
-    & node "$build/Shell/build.mjs" --engine-bridge $bridge
-    if ($LASTEXITCODE) { throw 'Bridge generation failed.' }
-    & node "$build/game-api.mjs" $api
-    if ($LASTEXITCODE) { throw 'Game API generation failed.' }
-    Assert-StudioResource App GameStudio.EngineBridge.html $bridge
-    Assert-StudioResource Engine GameStudio.Engine.Runtime.game-api.json $api
+    if ((Get-FileHash $targets.explorer).Hash -ne (Get-FileHash $standalone).Hash) { throw 'Rebuild Studio Explorer.' }
+    if ((Get-FileHash $targets.shell).Hash -ne (Get-FileHash "$build/../Data/index.html").Hash) { throw 'Rebuild the Content shell.' }
+    Assert-StudioResource App GameStudio.StudioExplorer.html $targets.explorer
+    Assert-StudioResource App GameStudio.ResourcePreview.html "$expected/resource-preview.html"
+    Assert-StudioResource App GameStudio.EngineBridge.html "$expected/engine-bridge.html"
+    Assert-StudioResource Engine GameStudio.Engine.Runtime.game-api.json $targets.api
 }
 finally {
-    [IO.File]::Delete($viewer)
-    [IO.File]::Delete($bridge)
-    [IO.File]::Delete($api)
-    $directory.Delete()
+    Pop-Location
+    $directory.Delete($true)
 }

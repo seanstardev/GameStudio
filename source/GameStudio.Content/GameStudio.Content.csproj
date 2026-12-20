@@ -12,11 +12,11 @@
   <ItemGroup>
     <Compile Remove=".Test/**/*.cs;Build/**/*.cs;Workspace/**/*.cs;Data/**/*.cs" />
   </ItemGroup>
-  <Target Name="PrepareStudioContent" BeforeTargets="AssignTargetPaths">
+  <Target Name="PrepareStudioContent" Condition="'$(DesignTimeBuild)' != 'true'" DependsOnTargets="LocateStudioBuild" BeforeTargets="AssignTargetPaths">
     <PropertyGroup>
       <_StudioSnapshotDir>$(MSBuildProjectDirectory)/Build/Generated/$(Configuration)/$(TargetFramework)/$([System.Guid]::NewGuid())</_StudioSnapshotDir>
     </PropertyGroup>
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/Build/prepare.mjs&quot; --snapshot &quot;$(_StudioSnapshotDir)&quot;" />
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) content &quot;$(_StudioSnapshotDir)&quot;" />
     <ItemGroup>
       <_StudioPayload Include="$(_StudioSnapshotDir)/*.bin" />
       <EmbeddedResource Include="@(_StudioPayload)">
@@ -25,4 +25,5 @@
       <EmbeddedResource Include="$(_StudioSnapshotDir)/manifest.xml" LogicalName="GameStudio.Content.Manifest" />
     </ItemGroup>
   </Target>
+  <Import Project="../GameStudio.Build/Generator.targets" />
 </Project>

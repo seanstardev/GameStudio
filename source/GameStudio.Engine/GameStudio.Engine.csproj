@@ -17,11 +17,12 @@
     <PackageReference Include="System.Text.Json" Version="11.0.1" />
     <None Update="ThirdParty/**/*" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="ThirdParty" />
   </ItemGroup>
-  <Target Name="PrepareGameApi" BeforeTargets="PrepareForBuild">
+  <Target Name="PrepareGameApi" Condition="'$(DesignTimeBuild)' != 'true'" DependsOnTargets="LocateStudioBuild" BeforeTargets="AssignTargetPaths">
     <MakeDir Directories="$(IntermediateOutputPath)" />
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../GameStudio.Content/Build/game-api.mjs&quot; &quot;$(IntermediateOutputPath)game-api.json&quot;" />
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) api &quot;$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'game-api.json'))&quot;" />
   </Target>
   <ItemGroup>
     <EmbeddedResource Include="$(IntermediateOutputPath)game-api.json" LogicalName="GameStudio.Engine.Runtime.game-api.json" />
   </ItemGroup>
+  <Import Project="../GameStudio.Build/Generator.targets" />
 </Project>
