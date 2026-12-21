@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=fileURLToPath(new URL('../../../../../',import.meta.url));
-let game=fs.readFileSync(process.env.GAMESTUDIO_GAME_HTML||root+'/source/GameStudio.Content/Workspace/games/Willowmere/game.html','utf8'),template=fs.readFileSync(root+'/source/GameStudio.Content/Data/Template/game-template.html','utf8');
+let game=fs.readFileSync(process.env.GAMESTUDIO_GAME_HTML||root+'/source/GameStudio.Engine/.Test/Fixtures/Games/willowmere.html','utf8'),template=fs.readFileSync(root+'/source/GameStudio.Content/Data/Template/game-template.html','utf8');
 const late=process.argv.includes('--late-replies'),historyFault=process.argv.includes('--history-fault');
 const corrupt=process.argv.includes('--corrupt-record'),failSave=process.argv.includes('--save-failure');
 const batchHistory=process.argv.includes('--history-range');

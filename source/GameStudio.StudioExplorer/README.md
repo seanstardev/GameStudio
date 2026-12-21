@@ -1,5 +1,10 @@
 # Studio Explorer
 
+The public checkout supplies the starter and published demos. Standalone
+Explorer also accepts the private authoring solution folder for browsing
+working games, demos and logs. Use the integrated viewer for live references
+and prompt simulation across both checkouts.
+
 Build this project from Visual Studio or run these commands at the checkout root
 with the [Studio prerequisites](../../README.md#building-and-launching).
 

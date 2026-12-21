@@ -11,4 +11,4 @@ if errorlevel 1 (
   "%GS_DOTNET%" build GameStudio.App.csproj -c Release --no-restore
   if errorlevel 1 exit /b 1
 )
-start "" "%~dp0bin\Release\net10.0-windows\GameStudio.App.exe" --authoring
+start "" "%~dp0bin\Release\net10.0-windows\GameStudio.App.exe"

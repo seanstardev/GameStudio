@@ -40,7 +40,7 @@ namespace GameStudio.App.NativeUiTests
             Directory.CreateDirectory(folder);
 
             var projects = sourceProjects
-                ?? Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games");
+                ?? Path.Combine(FixtureFolders.RequireSampleWorkspace(), "games");
 
             File.Copy(Path.Combine(projects, gameName, "game.html"), Path.Combine(folder, "game.html"));
 

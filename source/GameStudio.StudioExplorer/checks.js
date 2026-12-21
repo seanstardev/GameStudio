@@ -70,7 +70,7 @@ async function readInputs(choice){
  const references=agent?await collect(agent):await Promise.all((explorer.hostReferences||[]).map(async({key,path})=>
   referenceDocument(path,await readHostedFile(key,path))));
  references.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
- const problem=explorer.repo?await checkFormatter(state.root):'';
+ const problem=explorer.repo&&!choice.data?'Open Explorer in Studio for live references and prompt simulation.':explorer.repo?await checkFormatter(state.root):'';
  let intent='change';
  if(choice.intent){
   try{intent=await choice.intent();}

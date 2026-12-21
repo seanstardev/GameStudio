@@ -18,13 +18,16 @@ namespace GameStudio.App.NativeUiTests
         {
             var root = Path.Combine(AppContext.BaseDirectory, "preview-isolation-" + Guid.NewGuid().ToString("N"));
             FixtureFolders.Use(root);
-            var sector = Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games", "Sector Zero", "game.html");
+            var sector = FixtureFolders.StartupGame(root, stall: true);
             var original = File.ReadAllBytes(sector);
             var workspace = new GameStudio.Engine.ProjectWorkspace(Path.Combine(root, "Workspace"));
             var template = File.ReadAllBytes(Path.Combine(root, "Data", "Template", "game-template.html"));
             Program.Pump(workspace.CreateAsync("Healthy", template));
             Program.Pump(workspace.CreateAsync("Other", template));
             Program.Pump(workspace.CreateAsync("Sector", original));
+            // Creation assigns a new identity. Preserve both independent baselines.
+            var copy = Path.Combine(root, "Workspace", "games", "Sector", "game.html");
+            var created = File.ReadAllBytes(copy);
             var settings = Program.Create("AppSettings", Path.Combine(root, "Workspace"));
             Call(settings, "SaveOpenGames", root, new[] { "Healthy", "Other", "Sector" }, "Healthy");
             var catalog = Program.Create("AgentCatalogStore", Path.Combine(root, "Workspace"));
@@ -87,12 +90,18 @@ namespace GameStudio.App.NativeUiTests
                 }
 
                 var core = Core(browser);
-                var renderer = core.ExecuteScriptAsync("(()=>{const gl=document.createElement('canvas').getContext('webgl');if(!gl)return null;const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER);})()");
-                Program.Pump(renderer);
-                Console.WriteLine("Fixture renderer=" + renderer.Result);
-                Check((renderer.Result == "null" || renderer.Result.Contains("SwiftShader", StringComparison.OrdinalIgnoreCase))
-                    && (Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")?.Contains("--use-angle=swiftshader", StringComparison.Ordinal) == true),
-                    "The known-bad shader fixture has software-only or unavailable WebGL, never the live app's GPU");
+                // Only the explicitly supplied game contains the hazardous shader.
+                // The public fixture stalls on a promise before any gameplay code runs.
+                if (FixtureFolders.SampleWorkspace != null)
+                {
+                    var renderer = core.ExecuteScriptAsync("(()=>{const gl=document.createElement('canvas').getContext('webgl');if(!gl)return null;const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER);})()");
+                    Program.Pump(renderer);
+                    Console.WriteLine("Fixture renderer=" + renderer.Result);
+                    Check((renderer.Result == "null" || renderer.Result.Contains("SwiftShader", StringComparison.OrdinalIgnoreCase))
+                        && (Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")?.Contains("--use-angle=swiftshader", StringComparison.Ordinal) == true),
+                        "The known-bad shader fixture has software-only or unavailable WebGL, never the live app's GPU");
+                }
+
                 var healthyPid = checked((int)core.BrowserProcessId);
                 Call(Field(browser, "_previewMonitor")!, "ReportUnresponsive");
                 Until(() => (bool)Field(browser, "_previewUnresponsive")! == false,
@@ -117,21 +126,21 @@ namespace GameStudio.App.NativeUiTests
                 Activate(broken);
                 Program.Pump((Task)Property(brokenBrowser, "WhenInitialized"), 30);
                 var sectorPid = checked((int)Core(brokenBrowser).BrowserProcessId);
-                Check(sectorPid != healthyPid && sectorPid != otherPid, "Sector Zero has its own browser process group");
+                Check(sectorPid != healthyPid && sectorPid != otherPid, "The tested preview has its own browser process group");
                 Program.Pump(Task.Delay(2500));
                 Activate(other);
                 var clock = Stopwatch.StartNew();
                 var responsive = otherCore.ExecuteScriptAsync("2+2");
                 Program.Pump(responsive, 5);
-                Check(responsive.Result == "4", "A healthy renderer responds while unchanged Sector Zero starts");
+                Check(responsive.Result == "4", "A healthy renderer responds while the unchanged test game starts");
                 Console.WriteLine("Healthy response during Sector startup=" + clock.ElapsedMilliseconds + " ms");
                 Activate(broken);
                 Program.Pump((Task)Call(main, "HandleNativeGameActionAsync", "stop-preview", Property(broken, "Id"))!, 10);
-                Check((bool)Property(brokenBrowser, "PreviewStopped") && Exited(sectorPid), "Native Stop terminates only Sector Zero's owned browser group");
+                Check((bool)Property(brokenBrowser, "PreviewStopped") && Exited(sectorPid), "Native Stop terminates only the test game's owned browser group");
                 Check(Directory.Exists((string)Field(brokenBrowser, "_profilePath")!) == false,
                     "An exited private game browser cache is reclaimed before Retry can reuse its path");
-                Check(Exited(healthyPid) == false && Exited(otherPid) == false, "Stopping Sector Zero leaves both healthy browser groups alive");
-                var export = (byte[])Call(Property(broken, "Files"), "CaptureExport", new object[] { null! })!;
+                Check(Exited(healthyPid) == false && Exited(otherPid) == false, "Stopping the test game leaves both healthy browser groups alive");
+                var export = (byte[])Call(Property(broken, "Files"), "CaptureExport", null!, "aider")!;
                 Check(export.Length > 0, "Stopped game source remains available for agent repair");
                 Program.Pump((Task)Call(main, "HandleNativeGameActionAsync", "retry-preview", Property(broken, "Id"))!, 10);
                 Program.Pump((Task)Property(brokenBrowser, "WhenInitialized"), 30);
@@ -200,8 +209,8 @@ namespace GameStudio.App.NativeUiTests
                     image.Save(Path.Combine(AppContext.BaseDirectory, "game-preview-tabs.png"));
                 }
                 Check(File.ReadAllBytes(sector).SequenceEqual(original)
-                    && File.ReadAllBytes(Path.Combine(root, "Workspace", "games", "Sector", "game.html")).SequenceEqual(original),
-                    "Source and copied Sector Zero game bytes are unchanged");
+                    && File.ReadAllBytes(copy).SequenceEqual(created),
+                    "Source and copied preview game bytes are unchanged");
                 var gpu = Core(browser).Environment.GetProcessInfos().Where(item => item.Kind == CoreWebView2ProcessKind.Gpu).Select(item => item.ProcessId);
                 Console.WriteLine("Healthy private GPU process IDs=" + string.Join(",", gpu));
 

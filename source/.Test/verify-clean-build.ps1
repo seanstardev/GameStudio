@@ -10,6 +10,19 @@ $directory = [IO.DirectoryInfo]::new((Join-Path $check ("clean build " + [guid]:
 $directory.Create()
 Push-Location $root
 try {
+    # Git on Windows also matches lower-case ignore patterns against source folders.
+    git check-ignore --quiet --no-index -- source/GameStudio.Engine/Session/Example.cs
+    if ($LASTEXITCODE -ne 1) { throw 'A Session source directory could be hidden from Git.' }
+    git check-ignore --quiet --no-index -- source/GameStudio.App/bin/Debug/net10.0-windows/session
+    if ($LASTEXITCODE -ne 0) { throw 'A developer session file could be published.' }
+
+    $private = git ls-files -- source/GameStudio.Content/Workspace source/GameStudio.App/Properties/launchSettings.json
+    if ($LASTEXITCODE -or $private) { throw 'An Authoring workspace or local launch profile is tracked.' }
+    foreach ($path in 'source/GameStudio.Content/Workspace/games/Example/game.html', 'source/GameStudio.App/Properties/launchSettings.json') {
+        git check-ignore --quiet --no-index -- $path
+        if ($LASTEXITCODE -ne 0) { throw "Private developer path is not ignored. Check $path" }
+    }
+
     $prefix = $directory.FullName.Replace('\', '/') + '/'
     git checkout-index --all "--prefix=$prefix"
     if ($LASTEXITCODE) { throw 'Could not export the Git index.' }
@@ -47,6 +60,8 @@ try {
         & ./source/.Test/verify-build.ps1 "source/GameStudio.App/bin/$configuration/net10.0-windows" -Release:($configuration -eq 'Release')
         dotnet "source/GameStudio.Content/.Test/bin/$configuration/net10.0/Content.Tests.dll"
         if ($LASTEXITCODE) { throw 'Content checks failed.' }
+        dotnet "source/GameStudio.App/.Test/bin/$configuration/net10.0/Test.dll" --agent-catalog
+        if ($LASTEXITCODE) { throw 'Agent catalogue checks failed.' }
     }
 }
 finally {

@@ -16,13 +16,17 @@ namespace GameStudio.App
                     ?? throw new DirectoryNotFoundException(
                         "The source checkout is unavailable.");
 
+            var samples = Environment.GetEnvironmentVariable("GAMESTUDIO_TEST_WORKSPACE");
+            if (string.IsNullOrWhiteSpace(samples) || Path.IsPathFullyQualified(samples) == false)
+                throw new InvalidOperationException("Set GAMESTUDIO_TEST_WORKSPACE to a separate test workspace for the current-library check.");
+
             var root = Path.Combine(fixtureRoot, "current-project-copies");
             NativeProjectFixture.Directories(root);
             Directory.CreateDirectory(Path.Combine(root, "Workspace", "games"));
             File.Copy(Path.Combine(checkout.FullName, "source", "GameStudio.Content", "Data", "Agent", "agent-reference.txt"), Path.Combine(root, "Data", "Agent", "agent-reference.txt"));
             foreach (var name in new[] { "Castle Town", "Metroidvania", "Sector Zero", "Voxel Racer", "Willowmere" })
             {
-                var source = Path.Combine(checkout.FullName, "source", "GameStudio.Content", "Workspace", "games", name);
+                var source = Path.Combine(samples, "games", name);
                 var destination = Path.Combine(root, "Workspace", "games", name);
                 Directory.CreateDirectory(Path.Combine(destination, "state"));
                 var original = File.ReadAllBytes(Path.Combine(source, "game.html"));

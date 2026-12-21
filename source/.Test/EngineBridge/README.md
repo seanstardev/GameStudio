@@ -18,7 +18,7 @@ $probe = 'source/.Test/EngineBridge'
 $run = Join-Path 'artifacts/check' ('bridge-' + [guid]::NewGuid().ToString('N'))
 $copies = Join-Path $run 'copies'
 New-Item -ItemType Directory -Path $copies -Force | Out-Null
-Get-ChildItem source/GameStudio.Content/Workspace/games -Directory | ForEach-Object {
+Get-ChildItem source/GameStudio.Content/Defaults/Demos -Directory | ForEach-Object {
     $file = Join-Path $_.FullName 'game.html'
     if (Test-Path -LiteralPath $file) {
         Copy-Item -LiteralPath $file -Destination (Join-Path $copies ($_.Name + '.html'))

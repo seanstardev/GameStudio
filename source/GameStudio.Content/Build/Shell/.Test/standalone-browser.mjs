@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {openBrowser,sleep} from './browser-session.mjs';
 const root=fileURLToPath(new URL('../../../../../',import.meta.url));
+// Requires a current game exposing the scene-layout Data document.
+const gameFile=process.env.GAMESTUDIO_GAME_HTML;
+if(!gameFile)throw new Error('Set GAMESTUDIO_GAME_HTML to a current Willowmere game.html for this browser check.');
 const output=path.join(root,'artifacts/App/check/host-startup');
 const browser=await openBrowser(path.join(output,'standalone-'+Date.now()));
 const {call,evaluate}=browser;
@@ -41,7 +44,7 @@ try{
  await evaluate(`(()=>{const dt=new DataTransfer();dt.items.add(new File(['<html>not a game</html>'],'wrong.html',{type:'text/html'}));dispatchEvent(new DragEvent('drop',{dataTransfer:dt,cancelable:true}));})()`);
  await wait(`document.getElementById('projectNotice').textContent.includes('not a self-contained')`,'invalid file warning');
  assert.equal(await evaluate(`document.getElementById('gameFrame').srcdoc`),before,'invalid replacement preserves running game');
- const twoD=fs.readFileSync(path.join(root,'source/GameStudio.Content/Workspace/games/Willowmere/game.html'),'utf8');
+ const twoD=fs.readFileSync(gameFile,'utf8');
  await evaluate(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(twoD)}],'Willowmere.html',{type:'text/html'}));dispatchEvent(new DragEvent('dragenter',{dataTransfer:dt,cancelable:true}));})()`);
  assert.equal(await evaluate(`document.body.classList.contains('drop-ready')`),true);
  await shot('standalone-drop');
@@ -60,7 +63,7 @@ try{
  await shot('standalone-2d-editor');
  const progress=await evaluate(`(async()=>{const client=await gameStorage.ready();const existing=await client.read('user','index-test');await client.save('user','index-test',{test:1},{expectedRevision:existing?.revision??null});return (await client.read('user','index-test')).payload;})()`,gameContext);
  assert.deepEqual(progress,{test:1});
- assert.equal(fs.readFileSync(path.join(root,'source/GameStudio.Content/Workspace/games/Willowmere/game.html'),'utf8'),twoD,'source file untouched');
+ assert.equal(fs.readFileSync(gameFile,'utf8'),twoD,'source file untouched');
  await picker(path.join(root,'source/GameStudio.Engine/.Test/Fixtures/Games/virtual-village.html'));
  await wait(`gameStudioShell.currentProject()==='virtual-village'&&!document.getElementById('gameFullscreenBtn').disabled`,'3D fully ready');
  assert.equal(await evaluate(`document.getElementById('editorModeBtn').getAttribute('aria-checked')`),'true');

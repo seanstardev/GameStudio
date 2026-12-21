@@ -1,34 +1,11 @@
 # Private local records and runtime state. Never publish these.
 *.[lL][nN][kK]
 /GameStudio.Docs/
-# Only the reviewed Authoring examples are shared. Keep new projects and all sidecars private.
-/source/GameStudio.Content/Workspace/**
-!/source/GameStudio.Content/Workspace/games/
-!/source/GameStudio.Content/Workspace/games/Castle Town/
-!/source/GameStudio.Content/Workspace/games/Castle Town/game.html
-!/source/GameStudio.Content/Workspace/games/Metroidvania/
-!/source/GameStudio.Content/Workspace/games/Metroidvania/game.html
-!/source/GameStudio.Content/Workspace/games/Sector Zero/
-!/source/GameStudio.Content/Workspace/games/Sector Zero/game.html
-!/source/GameStudio.Content/Workspace/games/Voxel Racer/
-!/source/GameStudio.Content/Workspace/games/Voxel Racer/game.html
-!/source/GameStudio.Content/Workspace/games/Willowmere/
-!/source/GameStudio.Content/Workspace/games/Willowmere/game.html
-!/source/GameStudio.Content/Workspace/demos/
-!/source/GameStudio.Content/Workspace/demos/Circle/
-!/source/GameStudio.Content/Workspace/demos/Circle/game.html
-!/source/GameStudio.Content/Workspace/demos/Square/
-!/source/GameStudio.Content/Workspace/demos/Square/game.html
-!/source/GameStudio.Content/Workspace/demos/Triangle/
-!/source/GameStudio.Content/Workspace/demos/Triangle/game.html
-/source/GameStudio.Content/Workspace/**/game.html/
-# Local session files are private. Allow only the reviewed source directories with the same name on Windows.
-**/session
-!/source/GameStudio.Content/Session/
-!/source/GameStudio.Content/Shared/Dto/Session/
-!/source/GameStudio.History/Dto/Session/
-!/source/GameStudio.History/Session/
-!/source/GameStudio.History/Shared/Dto/Session/
+# Local developer state and Visual Studio launch profiles.
+/source/GameStudio.Content/Workspace/
+/source/GameStudio.App/Properties/launchSettings.json
+# The portable session file lives beside the executable in ignored build output.
+# Do not ignore directories named Session, which contain source code.
 # Local assistant instructions contain private guidance and machine-specific paths.
 /AGENTS.md
 /source/GameStudio.App/AGENTS.md
@@ -50,6 +27,7 @@
 **/bin/
 **/obj/
 **/.vs/
+**/node_modules/
 **/BrowserProfiles/
 **/OracleWork/
 # Defensive exclusions for retired runtime locations; the old trees are outside the repo.
@@ -59,3 +37,7 @@
 /Logs/
 /.resource-staging/
 /*.lock
+
+# Interrupted local publication directories
+/source/GameStudio.Content/.gsc-stage/
+/source/GameStudio.Content/.gsc-previous/

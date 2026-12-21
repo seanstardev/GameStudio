@@ -86,8 +86,18 @@ export function collectDemos(projects) {
     // Folder names are only a fast exclusion. Engine validates identity and selects by manifest number.
     if (checkpoints.some(item=>!/^\d+-checkpoint-(alpha|beta)-/.test(item.name))) candidates.push(directory);
   }
-  for (const {project,folder,game,snap} of releases(candidates)) {
-    const directory = path.join(project,'checkpoint',folder);
+  return collectPairs(releases(candidates),names,files);
+}
+
+// The optional JS snapshot tool consumes the same inputs as GameStudio.Build.
+// Only the checkpoint test fixtures above use the old reader.
+export function collectDefaults(root) {
+  return collectPairs(directories(root).map(entry=>({project:path.join(root,entry.name)})),new Set(),[]);
+}
+
+function collectPairs(pairs,names,files) {
+  for (const {project,folder,game,snap} of pairs) {
+    const directory = folder ? path.join(project,'checkpoint',folder) : project;
     const gameName = path.basename(project);
     if (gameName === '.' || gameName === '..' || /[\\/:\x00-\x1f]/.test(gameName)
         || names.has(gameName.toLowerCase())) throw new Error('Unsafe or colliding demo name: ' + gameName);
@@ -106,7 +116,7 @@ export function collectDemos(projects) {
         if (!catalog || catalogFormat(catalog[1]) !== 'gamestudio.single-file/v1')
           throw new Error('Demo game.html must be a Studio game container: ' + absolute);
       }
-      if (createHash('sha256').update(bytes).digest('hex') !== (name==='game.html'?game:snap))
+      if (folder && createHash('sha256').update(bytes).digest('hex') !== (name==='game.html'?game:snap))
         throw new Error('Release checkpoint changed during export: '+absolute);
       files.push({relative:'Demo/' + gameName + '/' + name, absolute, bytes});
     }

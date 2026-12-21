@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using GameStudio.Content;
@@ -12,6 +13,7 @@ namespace GameStudio.App
         private static readonly object Gate = new();
         private static bool _configured;
         private static ContentPolicyEnum _policy = ContentPolicyEnum.Installed;
+        private static string? _authoredData;
         private static ContentStore? _content;
         private static ContentStore Current
             => Volatile.Read(ref _content)
@@ -28,18 +30,18 @@ namespace GameStudio.App
             => Current.Folders;
 
         public static ContentStore Create(string root)
-            => new(root, _policy);
+            => new(root, _policy, _authoredData);
 
         public static bool ParseAuthoring(string[] args)
         {
             ArgumentNullException.ThrowIfNull(args);
             if (args.Length == 0 || args is ["--new-user"] or ["--workspace-changes"] or ["--workspace-changes-resume"])
                 return false;
-            if (args.Length == 1 && args[0] == "--authoring")
+            if (args is ["--authoring"] or ["--authoring", _, _])
                 return true;
 
             throw new ArgumentException(
-                "Usage: GameStudio.App.exe [--authoring | --new-user | --workspace-changes | --workspace-changes-resume]. No argument uses installed content.", nameof(args));
+                "Usage: GameStudio.App.exe [--authoring [root data] | --new-user | --workspace-changes | --workspace-changes-resume]. No argument uses installed content.", nameof(args));
         }
 
         public static void Configure(string[] args)
@@ -62,8 +64,34 @@ namespace GameStudio.App
                     SeedRecoveryTest = _test.SeedRecovery;
                 }
 
-                _content = Create(_test?.Root
-                    ?? PortableSession.Resolve(AppContext.BaseDirectory));
+                if (args is ["--authoring", var root, var data])
+                {
+                    if (Directory.Exists(Path.Combine(root, "Workspace")) == false || Directory.Exists(data) == false)
+                        throw new InvalidOperationException("Check the Authoring workspace and live Data paths in the launch profile.");
+
+                    _authoredData = data;
+                    _content = Create(root);
+                }
+                else
+                {
+                    var selected = _test?.Root
+                        ?? PortableSession.Resolve(AppContext.BaseDirectory);
+
+                    // An installed session must never repair or seed an authoring tree.
+                    if (authoring == false && ContentStore.IsAuthoringRoot(selected))
+                        selected = AppContext.BaseDirectory;
+
+                    // The single-argument profile selects the workspace through the portable session.
+                    // A split workspace still needs the same live Data as the explicit launch.
+                    if (authoring && File.Exists(Path.Combine(selected, "GameStudioContent.sln")))
+                    {
+                        _authoredData = File.ReadAllText(Path.Combine(selected, "authoring-data")).Trim();
+                        if (Directory.Exists(Path.Combine(selected, "Workspace")) == false || Directory.Exists(_authoredData) == false)
+                            throw new InvalidOperationException("Check the selected Authoring workspace and its live Data path.");
+                    }
+
+                    _content = Create(selected);
+                }
 
                 _configured = true;
             }

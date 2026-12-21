@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
+using GameStudio.Content;
 
 namespace GameStudio.App
 {
@@ -18,29 +19,33 @@ namespace GameStudio.App
                 var store = new AgentCatalogStore(directory);
                 var defaults = store.LoadOrCreate();
                 var file = Path.Combine(directory, "agents.xml");
-                Check(File.Exists(file) && defaults.Agents.Count == 15, "Cold start creates agents.xml beside the executable");
-                var z = defaults.Agents.Single(agent => agent.Id == "z-ai");
-                Check(z.Name == "Z.ai" && z.Url == "https://chat.z.ai/" && z.IconSource == "favicon", "Z.ai supports fresh startup icons and new chat navigation");
-                var mistral = defaults.Agents.Single(agent => agent.Id == "mistral");
-                Check(mistral.Name == "Mistral" && mistral.Url == "https://chat.mistral.ai/work"
-                    && mistral.IconSource == "favicon" && mistral.Disabled == false,
-                    "Mistral uses the supplied workspace URL, generic fresh favicon and enabled default");
 
-                var dola = defaults.Agents.Single(agent => agent.Id == "dola");
-                Check(dola.Name == "Dola" && dola.Url == "https://www.dola.com/chat"
-                    && dola.IconSource == "favicon" && dola.Disabled == false,
-                    "Dola uses the supplied chat URL, generic fresh favicon and enabled default");
+                using var seed = typeof(ContentStore).Assembly.GetManifestResourceStream("GameStudio.Content.DefaultAgents.xml")
+                    ?? throw new InvalidDataException("Missing embedded catalogue");
+
+                var supplied = XDocument.Load(seed).Descendants("agent").ToArray();
+                Check(supplied.Length > 0 && defaults.Agents.Select(agent => agent.Id).SequenceEqual(supplied.Select(agent => (string?)agent.Attribute("id"))),
+                    "Cold start loads every supplied agent in published order");
+                Check(defaults.Agents.Select(agent => agent.Disabled).SequenceEqual(supplied.Select(agent => (bool?)agent.Attribute("disabled")
+                    ?? false)),
+                    "Published disabled states survive first launch");
+                Check(defaults.Agents.Select(agent => agent.DiffFormat).SequenceEqual(supplied.Select(agent => AgentDiffFormats.Read((string?)agent.Element("diffFormat")))),
+                    "Published patch preferences survive first launch");
+                Check(AgentDiffFormats.Resolve(AgentDiffFormatEnum.Default) == "aider", "Default format resolves to Aider");
+
+                // Exercise editing with stable user records independent of the changing release catalogue.
                 var original = defaults.Agents[0];
-                Check(defaults.Agents.All(agent => agent.DiffFormat == AgentDiffFormatEnum.Default)
-                    && AgentDiffFormats.Resolve(AgentDiffFormatEnum.Default) == "aider",
-                    "Agents inherit today's Aider default until given an explicit format");
+                var custom = new AgentDefinitionDto("local-test", "Custom", "favicon", "https://example.invalid/", "", false, "", Array.Empty<string>());
 
                 var edited = new AgentDefinitionDto(original.Id, "Renamed", "https://example.com/icon.png", original.Url,
                     "Custom description", true, "Paused by user", new[] { "Coder" }, "Enable Think", "Reliable uploads", new AgentRatingsDto(5, 4, 3, 2), AgentDiffFormatEnum.V4A);
 
-                var catalog = new AgentCatalogDto(defaults.Agents.Skip(1).Append(edited), defaults.Tags);
+                var catalog = new AgentCatalogDto(new[] { custom, edited }, new[] { "Coder" });
                 store.Save(catalog);
+                var userBytes = File.ReadAllBytes(file);
                 var restored = new AgentCatalogStore(directory).LoadOrCreate();
+                Check(File.ReadAllBytes(file).SequenceEqual(userBytes) && restored.Agents.Count == 2 && restored.Agents[0].Id == custom.Id,
+                    "Reopening preserves custom agents, edits, order and removals byte for byte");
                 var last = restored.Agents[^1];
                 Check(last.DiffFormat == AgentDiffFormatEnum.V4A && restored.Agents[0].DiffFormat == AgentDiffFormatEnum.Default,
                     "Explicit diff format and inherited Default round-trip independently in agents.xml");
@@ -60,12 +65,12 @@ namespace GameStudio.App
                 legacy.Descendants("diffFormat").First().Remove();
                 legacy.Root!.Element("agents")!.Elements("agent").Last().Add(new XElement("newChatUrl", "not a valid URL"));
                 legacy.Save(file);
+                var legacyBytes = File.ReadAllBytes(file);
                 var migrated = new AgentCatalogStore(directory).LoadOrCreate();
                 Check(migrated.Agents[0].DiffFormat == AgentDiffFormatEnum.Default && migrated.Agents[^1].DiffFormat == AgentDiffFormatEnum.V4A,
                     "Missing legacy diff preference inherits the default without erasing another agent's explicit choice");
-                Check(XDocument.Load(file).Descendants("newChatUrl").Any() == false
-                    && migrated.Agents.Last().Id == last.Id && migrated.Agents.Last().Ratings == last.Ratings,
-                    "Legacy fresh-chat configuration is removed atomically without losing identity or ratings");
+                Check(File.ReadAllBytes(file).SequenceEqual(legacyBytes) && migrated.Agents.Last().Ratings == last.Ratings,
+                    "Reading a legacy catalogue never rewrites it");
                 Check(File.Exists(file + ".bak"), "Saving agents retains the previous XML as a backup");
                 var document = XDocument.Load(file);
                 document.Root!.Add(new XElement("futureRoot", "preserve"));
@@ -75,6 +80,7 @@ namespace GameStudio.App
                 var extensible = extensibleStore.LoadOrCreate();
                 extensibleStore.Save(extensible);
                 var preserved = XDocument.Load(file);
+                Check(preserved.Descendants("newChatUrl").Any() == false, "An explicit save omits obsolete fresh-chat settings");
                 Check(preserved.Root!.Element("futureRoot")?.Value == "preserve" && preserved.Descendants("futureAgent").Single().Value == "preserve", "Unknown future XML elements survive settings changes");
                 Reject(() => store.Save(new AgentCatalogDto(new[] { original, original }, defaults.Tags)), "Duplicate agent IDs are rejected");
                 var unsafeAgent = new AgentDefinitionDto("bad", "Bad", "favicon", "file:///C:/secret", "", false, "", Array.Empty<string>());

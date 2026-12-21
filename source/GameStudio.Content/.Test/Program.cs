@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using GameStudio.Content;
 
 namespace GameStudio.ContentTests
@@ -59,6 +60,32 @@ namespace GameStudio.ContentTests
             RejectNull(() => store.DeliverDemosAsync(null, null!), "identity");
         }
 
+        // Exercise the actual build snapshot in addition to the synthetic update and recovery fixtures.
+        private static async Task CheckSuppliedDemos(ContentStore installed)
+        {
+            var assembly = typeof(ContentStore).Assembly;
+            using var manifest = assembly.GetManifestResourceStream("GameStudio.Content.Manifest")!;
+
+            var files = XDocument.Load(manifest).Descendants("File")
+                .Where(file => ((string)file.Attribute("path")!).StartsWith("Demo/", StringComparison.Ordinal)).ToArray();
+
+            if (files.Length == 0)
+                return;
+
+            Check(installed.HasMissingDemos(), "A new workspace needs the supplied demos");
+            await installed.DeliverDemosAsync(null, _ => throw new InvalidOperationException("No existing demo needs comparison"));
+            Check(installed.HasMissingDemos() == false, "Supplied demos installed on first use");
+            foreach (var file in files)
+            {
+                var relative = ((string)file.Attribute("path")!)["Demo/".Length..];
+                using var stream = assembly.GetManifestResourceStream((string)file.Attribute("resource")!)!;
+                using var expected = new MemoryStream();
+                stream.CopyTo(expected);
+                var path = Path.Combine(installed.Folders.Workspace, "demos", relative);
+                Check(File.ReadAllBytes(path).SequenceEqual(expected.ToArray()), "Installed supplied file matches package " + relative);
+            }
+        }
+
         private static async Task ContentChecks(string root)
         {
             var installedRoot = Path.Combine(root, "installed");
@@ -66,6 +93,22 @@ namespace GameStudio.ContentTests
             var installed = new ContentStore(installedRoot, ContentPolicyEnum.Installed);
             await installed.InitializeAsync();
             var folders = installed.Folders;
+            await CheckSuppliedDemos(installed);
+            var agents = Path.Combine(folders.Workspace, "agents.xml");
+            using (var seed = typeof(ContentStore).Assembly.GetManifestResourceStream("GameStudio.Content.DefaultAgents.xml"))
+            {
+                using var expected = new MemoryStream();
+                (seed
+                    ?? throw new InvalidDataException("Missing embedded agents.xml")).CopyTo(expected);
+                Check(expected.Length > 0 && File.ReadAllBytes(agents).SequenceEqual(expected.ToArray()),
+                    "Installed catalogue uses the complete embedded seed");
+            }
+
+            File.WriteAllText(agents, "private edits");
+            await installed.InitializeAsync();
+            Check(File.ReadAllText(agents) == "private edits", "Reopening leaves the user's catalogue untouched");
+            Check(File.Exists(Path.Combine(folders.Data, "agents.xml")) == false, "Agent defaults are never managed Data");
+
             var original = installed.ReadText("Agent/Prompt/project-prompt.txt");
             Check(original.Contains("{{TASK}}", StringComparison.Ordinal), "Installed content comes from the embedded prompt template");
             Check(Directory.Exists(folders.BrowserData) && Directory.Exists(folders.Logs)
@@ -95,10 +138,30 @@ namespace GameStudio.ContentTests
             File.WriteAllText(Path.Combine(authorRoot, "GameStudio.Content.csproj"), "authoring marker");
             var author = new ContentStore(authorRoot, ContentPolicyEnum.Authoring);
             await author.InitializeAsync();
+            Check(File.Exists(Path.Combine(author.Folders.Workspace, "agents.xml")) == false, "Authoring never imports the supplied catalogue");
             var authored = Path.Combine(author.Folders.Data, "Agent/Prompt/project-prompt.txt");
             File.WriteAllText(authored, "first live edit");
             Check(author.ReadText("Agent/Prompt/project-prompt.txt") == "first live edit", "Authoring reads edits without rebuilding or restarting");
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root, "private author")).FullName;
+            File.WriteAllText(Path.Combine(privateRoot, "GameStudioContent.sln"), "authoring marker");
+            var separate = new ContentStore(privateRoot, ContentPolicyEnum.Authoring, author.Folders.Data);
+            await separate.InitializeAsync();
+            Check(Directory.Exists(Path.Combine(privateRoot, "Workspace", "games")) && Directory.Exists(Path.Combine(privateRoot, "Data")) == false,
+                "Separate Authoring keeps Workspace private and reads shared Data in place");
+            await RejectAsync(() => new ContentStore(privateRoot, ContentPolicyEnum.Installed).InitializeAsync(), "Installed policy rejects the private authoring checkout");
+
+            try
+            {
+                _ = new ContentStore(installedRoot, ContentPolicyEnum.Installed, author.Folders.Data);
+                throw new InvalidOperationException("Installed policy accepted an external Data path");
+            }
+            catch (ArgumentException error) when (error.ParamName == "authoredData")
+            {
+                Check(true, "Installed policy rejects an external Data path");
+            }
+
             File.WriteAllText(authored, "second live edit");
+            Check(separate.ReadText("Agent/Prompt/project-prompt.txt") == "second live edit", "Separate Authoring reads live changes");
             Check(author.ReadText("Agent/Prompt/project-prompt.txt") == "second live edit", "Subsequent requests read current authored bytes");
             File.WriteAllText(Path.Combine(author.Folders.Data, "new-author-file.txt"), "new source");
             await author.InitializeAsync();

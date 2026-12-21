@@ -245,8 +245,8 @@ namespace GameStudio.App
             catch (Exception error)
             {
                 DiagnosticErrorEvt?.Invoke(error);
-                _catalog = AgentCatalogStore.Defaults();
-                _loadError = "Could not load agents.xml: " + error.Message + " Defaults are shown. Saving keeps a .bak copy.";
+                _catalog = new AgentCatalogDto(Array.Empty<AgentDefinitionDto>(), Array.Empty<string>());
+                _loadError = "Could not load agents.xml: " + error.Message + " Saving keeps a .bak copy.";
             }
 
             try
@@ -523,7 +523,7 @@ namespace GameStudio.App
                 }
                 catch (Exception failure)
                 {
-                    catalog = AgentCatalogStore.Defaults();
+                    catalog = new AgentCatalogDto(Array.Empty<AgentDefinitionDto>(), Array.Empty<string>());
                     error = "Could not read agents.xml: " + failure.Message;
                 }
                 IReadOnlyDictionary<string, DateTimeOffset> availability;

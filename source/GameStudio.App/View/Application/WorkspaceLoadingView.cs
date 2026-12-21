@@ -1,9 +1,14 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 
 namespace GameStudio.App
 {
@@ -13,6 +18,7 @@ namespace GameStudio.App
         private readonly BusyIndicatorView _activity = new();
         private readonly StudioCaptionView _percentage = new() { Foreground = StudioTheme.Brush(BusyIndicatorView.Accent), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         private readonly StudioCaptionView _position = new() { Foreground = StudioTheme.Brush("#91A5BE"), VerticalAlignment = VerticalAlignment.Center };
+        private readonly Border _blackout = new() { Background = Brushes.Black, Opacity = 0, IsHitTestVisible = false };
         private int _gameCount;
         private int _gameIndex;
 
@@ -67,18 +73,20 @@ namespace GameStudio.App
             Grid.SetColumn(_percentage, 3);
             details.Children.Add(_percentage);
 
-            base.Child = new StackPanel
+            var content = new StackPanel
             {
                 Width = 440, Spacing = 14, VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 48),
                 Children = { brand, Progress, details }
             };
 
+            base.Child = new Grid { Children = { content, _blackout } };
             _percentage.Text = "0%";
         }
 
         public void Begin()
         {
+            _blackout.Opacity = 0;
             _gameCount = 0;
             _gameIndex = 0;
             _position.Text = "";
@@ -124,8 +132,49 @@ namespace GameStudio.App
             Report(95, "Preparing workspace views…");
         }
 
-        public void HideLoader()
+        /// <summary>Cover the last loader frame before native browser surfaces become visible.</summary>
+        public async Task CompleteAsync(CancellationToken cancellation)
         {
+            Report(100, "Workspace ready");
+            if (IsEffectivelyVisible == false)
+                return;
+
+            // Keep the loader opaque beneath the fade. A transparent loader exposes intermediate layouts.
+            var fade = new Animation
+            {
+                Duration = TimeSpan.FromMilliseconds(140),
+                FillMode = FillMode.Forward,
+                Children =
+                {
+                    new KeyFrame { Cue = new Cue(0), Setters = { new Setter(OpacityProperty, 0d) } },
+                    new KeyFrame { Cue = new Cue(0.85), Setters = { new Setter(OpacityProperty, 1d) } },
+                    new KeyFrame { Cue = new Cue(1), Setters = { new Setter(OpacityProperty, 1d) } }
+                }
+            };
+
+            // A minimised window can stop receiving frames. Never hold startup for the animation.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            deadline.CancelAfter(TimeSpan.FromMilliseconds(350));
+
+            try
+            {
+                await fade.RunAsync(_blackout, deadline.Token);
+            }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested && cancellation.IsCancellationRequested == false)
+            {
+                // Finish immediately if the compositor has paused.
+            }
+
+            cancellation.ThrowIfCancellationRequested();
+            _blackout.Opacity = 1;
+        }
+
+        /// <summary>Keep the final black frame over the first workspace layout, including native view placement.</summary>
+        public async Task HideLoaderAsync()
+        {
+            if (IsVisible && _blackout.Opacity == 1 && IsEffectivelyVisible)
+                await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+
             _activity.SetActive(false);
             base.IsVisible = false;
         }

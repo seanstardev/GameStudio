@@ -1,8 +1,11 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Text.Json.Nodes;
 using System.Threading;
 using GameStudio.Content;
+using GameStudio.Engine;
 
 namespace GameStudio.App.NativeUiTests
 {
@@ -55,6 +58,63 @@ namespace GameStudio.App.NativeUiTests
 
                 return checkout.FullName;
             }
+        }
+
+        /// <summary>Only real-library probes may require a separately supplied workspace.</summary>
+        public static string? SampleWorkspace
+        {
+            get
+            {
+                var path = Environment.GetEnvironmentVariable("GAMESTUDIO_TEST_WORKSPACE");
+                if (string.IsNullOrWhiteSpace(path))
+                    return null;
+
+                if (Path.IsPathFullyQualified(path) == false || Directory.Exists(Path.Combine(path, "games")) == false)
+                    throw new DirectoryNotFoundException("GAMESTUDIO_TEST_WORKSPACE must identify a workspace containing games.");
+
+                return path;
+            }
+        }
+
+        public static string RequireSampleWorkspace()
+            => SampleWorkspace
+                ?? throw new InvalidOperationException(
+                    "This real-game probe requires GAMESTUDIO_TEST_WORKSPACE pointing to a separate test workspace.");
+
+        /// <summary>Use a supplied game only on explicit opt-in. Never search the developer's checkout.</summary>
+        public static string GameFile(string name)
+            => SampleWorkspace is string workspace
+                ? Path.Combine(workspace, "games", name, "game.html")
+                : Path.Combine(Checkout, "source", "GameStudio.Content", "Data", "Template", "game-template.html");
+
+        /// <summary>Exercise storage startup or an intentionally stalled renderer without loading a private game.</summary>
+        public static string StartupGame(string root, bool stall)
+        {
+            if (SampleWorkspace != null)
+                return GameFile(stall
+                    ? "Sector Zero"
+                    : "Willowmere");
+
+            var starter = Path.Combine(root, "Data", "Template", "game-template.html");
+            var catalog = JsonNode.Parse(ContainerCodec.Read(File.ReadAllText(starter)).CatalogJson)!;
+            var main = catalog["entries"]!.AsArray().Single(entry => (string?)entry!["path"] == "host/main.js")!;
+            var lines = main["lines"]!.AsArray();
+
+            // Hold readiness without burning CPU. The repair path must work with no ready frame.
+            if (stall)
+            {
+                lines.Insert(0, "await new Promise(() => {});");
+            }
+            else
+            {
+                lines.Insert(0, "import {gameStorage} from './storage.js';");
+                lines.Insert(1, "await gameStorage.ready();");
+            }
+
+            var path = Path.Combine(root, "startup-source.html");
+            File.WriteAllText(path, ContainerCodec.Write(ContainerCodec.ReadCatalog(catalog.ToJsonString())));
+
+            return path;
         }
 
         public static void Prepare(string root)

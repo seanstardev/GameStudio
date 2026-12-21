@@ -95,10 +95,10 @@ agent across open games. Acquired resources and unrelated work are preserved. Se
 
 ## Portable folders and supplied content
 
-Session beside the executable is the only folder selector. It contains a fully
+Installed mode reads the session beside the executable. It contains a fully
 qualified existing Game Studio folder; invalid/missing values fall back beside
 the executable. Settings/catalog/profiles are constructed only after resolution.
-The selected root contains Data and Workspace. Folder switching drains the old
+An installed root contains Data and Workspace. Folder switching drains the old
 owners and opens the destination's own Workspace; it never transfers state.
 
 Workspace owns settings.xml, agents.xml, browser-data, projects, resources,
@@ -110,15 +110,15 @@ than copying selected cookies. Original copies remain until live acceptance.
 The --authoring startup argument reads developer Data freshly and never restores
 it from embedded bytes. No argument installs/verifies Data through the portable
 Content library. Policy is fixed once before startup content IO, logging and UI.
-Visual Studio's Authoring launch profile supplies --authoring; Installed supplies
-no arguments. Both use the existing session file: before testing Installed, point
-that file to an isolated root, because installed mode refuses an authoring project.
-Normal developer builds create the missing session for the Content project;
-isolated verification output is never redirected there. Publishing the same
-binary needs no source toggle; exclude local session and private Workspace.
+Builds leave the session file alone. An optional local Authoring profile can
+pass --authoring followed by the absolute private root and live Data directory.
+Studio uses Workspace under that root without redirecting Installed sessions.
+The single --authoring argument uses the portable session. A private content
+checkout supplies its live Data path through the local authoring-data file.
+Self-contained test folders keep Data beside Workspace.
 See [Content ownership and commands](../GameStudio.Content/README.md).
 
-Three Visual Studio test profiles bypass the session selector. They run installed
+Three optional local Visual Studio test profiles bypass the session selector. They run installed
 content in disposable directories beside the executable with workspace switching
 disabled. **New user** resets `StudioTests/NewUser/Content` on every launch.
 **Workspace changes** resets `StudioTests/Recovery/Content` and seeds the recovery

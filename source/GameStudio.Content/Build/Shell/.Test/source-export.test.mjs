@@ -9,6 +9,7 @@ import {isProtectedPath} from '../../game-api.mjs';
 import {parseBundle,entryText} from '../bundle.js';
 import {applySearchReplace} from '../search-replace.js';
 import {createDataManager} from '../data-document.js';
+import {sourceGames} from './source-games.mjs';
 import {filesystem} from './memory-folder.mjs';
 const root=fileURLToPath(new URL('../../../../../',import.meta.url));
 const cases=JSON.parse(fs.readFileSync(new URL('./source-cases.json',import.meta.url),'utf8'));
@@ -49,9 +50,8 @@ test('extraction rejects unsafe paths, existing outputs, incomplete fences, miss
 test('the real extraction recipe returns exactly the editable source, with one read-only appendix',()=>{
  const protectedFiles=new Set(['project-manifest.json','host/bridge.js','host/storage.js','host/storage-values.js',
   'host/mode.js','host/mode-values.js','host/lifecycle.js','host/authored-data.js','host/data-document.js','host/game-startup.js']);
- for(const name of ['Starter','Castle Town','Metroidvania','Sector Zero','Voxel Racer','Willowmere'])fixture(directory=>{
-  const relative=name==='Starter'?'Data/Template/game-template.html':'Workspace/games/'+name+'/game.html';
-  const {entries}=parseBundle(fs.readFileSync(path.join(root,'source/GameStudio.Content',relative),'utf8'));
+ for(const [name,source] of sourceGames())fixture(directory=>{
+  const {entries}=parseBundle(source);
   const expected=entries.filter(entry=>!protectedFiles.has(entry.path));
   const docs=entries.filter(entry=>!isProtectedPath(entry.path)).map(entry=>({path:entry.path,text:entryText(entry)}));
   assert.ok(docs.some(doc=>doc.path==='agents_docs/README.md'),name);

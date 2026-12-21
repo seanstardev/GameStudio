@@ -106,6 +106,7 @@ $('area-project').onclick=()=>{
 };
 async function repositoryContent(root){
  const source=await optionalFolder(root,'source');
+ if(source&&await optionalFolder(source,'GameStudio.Publisher')&&await optionalFolder(root,'Workspace'))return root;
  const content=source&&await optionalFolder(source,'GameStudio.Content');
  if(!content||!await optionalFolder(source,'GameStudio.Engine')||!await optionalFolder(source,'GameStudio.App')){
   if(root.name?.toLowerCase()==='source')throw new Error('Go up one level from source and select its parent folder.');
@@ -116,11 +117,12 @@ async function repositoryContent(root){
 async function scanProjects(root,epoch){
  const base=await repositoryContent(root);
  const workspace=await optionalFolder(base,'Workspace');
- explorer.logPath=LOG_PATH;
+ const defaults=await optionalFolder(base,'Defaults');
+ explorer.logPath=base===root?'Workspace/logs':LOG_PATH;
  const data=await optionalFolder(base,'Data');
  const choices=new Map();
  for(const [folder,label] of [['games','Games'],['demos','Demos']]){
-  const directory=workspace&&await optionalFolder(workspace,folder);
+  const directory=folder==='demos'&&defaults?await optionalFolder(defaults,'Demos'):workspace&&await optionalFolder(workspace,folder);
   if(!directory)continue;
   const names=[];
   for await(const [name,handle] of directory.entries())if(handle.kind==='directory'&&!name.startsWith('.'))names.push(name);

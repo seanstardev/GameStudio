@@ -21,7 +21,7 @@ namespace GameStudio.App
                     "Choose an HTML file ending in .html or .htm.", nameof(destination));
 
             var projects = Path.TrimEndingDirectorySeparator(Path.Combine(root, "Workspace")) + Path.DirectorySeparatorChar;
-            var data = Path.TrimEndingDirectorySeparator(Path.Combine(root, "Data")) + Path.DirectorySeparatorChar;
+            var data = Path.TrimEndingDirectorySeparator(StudioRuntime.Create(root).Folders.Data) + Path.DirectorySeparatorChar;
 
             if (target.StartsWith(data, StringComparison.OrdinalIgnoreCase)
                 || target.StartsWith(projects, StringComparison.OrdinalIgnoreCase))

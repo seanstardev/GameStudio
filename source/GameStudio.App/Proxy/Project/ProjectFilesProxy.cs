@@ -95,10 +95,10 @@ namespace GameStudio.App
         }
 
         private string ReferencePath
-            => Path.Combine(_workspaceRoot
+            => Path.Combine(StudioRuntime.Create(_workspaceRoot
                 ?? Directory.GetParent(_root)?.Parent?.Parent?.FullName
                 ?? throw new InvalidOperationException(
-                    "The workspace reference path is unavailable."), "Data", "Agent", "agent-reference.txt");
+                    "The workspace reference path is unavailable.")).Folders.Data, "Agent", "agent-reference.txt");
 
         public SourceExportDto CaptureExportSnapshot()
         {

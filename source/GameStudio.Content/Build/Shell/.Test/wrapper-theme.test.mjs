@@ -26,9 +26,9 @@ test('live themes preserve revisions, restore omitted tokens and never alter unr
  assert.equal(element.values.get('--studio-colour-020617'),'#102030');
  assert.equal(theme.apply({...DEFAULT_THEME,version:2}),true);
  assert.equal(element.values.has('--studio-colour-020617'),false);assert.equal(element.values.get('--unrelated'),'keep');
- assert.equal(element.dataset.studioTheme,'Graphite');
+ assert.equal(element.dataset.studioTheme,'Default');
  const before=[...element.values];assert.throws(()=>theme.apply({...packet(3),colours:{bad:'invalid'}}));
- assert.deepEqual([...element.values],before);assert.equal(element.dataset.studioTheme,'Graphite');
+ assert.deepEqual([...element.values],before);assert.equal(element.dataset.studioTheme,'Default');
 });
 test('theme input count is bounded and root is required',()=>{
  const colours=Object.fromEntries(Array.from({length:65},(_,i)=>['#'+i.toString(16).padStart(6,'0'),'#ffffff']));

@@ -38,9 +38,6 @@ namespace GameStudio.Build
                     case "shell":
                         Write(path, ShellPage.Editor(new Artwork()));
                         break;
-                    case "session":
-                        DeveloperSession(path);
-                        break;
                     default:
                         throw new ArgumentException("Unknown build operation " + args[0]);
                 }
@@ -53,24 +50,6 @@ namespace GameStudio.Build
 
                 return 1;
             }
-        }
-
-        // Never redirect isolated builds to real authoring data or overwrite a valid developer selection.
-        private static void DeveloperSession(string path)
-        {
-            var parent = new DirectoryInfo(path).Parent?.Parent;
-            if (parent?.FullName != Path.GetFullPath("GameStudio.App/bin"))
-                return;
-
-            var session = Path.Combine(path, "session");
-            if (File.Exists(session))
-            {
-                var value = File.ReadAllText(session).Trim();
-                if (Path.IsPathFullyQualified(value) && value.IndexOfAny(['\r', '\n', '\0']) < 0 && Directory.Exists(value))
-                    return;
-            }
-
-            Write(session, Path.GetFullPath(Content) + "\n");
         }
     }
 }

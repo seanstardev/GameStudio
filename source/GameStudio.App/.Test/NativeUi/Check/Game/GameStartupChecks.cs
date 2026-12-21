@@ -22,14 +22,14 @@ namespace GameStudio.App.NativeUiTests
             var gameFolder = Path.Combine(folder, "Workspace", "games", "Fixture");
             Directory.CreateDirectory(gameFolder);
             var shell = File.ReadAllText(Path.Combine(repo, "source", "GameStudio.Content", "Data", "index.html"));
-            const string initialRead = "services.storage(context.request)";
+            const string initialRead = "services.storage(context.request,session.status)";
             if (shell.Contains(initialRead, StringComparison.Ordinal) == false)
                 throw new InvalidOperationException("The private startup test hook no longer matches the maintained shell.");
 
             File.WriteAllText(Path.Combine(folder, "Data", "index.html"), shell.Replace(initialRead,
-                "(async()=>{if(context.request.action==='ready'){window.fixtureInitialStorageRequest=true;await new Promise(resolve=>setTimeout(resolve,2000));}return services.storage(context.request);})()", StringComparison.Ordinal));
-            File.Copy(Path.Combine(repo, "source", "GameStudio.Content", "Workspace", "games", "Willowmere", "game.html"), Path.Combine(gameFolder, "game.html"));
+                "(async()=>{if(context.request.action==='ready'){window.fixtureInitialStorageRequest=true;await new Promise(resolve=>setTimeout(resolve,2000));}return services.storage(context.request,session.status);})()", StringComparison.Ordinal));
             File.Copy(Path.Combine(repo, "source", "GameStudio.Content", "Data", "Template", "game-template.html"), Path.Combine(folder, "Data", "Template", "game-template.html"));
+            File.Copy(FixtureFolders.StartupGame(folder, stall: false), Path.Combine(gameFolder, "game.html"));
             var secondFolder = Path.Combine(folder, "Workspace", "games", "Second");
             Directory.CreateDirectory(secondFolder);
             File.Copy(Path.Combine(repo, "source", "GameStudio.Content", "Data", "Template", "game-template.html"), Path.Combine(secondFolder, "game.html"));

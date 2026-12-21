@@ -23,15 +23,18 @@ namespace GameStudio.App.NativeUiTests
             var template = ContainerCodec.Read(File.ReadAllText(Path.Combine(FixtureFolders.Checkout,
                 "source", "GameStudio.Content", "Data", "Template", "game-template.html")));
 
-            foreach (var project in Directory.GetDirectories(Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games")))
+            if (FixtureFolders.SampleWorkspace is string samples)
             {
-                var file = Path.Combine(project, "game.html");
-                if (File.Exists(file) == false)
-                    continue;
+                foreach (var project in Directory.GetDirectories(Path.Combine(samples, "games")))
+                {
+                    var file = Path.Combine(project, "game.html");
+                    if (File.Exists(file) == false)
+                        continue;
 
-                var game = ContainerCodec.Read(File.ReadAllText(file));
-                new ModuleValidator().Validate(game.Resources);
-                Check(game.Resources.Count > 0, Path.GetFileName(project) + " passes canonical container and module validation for demo export");
+                    var game = ContainerCodec.Read(File.ReadAllText(file));
+                    new ModuleValidator().Validate(game.Resources);
+                    Check(game.Resources.Count > 0, Path.GetFileName(project) + " passes canonical container and module validation for demo export");
+                }
             }
 
             var browser = (Control)Program.Create("BrowserView", "DemoFixture");
@@ -45,7 +48,7 @@ namespace GameStudio.App.NativeUiTests
                 foreach (var name in new[] { "Square", "Circle", "Triangle" })
                 {
                     var catalog = JsonNode.Parse(template.CatalogJson)!.AsObject();
-                    catalog["containerUid"] = "uid_demo_" + name.ToLowerInvariant();
+                    catalog["gameUid"] = "uid_demo_" + name.ToLowerInvariant();
 
                     var shape = name switch
                     {
@@ -64,6 +67,7 @@ namespace GameStudio.App.NativeUiTests
                     Replace("agents_docs/README.md", "# " + name + " demo\n\nA non-interactive template-based development fixture.\nNo Data or User saves are used.");
                     var html = ContainerCodec.Write(ContainerCodec.ReadCatalog(catalog.ToJsonString()));
                     var parsed = ContainerCodec.Read(html);
+                    new ModuleValidator().Validate(parsed.Resources);
                     Check(parsed.Resources.Any(item => item.Path == "host/storage.js"),
                         name + " retains the actual template container and SDK");
                     var folder = Path.Combine(output, name);

@@ -2,7 +2,7 @@
 
 Game Studio is a Windows desktop editor for standalone HTML games. It uses
 Avalonia for the native interface and WebView2 for hosted browser content.
-Start in **Authoring** to work from a checkout.
+Start GameStudio.App to try the supplied demos or create a game.
 
 ## Building and launching
 
@@ -11,6 +11,9 @@ that supports the SDK selected by [global.json](global.json). The first
 restore needs access to NuGet. The solution, launcher and resource checks
 use .NET alone for generation. Node.js 20 or later is only needed for
 JavaScript tests and development tools that explicitly invoke it.
+
+The [test guide](source/.Test/README.md) separates standalone checks from
+optional probes that require a separately supplied game library.
 
 From the checkout root, run
 
@@ -34,10 +37,9 @@ text or artwork. A change of line endings can change the generated HTML.
 The [clean build check](source/GameStudio.Build/README.md#clean-build-check)
 also tests regeneration from the Git index with Node and npm unavailable.
 
-The launcher builds Release and passes `--authoring`. In Visual Studio, open
-[GameStudio.sln](GameStudio.sln), select GameStudio.App as the startup project
-and choose **Authoring**. The checkout includes five games in progress and
-three shape demos. Studio also works with an empty workspace.
+The launcher builds Release. In Visual Studio, open
+[GameStudio.sln](GameStudio.sln), select GameStudio.App and run the project.
+The default launch creates an installed workspace with the supplied demos.
 Create a game or import a supported HTML file. No existing games, sign-ins or
 private test captures are required to build.
 
@@ -82,27 +84,20 @@ in place.
   services such as moving a project to the system trash.
 
 The extensionless `session` beside the executable selects an existing absolute
-folder. A normal development build defaults it to `source/GameStudio.Content`
-and retains a valid existing selection. Without a usable session the app uses
-its executable folder. The current working directory does not choose a workspace.
-
-**Authoring** reads the checkout's Data files directly. **Installed** manages
-its own Data from the embedded manifest, including replacing files and removing
-unexpected content in that directory. Use an isolated installation directory
-for installed testing. Installed mode refuses the authoring project as its root.
-Only the eight named `game.html` files in the root ignore rules are shared from
-Workspace. Keep snapshots, History, checkpoints, saves, resources, prompts,
-profiles and settings local. A game includes authored levels and embedded
-documentation. Review the entire change for private material before sharing it.
-
-Editing a shared game changes the tracked file. To experiment privately, import
-a copy under a different name. Coordinate changes to the same game and close it
-before pulling updates. If Studio detects a conflict with local History, use
-Game recovery and back up your work before choosing which version to keep.
+folder. Without a usable session Studio uses its executable folder.
+Installed mode manages Data from the embedded manifest, including replacing
+files and removing unexpected content in that directory. Select a dedicated
+folder for Studio. Its Workspace holds your games and other personal state.
+Keep local Visual Studio profiles and workspaces outside version control.
+Back up working games before updating a checkout that previously included them.
 
 Keep sessions, logs and generated build artifacts local. Never distribute a whole development output directory.
-A local build can embed game and thumbnail pairs from Release checkpoints.
-Inspect the package manifest separately before sharing binaries.
+Studio builds embed each game.html and snap.png pair in
+source/GameStudio.Content/Defaults/Demos. The build never scans a developer's
+checkpoints. Installed workspaces receive these supplied demos independently
+of editable games. The build requires Defaults/agents.xml. Studio copies the
+embedded catalogue into a workspace only when agents.xml is missing.
+Existing catalogues stay unchanged, including empty lists and custom settings.
 
 ## Studio Explorer
 
@@ -149,7 +144,7 @@ folders into test fixtures.
 
 Willowmere includes generated Tailwind CSS 3.4.17 in host/utilities.css.
 The [Tailwind Labs MIT licence](source/GameStudio.Content/ThirdParty/TailwindCSS-3.4.17-LICENSE.txt)
-covers that stylesheet in both the [editable example](source/GameStudio.Content/Workspace/games/Willowmere/game.html)
+covers that stylesheet in both the [supplied demo](source/GameStudio.Content/Defaults/Demos/Willowmere/game.html)
 and the [historical test fixture](source/GameStudio.Engine/.Test/Fixtures/Games/willowmere.html).
 The notice comes from the [upstream release](https://github.com/tailwindlabs/tailwindcss/blob/v3.4.17/LICENSE).
 Keep it with either example when distributing it separately from the repository.

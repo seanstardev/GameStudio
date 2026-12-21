@@ -1,0 +1,806 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<GameStudioAgents version="1">
+  <agents>
+    <agent id="meta-ai" disabled="false">
+      <name>Meta AI</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.meta.ai/</url>
+      <description>Meta's AI assistant.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Manually copy the printed code via the Copy button to get the diff, or expand the fenced text block. Needs the V4A Diff format.</notes>
+      <ratings>
+        <availability>5</availability>
+        <intelligence>3</intelligence>
+        <speed>3</speed>
+        <integration>3</integration>
+      </ratings>
+      <diffFormat>v4a</diffFormat>
+    </agent>
+    <agent id="arena" disabled="false">
+      <name>Arena</name>
+      <iconSource>favicon</iconSource>
+      <url>https://arena.ai/</url>
+      <description>Explore and compare AI models.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>Make sure 'Agent' is selected.</usageInstruction>
+      <notes>Very slow but quite reliable.</notes>
+      <ratings>
+        <availability>4</availability>
+        <intelligence>4</intelligence>
+        <speed>2</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="z-ai" disabled="false">
+      <name>Z.ai</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chat.z.ai/</url>
+      <description>Z.ai chat.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>GLM-5.3-Flash - High</usageInstruction>
+      <notes>Limit of 10 file uploads over a period of time.</notes>
+      <ratings>
+        <availability>3</availability>
+        <intelligence>3</intelligence>
+        <speed>2</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="false" id="perplexity">
+      <name>Perplexity</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.perplexity.ai/</url>
+      <description>AI search and answers.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>Upload files in 'Computer' mode, send prompt in 'Search' mode.</usageInstruction>
+      <notes>Often needs nudges to complete tasks.</notes>
+      <ratings>
+        <availability>3</availability>
+        <intelligence>4</intelligence>
+        <speed>4</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="grok" disabled="false">
+      <name>Grok</name>
+      <iconSource>favicon</iconSource>
+      <url>https://grok.com/</url>
+      <description>General-purpose Grok assistant.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>Ensure 'Fast' is selected.</usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>3</availability>
+        <intelligence>3</intelligence>
+        <speed>4</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>v4a</diffFormat>
+    </agent>
+    <agent id="google-ai-studio" disabled="false">
+      <name>Google AI Studio</name>
+      <iconSource>favicon</iconSource>
+      <url>https://aistudio.google.com/</url>
+      <description>Workspace for Google's AI models.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>Playground &gt; Gemini - 3.8 Flash</usageInstruction>
+      <notes>Often needs nudges to complete tasks.</notes>
+      <ratings>
+        <availability>3</availability>
+        <intelligence>3</intelligence>
+        <speed>3</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="qwen" disabled="false">
+      <name>Qwen</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chat.qwen.ai/</url>
+      <description>General-purpose Qwen assistant.</description>
+      <disabledReason>Has never successfully completed a task.</disabledReason>
+      <usageInstruction>Qwen4-Max is best. Use Aider Explicit patch format.</usageInstruction>
+      <notes>Poor automatic diff detection. Struggles to read HTML files. May have context window issues with bigger games.</notes>
+      <ratings>
+        <availability>3</availability>
+        <intelligence>3</intelligence>
+        <speed>3</speed>
+        <integration>2</integration>
+      </ratings>
+      <diffFormat>aider-explicit</diffFormat>
+    </agent>
+    <agent id="chatgpt" disabled="false">
+      <name>ChatGPT</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chatgpt.com/</url>
+      <description>General reasoning, coding and creative work.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>Ensure 'Think' is enabled.</usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>3</availability>
+        <intelligence>4</intelligence>
+        <speed>4</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="mistral" disabled="false">
+      <name>Mistral</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chat.mistral.ai/work</url>
+      <description>Mistral AI chat.</description>
+      <disabledReason>One message every 3 days.</disabledReason>
+      <usageInstruction>Set to 'Code' mode. GLM-5.3 Flash.</usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>4</availability>
+        <intelligence>3</intelligence>
+        <speed>3</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="false" id="genspark">
+      <name>Genspark</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.genspark.ai/agents?type=ai_chat</url>
+      <description>Genspark AI chat.</description>
+      <disabledReason>One question per day. Produced a small valid diff once.</disabledReason>
+      <usageInstruction>Set model to GLM 5.3 Flash in AI Chat page.</usageInstruction>
+      <notes>Exceptional documented file support</notes>
+      <ratings>
+        <availability>1</availability>
+        <intelligence>3</intelligence>
+        <speed>0</speed>
+        <integration>3</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="dola" disabled="false">
+      <name>Dola</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.dola.com/chat</url>
+      <description>Dola AI chat.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Weeks of downtime once tokens are exhausted.</notes>
+      <ratings>
+        <availability>2</availability>
+        <intelligence>3</intelligence>
+        <speed>3</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="claude" disabled="false">
+      <name>Claude</name>
+      <iconSource>favicon</iconSource>
+      <url>https://claude.ai/</url>
+      <description>Coding, analysis and writing.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Can fulfill one big request every 5 hrs.</notes>
+      <ratings>
+        <availability>2</availability>
+        <intelligence>5</intelligence>
+        <speed>4</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="gemini" disabled="false">
+      <name>Gemini</name>
+      <iconSource>favicon</iconSource>
+      <url>https://gemini.google.com/</url>
+      <description>Google's general-purpose AI assistant.</description>
+      <disabledReason></disabledReason>
+      <usageInstruction>Set Thinking level to 'High'.</usageInstruction>
+      <notes>Cannot read large text files in full.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>3</intelligence>
+        <speed>0</speed>
+        <integration>1</integration>
+      </ratings>
+      <diffFormat>aider</diffFormat>
+      <preferForResources>true</preferForResources>
+    </agent>
+    <agent id="copilot" disabled="false">
+      <name>Copilot</name>
+      <iconSource>favicon</iconSource>
+      <url>https://copilot.com/chat</url>
+      <description>Microsoft's AI assistant.</description>
+      <disabledReason>Only completes very small tasks before exhaustion.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>1</availability>
+        <intelligence>3</intelligence>
+        <speed>4</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="freetochat" disabled="true">
+      <name>FreeToChat</name>
+      <iconSource>favicon</iconSource>
+      <url>https://freetochat.app/</url>
+      <description>AI chat with document uploads.</description>
+      <disabledReason>Very easily exhausted. Unproven.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>User shortlist: 40 daily requests and document uploads. Studio integration not yet tested.</notes>
+      <ratings>
+        <availability>2</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>5</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="deepseek" disabled="true">
+      <name>DeepSeek</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chat.deepseek.com/</url>
+      <description>Reasoning and coding assistant.</description>
+      <disabledReason>Cannot read large text files.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Cannot read large text files.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>1</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="kimi" disabled="true">
+      <name>Kimi</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.kimi.ai/</url>
+      <description>General-purpose Kimi assistant.</description>
+      <disabledReason>Extremely limited credits on free account.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>1</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="minimax" disabled="true">
+      <name>MiniMax</name>
+      <iconSource>favicon</iconSource>
+      <url>https://agent.minimax.io/</url>
+      <description>MiniMax agent workspace.</description>
+      <disabledReason>Can't do anything without paid tokens.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Can't do anything without paid tokens.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="tusk" disabled="true">
+      <name>Tusk</name>
+      <iconSource>favicon</iconSource>
+      <url>https://new.tusksearch.com/ai</url>
+      <description>Tusk chat.</description>
+      <disabledReason>None of the free models accept files as part of their prompts.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="free-the-ai" disabled="true">
+      <name>Free the AI</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chat.freetheai.org/</url>
+      <description>Free the AI chat.</description>
+      <disabledReason>Can't upload images. Can't read large text files. A strange check-in system.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>1</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="aisure" disabled="true">
+      <name>Aisure</name>
+      <iconSource>favicon</iconSource>
+      <url>https://aisure.uk/dashboard/chat</url>
+      <description>Aisure chat.</description>
+      <disabledReason>Cannot upload files through prompt input drag &amp; drop.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="monica">
+      <name>Monica</name>
+      <iconSource>favicon</iconSource>
+      <url>https://monica.im/</url>
+      <description>Multi-model AI assistant.</description>
+      <disabledReason>Cannot upload files through prompt input drag &amp; drop.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>40 daily basic-model requests. Models: Claude Haiku 5.5, GPT-6 Luna, Gemini Flash-Lite.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="duck-ai">
+      <name>Duck.ai</name>
+      <iconSource>favicon</iconSource>
+      <url>https://duck.ai/</url>
+      <description>AI chat with selectable models.</description>
+      <disabledReason>Does not accept text file uploads.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Recurring free access, no registration. Six selectable models, including GPT-6 Luna and Claude Haiku 5.5.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="huggingchat">
+      <name>HuggingChat</name>
+      <iconSource>favicon</iconSource>
+      <url>https://huggingface.co/chat/</url>
+      <description>Chat with open-weight models.</description>
+      <disabledReason>Unable to attach files to its prompt input.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Limited free credits. Various open-weight models.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="poe">
+      <name>Poe</name>
+      <iconSource>favicon</iconSource>
+      <url>https://poe.com/</url>
+      <description>Multi-model AI chat.</description>
+      <disabledReason>Unable to attach files via its prompt input.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Recurring compute points. Excellent model selection, but expensive models rapidly exhaust the allowance.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="openrouter" disabled="true">
+      <name>OpenRouter</name>
+      <iconSource>favicon</iconSource>
+      <url>https://openrouter.ai/chat</url>
+      <description>Multi-model AI chat playground.</description>
+      <disabledReason>Does not support image uploads. Website is almost unusable in app.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>User shortlist: Extensive model selection and predictable quotas. Studio integration not yet tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="abacus-chatllm" disabled="true">
+      <name>Abacus ChatLLM</name>
+      <iconSource>favicon</iconSource>
+      <url>https://apps.abacus.ai/chatllm/</url>
+      <description>Abacus AI multi-model assistant.</description>
+      <disabledReason>Requires card details for access.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>User shortlist: Potential access to high-end models. Studio integration not yet tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="plai-chat" disabled="true">
+      <name>PLAI.chat</name>
+      <iconSource>favicon</iconSource>
+      <url>https://plai.chat/</url>
+      <description>Browser-based multi-model AI chat.</description>
+      <disabledReason>Does not accept text files at all.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>User shortlist: Recurring allowance and source-file support. Studio integration not yet tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="groq-playground" disabled="true">
+      <name>Groq Playground</name>
+      <iconSource>favicon</iconSource>
+      <url>https://console.groq.com/playground</url>
+      <description>Groq inference playground.</description>
+      <disabledReason>Unable to attach files via its prompt input.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>User shortlist: Potentially exceptional inference speed. Studio integration not yet tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="multichats" disabled="true">
+      <name>MultiChats</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.multichats.ai/chat?lang=en</url>
+      <description>Multi-model AI chat workspace.</description>
+      <disabledReason>Cannot upload 'code' files.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>User shortlist: Additional independent model allowances. Studio integration not yet tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="felo">
+      <name>Felo</name>
+      <iconSource>favicon</iconSource>
+      <url>https://felo.ai/</url>
+      <description>Felo AI chat.</description>
+      <disabledReason>Canot attach files through input prompt (or only accepts 1 file at a time).</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Potential alternative to Perplexity</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="tencent-yuanbao">
+      <name>Tencent Yuanbao</name>
+      <iconSource>favicon</iconSource>
+      <url>https://yuanbao.tencent.com/</url>
+      <description>Tencent Yuanbao AI chat.</description>
+      <disabledReason>Cannot read the uploaded files in full.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Frontier proprietary models</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>v4a</diffFormat>
+    </agent>
+    <agent disabled="true" id="stepfun">
+      <name>StepFun</name>
+      <iconSource>favicon</iconSource>
+      <url>https://chat.stepfun.com/</url>
+      <description>StepFun AI chat.</description>
+      <disabledReason>Cannot sign up with email.  Mobile number seems to be required.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Emerging frontier AI developer</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="you-com">
+      <name>You.com</name>
+      <iconSource>favicon</iconSource>
+      <url>https://you.com/</url>
+      <description>You.com AI chat.</description>
+      <disabledReason>Cannot upload to its prompt input through app.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Established multi-model platform</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="baidu-ernie">
+      <name>Baidu ERNIE</name>
+      <iconSource>favicon</iconSource>
+      <url>https://yiyan.baidu.com/</url>
+      <description>Baidu ERNIE AI chat.</description>
+      <disabledReason>Cannot upload to its prompt input through app.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Major independent AI developer</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="olmo">
+      <name>Olmo</name>
+      <iconSource>favicon</iconSource>
+      <url>https://playground.allenai.org/</url>
+      <description>Olmo AI chat.</description>
+      <disabledReason>Only image/video files are accepted.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Independent research-backed models</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="sider">
+      <name>Sider</name>
+      <iconSource>favicon</iconSource>
+      <url>https://sider.ai/</url>
+      <description>Sider AI chat.</description>
+      <disabledReason>Could not complete one task. Exhausted very quickly.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Access to multiple capable models</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="merlin">
+      <name>Merlin</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.getmerlin.in/chat</url>
+      <description>Merlin AI chat.</description>
+      <disabledReason>Cannot read large text files. Extremely limited free budget. 3 file upload limit per prompt.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Additional recurring inference allowance</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="upstage-studio">
+      <name>Upstage Studio</name>
+      <iconSource>favicon</iconSource>
+      <url>https://studio.upstage.ai/</url>
+      <description>Chat with Upstage Solar models.</description>
+      <disabledReason>Could not complete a single task, likely because it cannot read large text files. Extremely limited budget.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Develops the Solar model family. Recurring daily free usage; no payment details required. Chat supports ten attachments of up to 50 MB each. HTML and JSON explicitly supported; plain TXT support is not confirmed.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="ptero">
+      <name>Ptero</name>
+      <iconSource>favicon</iconSource>
+      <url>https://ptero.pro/</url>
+      <description>Multi-model chat with development tools.</description>
+      <disabledReason>Cannot read large text files.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Reported interface allowances: 1 million free tokens per hour; 30 messages per minute; 35 project files up to 15 MB each. Integrated Monaco source-code editor. Listed models: GLM 5.3 Flash, Tencent Hy4 Flash, SenseNova 6.8 Flash Lite and Qwen4 Max Free. Allowances need practical verification.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="carpathian-ai">
+      <name>Carpathian AI</name>
+      <iconSource>favicon</iconSource>
+      <url>https://carpathian.ai/chat</url>
+      <description>AI chat with retrieval-based document access.</description>
+      <disabledReason>Only accepts image uploads.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Free chat without registration. Plain text and Markdown attachments; four attachments per conversation without an account. Free registration adds a persistent file library. Uploaded text is indexed and retrieved. Most capable models are reserved for paying customers.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="notebooklm">
+      <name>NotebookLM</name>
+      <iconSource>favicon</iconSource>
+      <url>https://notebook.google.com/</url>
+      <description>Google NotebookLM.</description>
+      <disabledReason>Cannot upload files through its prompt input.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="aelius-ai">
+      <name>Aelius AI</name>
+      <iconSource>favicon</iconSource>
+      <url>https://aeliusai.com/chat</url>
+      <description>Aelius AI chat.</description>
+      <disabledReason>Cannot read large text files. Quickly exhausted.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="alice">
+      <name>Alice</name>
+      <iconSource>favicon</iconSource>
+      <url>https://alice.yandex.ru/</url>
+      <description>Yandex Alice chat.</description>
+      <disabledReason>Cannot read large text files. </disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>v4a</diffFormat>
+    </agent>
+    <agent disabled="true" id="myhermes">
+      <name>MyHermes</name>
+      <iconSource>favicon</iconSource>
+      <url>https://www.myhermes.cloud/dashboard/chat</url>
+      <description>MyHermes chat.</description>
+      <disabledReason>Cannot upload files through its prompt input.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="zerotwo">
+      <name>ZeroTwo</name>
+      <iconSource>favicon</iconSource>
+      <url>https://app.zerotwo.ai/</url>
+      <description>Multi-model AI assistant for reasoning, coding, research and file analysis.</description>
+      <disabledReason>Allows only 1 file attachment per message.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="libertadia">
+      <name>Libertadia</name>
+      <iconSource>favicon</iconSource>
+      <url>https://app.libertadia.com/</url>
+      <description>Multi-model AI workspace with document analysis, configurable agents and automation.</description>
+      <disabledReason>Very easily exhausted. Unproven.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>v4a</diffFormat>
+    </agent>
+    <agent disabled="true" id="manus">
+      <name>Manus</name>
+      <iconSource>favicon</iconSource>
+      <url>https://manus.im/</url>
+      <description>Autonomous AI agent for multi-step research, coding, website and game creation.</description>
+      <disabledReason>Allows only 1 file attachment per message.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent disabled="true" id="julius">
+      <name>Julius</name>
+      <iconSource>favicon</iconSource>
+      <url>https://julius.ai/</url>
+      <description>AI assistant specialising in data analysis, spreadsheets, visualisation and report generation.</description>
+      <disabledReason>Allows only 1 file attachment per message.</disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes>Studio integration and attachment workflow have not been tested.</notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+    <agent id="nemusgpt" disabled="false">
+      <name>NemusGPT</name>
+      <iconSource>favicon</iconSource>
+      <url>https://nemusgpt.com/</url>
+      <description></description>
+      <disabledReason></disabledReason>
+      <usageInstruction></usageInstruction>
+      <notes></notes>
+      <ratings>
+        <availability>0</availability>
+        <intelligence>0</intelligence>
+        <speed>0</speed>
+        <integration>0</integration>
+      </ratings>
+      <diffFormat>default</diffFormat>
+    </agent>
+  </agents>
+</GameStudioAgents>

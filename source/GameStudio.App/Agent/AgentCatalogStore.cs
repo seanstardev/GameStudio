@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using GameStudio.Content;
 
 namespace GameStudio.App
 {
@@ -22,13 +23,7 @@ namespace GameStudio.App
 
         public AgentCatalogDto LoadOrCreate()
         {
-            if (File.Exists(_path) == false)
-            {
-                var defaults = Defaults();
-                Save(defaults);
-
-                return defaults;
-            }
+            ContentStore.EnsureAgentCatalog(Path.GetDirectoryName(_path)!);
 
             var options = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, IgnoreWhitespace = true, MaxCharactersInDocument = 1024 * 1024 };
             XDocument document;
@@ -51,8 +46,6 @@ namespace GameStudio.App
 
             Validate(catalog);
             _document = new XDocument(document);
-            if (entries.Any(entry => entry.Elements("newChatUrl").Any()))
-                Save(catalog);
 
             return catalog;
         }
@@ -174,34 +167,6 @@ namespace GameStudio.App
             }
         }
 
-        public static AgentCatalogDto Defaults()
-        {
-            return new AgentCatalogDto(new[]
-            {
-                Agent("chatgpt", "ChatGPT", "https://chatgpt.com/", "General reasoning, coding and creative work."),
-                Agent("gemini", "Gemini", "https://gemini.google.com/", "Google's general-purpose AI assistant."),
-                Agent("claude", "Claude", "https://claude.ai/", "Coding, analysis and writing."),
-                Agent("google-ai-studio", "Google AI Studio", "https://aistudio.google.com/", "Workspace for Google's AI models."),
-                Agent("arena", "Arena", "https://arena.ai/", "Explore and compare AI models."),
-                Agent("qwen", "Qwen", "https://chat.qwen.ai/", "General-purpose Qwen assistant."),
-                Agent("grok", "Grok", "https://grok.com/", "General-purpose Grok assistant."),
-                Agent("copilot", "Copilot", "https://copilot.microsoft.com/", "Microsoft's AI assistant."),
-                Agent("deepseek", "DeepSeek", "https://chat.deepseek.com/", "Reasoning and coding assistant."),
-                Agent("kimi", "Kimi", "https://www.kimi.ai/", "General-purpose Kimi assistant."),
-                Agent("minimax-agent", "MiniMax Agent", "https://agent.minimax.io/", "MiniMax agent workspace."),
-                Agent("meta-ai", "Meta AI", "https://www.meta.ai/", "Meta's AI assistant."),
-                Agent("z-ai", "Z.ai", "https://chat.z.ai/", "Z.ai chat."),
-                Agent("mistral", "Mistral", "https://chat.mistral.ai/work", "Mistral AI chat."),
-                Agent("dola", "Dola", "https://www.dola.com/chat", "Dola AI chat.")
-            }, new[]
-            {
-                "Coder",
-                "Artist",
-                "Midi",
-                "Story"
-            });
-        }
-
         private static AgentDefinitionDto ReadAgent(XElement element)
         {
             var tags = DevelopmentSwitches.GlobalAgentTagsEnabled
@@ -249,9 +214,6 @@ namespace GameStudio.App
             throw new InvalidDataException(
                 "Agent rating " + category + " must be Unknown (0) or between 1 and 5.");
         }
-
-        private static AgentDefinitionDto Agent(string id, string name, string url, string description)
-            => new(id, name, "favicon", url, description, false, "", Array.Empty<string>());
 
         private static void RequireHttps(string text)
         {

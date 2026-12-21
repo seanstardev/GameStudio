@@ -1,7 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HOST_PROTOCOL,HostServices,readStartup} from '../host-startup.js';
-import {ReadOnlyStorage} from '../read-only-storage.js';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+// Load the modules Studio actually ships. The shared catalog decoder is inserted
+// during packaging and has no second source file in the Shell directory.
+const page=readFileSync(new URL('../../../Data/index.html',import.meta.url),'utf8');
+const modules=JSON.parse(page.match(/<script type="application\/json" id="gamestudio-shell">([\s\S]*?)<\/script>/)[1]);
+const directory=mkdtempSync(join(tmpdir(),'gs-host-test-'));
+test.after(()=>rmSync(directory,{recursive:true,force:true}));
+writeFileSync(join(directory,'package.json'),'{"type":"module"}');
+for(const file of ['host-startup.js','wrapper-theme.js','read-only-storage.js','authored-data.js','storage-values.js','catalog-codec.js']){
+ writeFileSync(join(directory,file),modules[file]);
+}
+const {HOST_PROTOCOL,HostServices,readStartup}=await import(pathToFileURL(join(directory,'host-startup.js')));
+const {ReadOnlyStorage}=await import(pathToFileURL(join(directory,'read-only-storage.js')));
 const packet=()=>({protocol:HOST_PROTOCOL,hostSessionId:'host-1',host:{name:'Fixture',kind:'player'},game:{id:'game-1',title:'Fixture'},modes:{allowed:['published'],initial:'published'},storage:{owner:'host',access:{data:'read-only',user:'read-write',settings:'none'}},controls:{reload:true,fullscreen:'browser',audio:true},audio:{muted:false,volume:.8},ui:{studioWarnings:'host'}});
 test('Data writes stay pending past 30 seconds while other requests remain bounded',async t=>{
  const config=packet();config.storage.access.data='read-write';
@@ -112,6 +127,6 @@ test('startup theme is copied and invalid themes fail without a silent fallback'
  const input=packet();input.theme={name:'Plum',version:4,colours:{'#020617':'#123456'}};
  const config=readStartup(input);input.theme.colours['#020617']='#ffffff';
  assert.equal(config.theme.name,'Plum');assert.equal(config.theme.colours['#020617'],'#123456');
- assert.ok(Object.isFrozen(config.theme.colours));assert.equal(readStartup(packet()).theme.name,'Graphite');
+ assert.ok(Object.isFrozen(config.theme.colours));assert.equal(readStartup(packet()).theme.name,'Default');
  input.theme.version=-1;assert.throws(()=>readStartup(input),/invalid wrapper theme/);
 });

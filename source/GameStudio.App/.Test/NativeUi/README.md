@@ -1,3 +1,28 @@
+## Test inputs and ownership
+
+Run the shared checks against a clean checkout without a working game library.
+Keep test code and synthetic examples here. Real games, captured accounts,
+profile copies, benchmarks and their reports belong outside the public tree.
+Never run a profile-copy check against a signed-in profile.
+
+- The default startup, demo fixture, preview isolation and repair checks use the
+  public starter. The repair fixture holds startup on an unresolved promise.
+  The storage startup fixture explicitly starts the SDK before signalling ready.
+- For optional library checks, set `GAMESTUDIO_TEST_WORKSPACE` for the test process
+  to the absolute path of a separate disposable Workspace containing `games/`.
+  Unset it afterwards. Requests for real games must fail if inputs are missing.
+  Use this for `--native-engine-current` on Test.exe, real startup surfaces,
+  allocation measurements and checkpoint editor checks. These exercise real
+  documents and game-specific editor controls. Use only a sanitised test profile
+  for the profile probe. The existing explicit checkpoint project path and
+  `GAMESTUDIO_GAME_HTML` persistence override take precedence.
+- With this option, the preview isolation probe can load the real shader.
+  Follow the software rendering precautions below. Keep this input unset for
+  routine runs. Retained game-specific probes are optional diagnostics.
+- The isolated bridge lifetime test deliberately obstructs a disposable profile.
+  A path long enough to trigger temporary profile fallback cannot exercise
+  that failure. Use a shorter harness output path for this specific check.
+
 ## Windows long paths
 
 From the solution root, run the Release Platform.Tests executable on a local
@@ -281,15 +306,14 @@ and all four inner rims. It enables the control before testing actual hit target
 case. It simulates WebView2 stall reports for the selected offline agent and
 checks warning attribution, silence on agent events alone, switching and recovery.
 
-`--game-preview-isolation` restores two starter projects and an unchanged Sector
-Zero copy. It checks lazy hidden startup, distinct browser groups, retained DOM
-on ordinary switching, healthy rendering alongside Sector Zero, native Stop/Retry,
+`--game-preview-isolation` restores two healthy games and one stalled preview. It checks lazy hidden startup, distinct browser groups, retained DOM
+on ordinary switching, healthy rendering alongside the stalled preview, native Stop/Retry,
 source availability while stopped, stall detection, publication drain ownership,
-and unchanged Sector Zero bytes. It also verifies private cache reclamation before
+and unchanged source and copy bytes. It also verifies private cache reclamation before
 Retry, separate GPU helper IDs, recovery after a native stall report, Stop during a
 posting handoff, a real five-second screenshot timeout with no late preview write,
 an actual renderer crash and explicit recovery, and renders the native tab-strip
-controls. It requires a software-only test
+controls. The optional Sector Zero case requires a software-only test
 build and checks the actual WebGL renderer before starting the bad shader. On an
 elevated host, environment overrides can be ignored: the 10 December evidence
 uses a private source mirror with one explicit AdditionalBrowserArguments line
@@ -302,7 +326,7 @@ checks Stop remains pending, publication/restart recovery produce identical HTML
 then Stop closes the renderer, Retry preserves saved bytes, and subsequent saves
 and exact Undo/Redo still work. It uses a copied project only.
 
-`--broken-game-repair` copies Sector Zero unchanged into a private project and
+`--broken-game-repair` opens a stalled game in a private project and
 uses an offline composer. It verifies native workspace availability before game
 readiness, source export and real document/prompt posting with screenshots enabled
 but unavailable, omission feedback, no Send click, unchanged game bytes, and
@@ -396,8 +420,7 @@ artifacts/check/history-agent/ at the repository root.
 Per-game camera persistence is covered by --per-game-browsers (independent toggle
 state and switching without destination overwrite) and --camera-persistence (two
 minimal private games, real close/restart and switching both ways). The broader
---workspace-startup fixture additionally checks XML choices but depends on copied
-2D/3D game readiness. The service
+--workspace-startup fixture additionally checks XML choices and game readiness. The service
 --studio-state suite covers defaults, reopen and concurrent metadata preservation.
 Evidence: artifacts/check/per-game-camera/ at the repository root.
 
@@ -466,8 +489,9 @@ close waiting for a commit. It never writes real projects, private saves or sett
 The game no longer has a local enter-edit function; the host owns mode requests.
 
 Run `NativeUi.exe --workspace-startup` for representative end-to-end restoration.
-The fixture copies two game files and available baseline and History metadata
-into a private workspace. It checks loader visibility, progress, input delivery,
+The fixture creates two independent starter games by default. Optional real
+inputs include available baseline and History metadata. It checks the black
+handoff through the first workspace layout, loader visibility, progress, input delivery,
 a client resize, editor readiness, switching and saved tabs with offline agents.
 Add one of the following options to the same command.
 
@@ -789,7 +813,7 @@ native-game-settings-overlay.png and native-game-settings-real.png. Delivery
 records: ../../artifacts/check/native-game-workspace-20261129/.
 
 
-`--game-startup` restores two private projects, copying the actual 2D game. A
+`--game-startup` restores two isolated projects with initial storage enabled. A
 private trusted-shell hook delays its initial storage reply two seconds. The
 fixture switches away while pending, checks startup prevents suspension, waits
 33 seconds (past the unchanged SDK deadline), confirms final readiness released

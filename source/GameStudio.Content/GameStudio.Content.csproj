@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Workspace/**;Build/Generated/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Workspace/**;Defaults/**;.gsc-*/**;Build/Generated/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove=".Test/**/*.cs;Build/**/*.cs;Workspace/**/*.cs;Data/**/*.cs" />
@@ -18,6 +18,7 @@
     </PropertyGroup>
     <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) content &quot;$(_StudioSnapshotDir)&quot;" />
     <ItemGroup>
+      <EmbeddedResource Include="$(_StudioSnapshotDir)/agents.xml" LogicalName="GameStudio.Content.DefaultAgents.xml" />
       <_StudioPayload Include="$(_StudioSnapshotDir)/*.bin" />
       <EmbeddedResource Include="@(_StudioPayload)">
         <LogicalName>GameStudio.Content.Payload.%(_StudioPayload.Filename)</LogicalName>

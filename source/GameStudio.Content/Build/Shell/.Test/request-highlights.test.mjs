@@ -1,7 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
 import {composeRequest} from '../../../../GameStudio.Engine/Library/request-composer.mjs';
 
 import {runtimeModule} from '../../publisher-runtime.mjs';
@@ -27,30 +26,14 @@ function example(format,scenario){
 const cases={ask:{mode:'prompt',task,extras}};
 for(const format of ['aider','aider-explicit','v4a'])
  for(const scenario of ['change','create','port','multipart'])cases[format+' '+scenario]=example(format,scenario);
-const digest=packet=>createHash('sha256').update(JSON.stringify(packet),'utf8').digest('hex');
-
-// SHA-256 of the complete pre-highlighting Studio JSON payload, including attachment order.
-const baseline={
-  "ask": "2dcc6a762d49a7052b3da616ff96dc0c24fe4749db676a9b7d226cc896c62e06",
-  "aider change": "41236445ee8d54a6be417f26981ed47779fcc7156a3c85e618764efdd847173a",
-  "aider create": "9b05f894d7db38a7c8d8ca89d43c778691cd275e2c11d6724b8596c3b1145d88",
-  "aider port": "5081f9d57703d59d403a4860908f740cbb8f1e9901dcfd2134f91def65774324",
-  "aider multipart": "8009302e154883a66bf0b7190d13e23e02dd634f4ced11b5f28d0ecc6afa3cde",
-  "aider-explicit change": "be95d37d23cb7c98689e892ace228ff748f4fbfbe1df14964723f4422e956690",
-  "aider-explicit create": "2955c8989eb1a88703b926e6b2c5031c451e7cb7b0c97fb3e49c9aa3f62e8740",
-  "aider-explicit port": "0b2dfc0274a69868fb00b014ffaf9ae561cc2c66a16654936d01137c5ad4c496",
-  "aider-explicit multipart": "90acecba053da4bdea91a39704a349e17160f216057da30b67245a16ac78176e",
-  "v4a change": "2ea3fe7295bb7f48cd80ca36065bdd5f8cf92d614833148a0b7817bdc05d9f2c",
-  "v4a create": "48809c5be31d803ef448548a663dd3ed0d0333ee0411c7e86b135279010b8314",
-  "v4a port": "66955c792828d70668fb7d87f8e1930f310a240e81f3d3df97b2fbe6457afea1",
-  "v4a multipart": "228463d7ce53f6fe55e1d88acb05c02a788f552aae8ebfc1beb844f8d4992566"
-};
-
+// Highlighting must never alter the wire bytes, even when the shared prompt
+// templates change. Compare against an uninstrumented call using fresh inputs.
 for(const [name,input] of Object.entries(cases)){
- test(name+' keeps pre-change outgoing bytes and Explorer matches the Studio bridge',async()=>{
+ test(name+' preserves unhighlighted outgoing bytes and Explorer matches the Studio bridge',async()=>{
   const trace={extraKinds:['screenshot','resource']};
-  const packet=composeRequest(input,trace);
-  assert.equal(digest(packet),baseline[name]);
+  const plain=JSON.stringify(composeRequest(structuredClone(input)));
+  const packet=composeRequest(structuredClone(input),trace);
+  assert.equal(JSON.stringify(packet),plain);
   const reply=await host.processDocument('request',JSON.stringify(input));
   const bytes=reply.split('\n').slice(2).join('\n');
   assert.equal(bytes,JSON.stringify(packet));

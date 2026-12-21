@@ -8,15 +8,14 @@ only. Neither the executable nor its parser belongs in the shipped app.
 - **Engine** generates the game API from the shared JavaScript SDK. Acornima
   parses the private player module imports without evaluating the code.
 - **Content** assembles the offline shell, updates the starter mark and
-  snapshots Data plus verified Release game and preview pairs. The separate
-  [checkpoint reader](../GameStudio.Content/Build/ReleaseDemos.cs) uses the
-  real Engine only when candidates exist, avoiding a circular build dependency.
+  snapshots Data plus the published game and preview pairs in Defaults/Demos.
+  Packaging has no dependency on authoring workspaces or checkpoints.
   See [content policy](../GameStudio.Content/README.md).
 - **Studio Explorer** assembles the root HTML from the shared library,
   current viewer sources, sample attachments and icon map.
 - **App** embeds the viewer, publishing bridge and resource preview. It also
   generates native artwork and [Windows icons](../GameStudio.App/Assets/README.md).
-  Only a normal App output can receive the default authoring session.
+  No build creates or changes the local session.
 
 Build from the [solution](../../README.md#building-and-launching). The tool
 runs from the source directory. The optional JavaScript tests still have

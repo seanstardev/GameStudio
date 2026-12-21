@@ -62,8 +62,5 @@
       <EmbeddedResource Include="$(IntermediateOutputPath)engine-bridge.html" LogicalName="GameStudio.EngineBridge.html" />
     </ItemGroup>
   </Target>
-  <Target Name="DeveloperSession" Condition="'$(DesignTimeBuild)' != 'true'" AfterTargets="Build" DependsOnTargets="LocateStudioBuild">
-    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) session &quot;$(TargetDir).&quot;" />
-  </Target>
   <Import Project="../GameStudio.Build/Generator.targets" />
 </Project>

@@ -22,7 +22,7 @@ namespace GameStudio.App.NativeUiTests
         {
             var root = Path.Combine(AppContext.BaseDirectory, "broken-repair-" + Guid.NewGuid().ToString("N"));
             FixtureFolders.Use(root);
-            var source = Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games", "Sector Zero", "game.html");
+            var source = FixtureFolders.StartupGame(root, stall: true);
             var original = File.ReadAllBytes(source);
             var workspace = new ProjectWorkspace(Path.Combine(root, "Workspace"));
             Program.Pump(workspace.CreateAsync("Broken", original));
@@ -61,7 +61,7 @@ namespace GameStudio.App.NativeUiTests
                 Program.Pump(Task.Delay(4000));
                 Program.Pump((Task)Call(preview, "StopPreviewAsync")!, 15);
                 Check((bool)Property(preview, "CanCaptureGameScreenshot") == false,
-                    "The unchanged Sector Zero project remains open with its preview explicitly stopped");
+                    "The unchanged test project remains open with its preview explicitly stopped");
 
                 var core = ((CoreWebView2Controller)Program.Field(ai, "_controller")).CoreWebView2;
                 core.AddWebResourceRequestedFilter("https://broken-repair.invalid/*", CoreWebView2WebResourceContext.All);
@@ -109,7 +109,9 @@ namespace GameStudio.App.NativeUiTests
                 var attachments = ((IEnumerable)Property(packet, "Files")).Cast<string>().ToArray();
                 Check(Property(packet, "ScreenshotFile") == null && attachments.Length == 2,
                     "The unavailable game screenshot is omitted while instruction and project attachments remain");
-                Check(File.ReadAllBytes(attachments.Single(path => Path.GetFileName(path).StartsWith("project-", StringComparison.Ordinal))).SequenceEqual(exported),
+                // The outgoing file carries this request's identity in addition to the captured source.
+                var upload = (ProjectUpload)Property(packet, "Upload");
+                Check(File.ReadAllBytes(attachments.Single(path => Path.GetFileName(path) == upload.ProjectName)).SequenceEqual(upload.IdentifyProject(exported)),
                     "The repair attachment contains the exact native source export");
                 var inserted = JsonSerializer.Deserialize<string>(Read("editor.value"))!;
                 var expected = (string)Property(packet, "LaunchMessage");
@@ -131,7 +133,7 @@ namespace GameStudio.App.NativeUiTests
                 Console.WriteLine("Native tab activation=" + activationClock.ElapsedMilliseconds + " ms.");
                 suspension.SetResult(true);
                 Check(File.ReadAllBytes(copy).SequenceEqual(created)
-                    && File.ReadAllBytes(source).SequenceEqual(original), "Posting leaves the new game copy and original Sector Zero HTML unchanged");
+                    && File.ReadAllBytes(source).SequenceEqual(original), "Posting leaves the new game copy and original test HTML unchanged");
 
                 string Read(string script)
                 {

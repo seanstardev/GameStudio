@@ -13,7 +13,7 @@
 *.wav -text
 *.webm -text
 # Keep exact container bytes across platforms for History and fixture comparisons.
-/source/GameStudio.Content/Workspace/games/*/game.html -text diff
-/source/GameStudio.Content/Workspace/demos/*/game.html -text
 /source/GameStudio.Engine/.Test/Fixtures/Games/*.html -text
 /source/GameStudio.Content/Data/Template/game-template.html -text
+/source/GameStudio.Content/Defaults/Demos/*/game.html -text
+/source/GameStudio.Content/Defaults/agents.xml -text

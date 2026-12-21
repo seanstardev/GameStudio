@@ -28,11 +28,20 @@ namespace GameStudio.Content
         public StudioFoldersDto Folders { get; }
 
         public ContentStore(string root, ContentPolicyEnum policy)
+            : this(root, policy, null)
+        {
+        }
+
+        /// <summary>Only Authoring can read live Data outside its own workspace root.</summary>
+        public ContentStore(string root, ContentPolicyEnum policy, string? authoredData)
         {
             if (policy != ContentPolicyEnum.Authoring && policy != ContentPolicyEnum.Installed)
                 throw new ArgumentOutOfRangeException(nameof(policy));
 
-            Folders = new StudioFoldersDto(root);
+            if (authoredData != null && policy != ContentPolicyEnum.Authoring)
+                throw new ArgumentException("Installed content cannot redirect Data.", nameof(authoredData));
+
+            Folders = new StudioFoldersDto(root, authoredData);
             _policy = policy;
             _demos = new Lazy<DemoInstaller>(() => new DemoInstaller(Folders, Package.Value, Embedded));
             _gate = Gates.GetOrAdd(Folders.Root.TrimEnd(Path.DirectorySeparatorChar), _ => new object());
@@ -122,6 +131,48 @@ namespace GameStudio.Content
                 Guard(path);
                 Directory.CreateDirectory(path);
             }
+
+            if (_policy == ContentPolicyEnum.Installed)
+                EnsureAgentCatalog(Folders.Workspace);
+        }
+
+        // A catalogue belongs to the user from first launch. Never reconcile it like supplied Data.
+        public static void EnsureAgentCatalog(string workspace)
+        {
+            if (string.IsNullOrWhiteSpace(workspace) || PortableSession.IsFullyQualified(workspace) == false)
+                throw new ArgumentException("A full workspace path is required.", nameof(workspace));
+
+            var path = Path.Combine(workspace, "agents.xml");
+            Guard(path);
+            if (File.Exists(path))
+                return;
+
+            using var seed = typeof(ContentStore).Assembly.GetManifestResourceStream("GameStudio.Content.DefaultAgents.xml")
+                ?? throw new InvalidDataException("The embedded agent catalogue is missing.");
+
+            Directory.CreateDirectory(workspace);
+
+            var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
+            try
+            {
+                using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    seed.CopyTo(output);
+                    output.Flush(true);
+                }
+
+                // A second instance may have created its own catalogue in the meantime.
+                File.Move(temporary, path);
+            }
+            catch (IOException) when (File.Exists(path))
+            {
+                Guard(path);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
         }
 
         public byte[] ReadBytes(string relative)
@@ -166,10 +217,14 @@ namespace GameStudio.Content
             return bytes.ToArray();
         }
 
+        public static bool IsAuthoringRoot(string root)
+            => File.Exists(Path.Combine(root, "GameStudio.Content.csproj"))
+                || File.Exists(Path.Combine(root, "GameStudioContent.sln"));
+
         private void ProtectAuthoringRoot()
         {
             Guard(Folders.Root);
-            if (File.Exists(Path.Combine(Folders.Root, "GameStudio.Content.csproj")))
+            if (IsAuthoringRoot(Folders.Root))
                 throw new IOException(
                     "An installed Studio build cannot reconcile a content authoring project. Use its authoring build or choose a separate folder.");
         }

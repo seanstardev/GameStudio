@@ -14,6 +14,11 @@ namespace GameStudio.Content
         public string Temp { get; }
 
         public StudioFoldersDto(string root)
+            : this(root, null)
+        {
+        }
+
+        internal StudioFoldersDto(string root, string? authoredData)
         {
             if (root == null)
                 throw new ArgumentNullException(nameof(root));
@@ -22,7 +27,13 @@ namespace GameStudio.Content
                     "The Game Studio folder must be fully qualified.", nameof(root));
 
             Root = Path.GetFullPath(root);
-            Data = Path.Combine(Root, "Data");
+            if (authoredData != null && PortableSession.IsFullyQualified(authoredData) == false)
+                throw new ArgumentException("The authored Data folder must be fully qualified.", nameof(authoredData));
+
+            Data = authoredData == null
+                ? Path.Combine(Root, "Data")
+                : Path.GetFullPath(authoredData);
+
             Workspace = Path.Combine(Root, "Workspace");
             BrowserData = Path.Combine(Workspace, "browser-data");
             Logs = Path.Combine(Workspace, "logs");

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Xml;
 using System.Xml.Linq;
 using static GameStudio.Build.BuildFiles;
 
@@ -13,7 +14,7 @@ namespace GameStudio.Build
     internal sealed class ContentPackage
     {
         private const string Data = Content + "/Data";
-        private const string Games = Content + "/Workspace/games";
+        private const string Defaults = Content + "/Defaults";
         private const int MaximumFile = 64 * 1024 * 1024;
         private static readonly StringComparer Order = StringComparer.Create(CultureInfo.GetCultureInfo("en"), false);
 
@@ -39,26 +40,65 @@ namespace GameStudio.Build
             if (_seen.Contains("Demo"))
                 throw new InvalidDataException("Data/Demo is reserved for release payloads.");
 
-            using var reader = new DemoReader();
-            var releases = reader.Read(Games);
-            if (releases.Length != 0)
+            // Hold the same lease as GSC so a build cannot mix two publications.
+            var gate = BuildRoot + "/Generated/defaults.lock";
+            Guard(gate);
+            Directory.CreateDirectory(Path.GetDirectoryName(gate)!);
+            using var lease = new FileStream(gate, FileMode.OpenOrCreate, FileAccess.Read, FileShare.Read);
+            if (Path.Exists(Content + "/.gsc-previous") || Path.Exists(Content + "/.gsc-stage"))
+                throw new IOException("Resolve the interrupted GSC publication before building.");
+
+            var demos = Children(Defaults + "/Demos").ToArray();
+            if (demos.Length > 0)
                 Register("Demo", true);
 
-            foreach (var release in releases)
+            foreach (var path in demos)
             {
-                var name = "Demo/" + Path.GetFileName(release.Project);
-                var path = Path.Combine(release.Project, "checkpoint", release.Folder);
+                var name = "Demo/" + Path.GetFileName(path);
                 Register(name, true);
-                Add(name + "/game.html", Path.Combine(path, "game.html"), release.Game, reader);
-                Add(name + "/snap.png", Path.Combine(path, "snap.png"), release.Snap);
+                Add(name + "/game.html", Path.Combine(path, "game.html"));
+                Add(name + "/snap.png", Path.Combine(path, "snap.png"));
             }
 
             CheckRequired();
+            var agents = ReadDefaultAgents();
             Snapshot(output);
+            File.WriteAllBytes(Path.Combine(output, "agents.xml"), agents);
+        }
 
-            // Re-select after writing to catch a newer Release, removal or a changed preview mid-build.
-            if (releases.SequenceEqual(reader.Read(Games)) == false)
-                throw new InvalidDataException("Release checkpoints changed during packaging. Rebuild.");
+        // Validate the exact bytes being embedded. An empty user catalogue is valid,
+        // but a release must provide agents for a new installation.
+        private static byte[] ReadDefaultAgents()
+        {
+            const string path = Defaults + "/agents.xml";
+            Guard(path);
+            if (File.Exists(path) == false || new FileInfo(path).Length is 0 or > 1024 * 1024)
+                throw new InvalidDataException("Defaults/agents.xml is required and must fit within 1 MiB.");
+
+            var bytes = File.ReadAllBytes(path);
+            using var input = new MemoryStream(bytes);
+
+            using var reader = XmlReader.Create(input, new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1024 * 1024
+            });
+
+            var root = XElement.Load(reader);
+            var agents = root.Element("agents")?.Elements("agent").ToArray();
+            if (root.Name != "GameStudioAgents" || (string?)root.Attribute("version") != "1" || agents == null || agents.Length is 0 or > 100)
+                throw new InvalidDataException("Defaults/agents.xml must contain a version 1 catalogue with 1 to 100 agents.");
+
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var agent in agents)
+            {
+                var id = (string?)agent.Attribute("id");
+                if (string.IsNullOrWhiteSpace(id) || ids.Add(id) == false || string.IsNullOrWhiteSpace((string?)agent.Element("name"))
+                    || Uri.TryCreate((string?)agent.Element("url"), UriKind.Absolute, out var url) == false
+                    || url.Scheme != Uri.UriSchemeHttps || url.UserInfo.Length != 0)
+                    throw new InvalidDataException("Defaults/agents.xml requires unique agent IDs, names and HTTPS destinations.");
+            }
+
+            return bytes;
         }
 
         internal static void Guard(string path)
@@ -113,7 +153,7 @@ namespace GameStudio.Build
                 _directories.Add(name);
         }
 
-        private void Add(string name, string path, string? expected = null, DemoReader? reader = null)
+        private void Add(string name, string path)
         {
             Register(name, false);
             Guard(path);
@@ -123,13 +163,16 @@ namespace GameStudio.Build
 
             var bytes = File.ReadAllBytes(path);
             var hash = Hash(bytes);
-            if (length != bytes.Length || expected != null && (length == 0 || hash != expected))
+            if (length != bytes.Length)
                 throw new InvalidDataException("Content changed during packaging. Check " + name);
 
-            if (reader != null)
-                bytes = reader.Game(bytes);
-            else if (expected != null && bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) == false)
-                throw new InvalidDataException("Invalid PNG preview " + name);
+            if (name.StartsWith("Demo/", StringComparison.Ordinal))
+            {
+                if (name.EndsWith("/game.html", StringComparison.Ordinal))
+                    DemoReader.Validate(bytes);
+                else if (bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) == false)
+                    throw new InvalidDataException("Invalid PNG preview " + name);
+            }
 
             _size += bytes.Length;
             if (_size > 256L * 1024 * 1024 || bytes.Length > MaximumFile)

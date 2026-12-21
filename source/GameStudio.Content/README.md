@@ -9,8 +9,8 @@ policy explicitly through StudioRuntime's startup --authoring argument. No
 argument selects installed policy; the library itself has no command-line parsing.
 
 Data is the developer's authored source. Workspace is excluded from normal
-project item discovery and recursive packaging. The explicit demo exporter reads
-only game.html and snap.png from eligible Release checkpoints; all other runtime state stays private. Build owns
+project item discovery and recursive packaging. The build consumes the
+published game and screenshot pairs under Defaults/Demos. Build owns
 shell source, packaging/session tools and ignored Generated snapshots. Normal
 bin/obj remain with each owning project.
 
@@ -29,26 +29,14 @@ build. The editor embeds GameStudio.App/Assets/game-studio.svg for its tab and
 toolbar at generation time. Published games retain their own optional
 host/favicon.svg. The game container's separate embedded loader remains with Engine.
 
-GameStudio.Build discovers Workspace/games. For Release candidates it
-builds ReleaseDemos.cs with the .NET 10 SDK in an isolated temporary directory.
-The tool calls Engine's CheckpointStore without adding a runtime dependency
-to Content. For each game, the highest numbered Release checkpoint supplies
-Demo/<game>/game.html and its own snap.png. Live files, Alpha and Beta
-checkpoints are never substituted. No eligible games means zero demos.
-Data/Demo remains reserved. The Engine verifies checkpoint integrity, including
-private state, but only the two demo files enter the package. Missing required
-files, corruption, invalid containers, linked paths and changed selections fail
-the build. No working copy is modified.
-Run node --test source/GameStudio.Content/Build/demo-export.test.mjs from the repo root.
-Compressed checkpoint bytes are kept intact. Readable legacy releases use
-Engine archive compression for the distributed copy only. The trusted wrapper imports Engine's shared browser catalog
-decoder during its build. Regenerate [Studio Explorer](../../README.md#studio-explorer) when changing the decoder.
+GameStudio.Build reads Defaults/Demos/<game>/game.html and snap.png. Data/Demo
+is reserved for these embedded pairs. Packaging needs no working games,
+checkpoints or private publishing tools. The build validates and embeds the required
+Defaults/agents.xml from the public checkout. Studio copies its original bytes
+when a workspace has no catalogue. Opening an existing file leaves it intact,
+including user deletions and preferences. Review URLs and free text before
+publishing changes to the defaults.
 
-
-Developer Workspace/demos contains the Square, Circle and Triangle HTML files.
-Local thumbnails are optional and excluded from the checkout. The contained native --demo-fixtures check creates and
-loads reproducible copies under its own output; installing those validated files
-into the developer demos folder is explicit, never a build-time overwrite.
 Installed Studio delivers the packaged demos into Workspace/demos on first use
 and whenever the demo package changes. Workspace/settings.xml stores a single
 DemoVersion covering the supplied paths and hashes of both files. An unchanged
@@ -97,13 +85,9 @@ values fall back to the executable directory. The selected root contains Data
 and Workspace. Selection never transfers Workspace. Save errors propagate to App;
 an unpersisted selection is not promised to survive restart.
 
-Normal developer Debug/Release builds recreate a missing/invalid session pointing
-to this Content project, while retaining a valid deliberate selection. Isolated
-test output is never redirected to the real developer Workspace. Publishing
-uses the same installed-by-default binary; no authoring source toggle is needed.
-Local session files are not published. Installed mode still refuses to reconcile
-an authoring project root; --authoring must be explicit for that root.
-
+Builds never write a developer session. Explicit Authoring profiles may supply
+a separate root and absolute Data path. Installed policy cannot redirect Data
+and refuses both the authoring solution root and the Content project root.
 
 Playback buttons return keyboard focus to the hosted game immediately. A pointer
 volume drag returns it on release; keyboard volume adjustment retains focus until

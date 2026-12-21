@@ -74,7 +74,11 @@ namespace GameStudio.App.NativeUiTests
             var crash = mode == "--bridge-loss";
             var retention = mode == "--bridge-retention";
             var measure = mode == "--bridge-alloc";
-            var root = Path.Combine(AppContext.BaseDirectory, "soak-" + Guid.NewGuid().ToString("N"));
+            if (measure)
+                FixtureFolders.RequireSampleWorkspace();
+
+            // The failure probe must obstruct the actual profile, before long-path fallback applies.
+            var root = Path.Combine(AppContext.BaseDirectory, Path.GetRandomFileName());
             FixtureFolders.Use(root);
             var app = Service.Assembly;
             var log = Program.Create("AppLog", Path.Combine(root, "Workspace"));
@@ -95,7 +99,7 @@ namespace GameStudio.App.NativeUiTests
             var workspace = new ProjectWorkspace(Path.Combine(root, "Workspace"));
             foreach (var name in new[] { "Metroidvania", "Willowmere", "Castle Town", "Sector Zero", "Voxel Racer" })
             {
-                var source = Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games", name, "game.html");
+                var source = FixtureFolders.GameFile(name);
                 var folder = Directory.CreateDirectory(Path.Combine(root, "Workspace", "games", name));
                 File.Copy(source, Path.Combine(folder.FullName, "game.html"));
                 var opening = workspace.OpenAsync(name);
@@ -239,13 +243,18 @@ namespace GameStudio.App.NativeUiTests
             var games = Path.Combine(root, "Workspace", "games");
             foreach (var name in new[] { "Metroidvania", "Willowmere" })
             {
-                var source = Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games", name, "game.html");
+                var source = FixtureFolders.GameFile(name);
                 var folder = Directory.CreateDirectory(Path.Combine(games, name));
                 File.Copy(source, Path.Combine(folder.FullName, "game.html"));
             }
 
             // Only obstruct this fixture's new profile. Never touch a real browser profile.
             var profile = Path.Combine(root, "Workspace", "browser-data", "engine-bridge");
+            var paths = Service.Assembly.GetType("GameStudio.App.BrowserProfilePath")!;
+            var fallback = paths.GetMethod("NeedsTemporary", BindingFlags.Static | BindingFlags.NonPublic)!;
+            if ((bool)fallback.Invoke(null, new object[] { profile, true })!)
+                throw new InvalidOperationException("Run the bridge profile obstruction test from a shorter output path.");
+
             Directory.CreateDirectory(Path.GetDirectoryName(profile)!);
             using (File.Open(profile, FileMode.CreateNew))
             {

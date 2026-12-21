@@ -458,7 +458,7 @@ namespace GameStudio.App
                 _starting = false;
                 _earlyAccess = false;
                 UpdatePostControls();
-                _loading.HideLoader();
+                await _loading.HideLoaderAsync();
                 if (_windowClosing == false)
                     _choose.IsEnabled = StudioRuntime.IsTestWorkspace == false;
                 var log = _log;
@@ -560,7 +560,8 @@ namespace GameStudio.App
                 _workspaceLoadTask = OpenProjectAsync(folder);
                 await _workspaceLoadTask;
 
-                await Task.Run(() => PortableSession.Save(AppContext.BaseDirectory, folder));
+                if (StudioRuntime.IsAuthoring == false)
+                    await Task.Run(() => PortableSession.Save(AppContext.BaseDirectory, folder));
             }
             catch (Exception error)
             {
@@ -571,8 +572,8 @@ namespace GameStudio.App
             {
                 _choosingFolder = false;
                 _earlyAccess = false;
-                _loading.HideLoader();
                 UpdatePostControls();
+                await _loading.HideLoaderAsync();
             }
         }
 
@@ -764,10 +765,10 @@ namespace GameStudio.App
                         // Let the browser's initial callbacks finish before laying out the workspace.
                         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
                         _startupLifetime.Token.ThrowIfCancellationRequested();
+                        await _loading.CompleteAsync(_startupLifetime.Token);
                         _earlyAccess = true;
-                        _loading.Report(100, "Workspace ready");
                         UpdatePostControls();
-                        _loading.HideLoader();
+                        await _loading.HideLoaderAsync();
                         RecordStartupStage("workspace-interactive");
                         await PrioritizeFirstGameAsync(ready.Browser, _startupLifetime.Token);
                     }
@@ -788,7 +789,8 @@ namespace GameStudio.App
                         ?? Task.CompletedTask;
 
                     await agentReady.WaitAsync(_startupLifetime.Token);
-                    _loading.Report(100, "Workspace ready");
+
+                    await _loading.CompleteAsync(_startupLifetime.Token);
                 }
             }
             finally

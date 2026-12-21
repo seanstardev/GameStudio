@@ -1,18 +1,17 @@
-import fs from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseBundle,serializeBundle,entryText} from '../bundle.js';
 import {validateProjectName,presentGame} from '../workspace.js';
-const root=new URL('../../../../../',import.meta.url);
-const html=fs.readFileSync(new URL('source/GameStudio.Content/Workspace/games/Willowmere/game.html',root),'utf8'),bundle=parseBundle(html);
+import {sourceGames,starter as html} from './source-games.mjs';
+const bundle=parseBundle(html);
 test('retained JS serializer preserves authored resources and identity from native containers',()=>{
  // Native containers use ordinal paths; this retired oracle uses localeCompare
  // and rebuilds generated loader/manifest text. Compare authored bytes and the
  // parsed manifest, not incidental catalog ordering or generated whitespace.
  const generated=new Set(['project-manifest.json','host/bridge.js']);
  const authored=b=>b.entries.filter(e=>!generated.has(e.path)).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
- for(const file of ['source/GameStudio.Content/Workspace/games/Willowmere/game.html','source/GameStudio.Content/Workspace/games/Castle Town/game.html','source/GameStudio.Content/Data/Template/game-template.html']){
-  const before=parseBundle(fs.readFileSync(new URL(file,root),'utf8'));
+ for(const [,source] of sourceGames()){
+  const before=parseBundle(source);
   const after=parseBundle(serializeBundle(before));
   const {entries:beforeEntries,projectName,...beforeIdentity}=before;
   const {entries:afterEntries,...afterIdentity}=after;

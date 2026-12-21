@@ -6,7 +6,7 @@ import {openBrowser,sleep} from './browser-session.mjs';
 const root=fileURLToPath(new URL('../../../../../',import.meta.url));
 const output=path.join(root,'artifacts/App/check/first-drop');
 const browser=await openBrowser(path.join(output,'profile-'+Date.now()));
-const game=fs.readFileSync(path.join(root,'source/GameStudio.Content/Workspace/games/Willowmere/game.html'),'utf8');
+const game=fs.readFileSync(path.join(root,'source/GameStudio.Engine/.Test/Fixtures/Games/willowmere.html'),'utf8');
 async function ready(expression,attempts=120){for(let n=0;n<attempts;n++){if(await browser.evaluate(expression))return true;await sleep(50);}return false;}
 try{
  await browser.call('Log.enable');

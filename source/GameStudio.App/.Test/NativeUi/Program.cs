@@ -1754,7 +1754,6 @@ namespace GameStudio.App.NativeUiTests
             foreach (var name in names)
             {
                 var project = Path.Combine(folder, "Workspace", "games", name);
-                Directory.CreateDirectory(project);
 
                 var sourceName = name switch
                 {
@@ -1763,7 +1762,18 @@ namespace GameStudio.App.NativeUiTests
                     _ => name
                 };
 
-                var original = Path.Combine(repo, "source", "GameStudio.Content", "Workspace", "games", sourceName);
+                // Independent identities exercise multi-game restore on a clean checkout.
+                // History and profile scale measurements use explicitly supplied copies.
+                if (FixtureFolders.SampleWorkspace is not string samples)
+                {
+                    var template = File.ReadAllBytes(FixtureFolders.GameFile(sourceName));
+                    var fixtureWorkspace = new GameStudio.Engine.ProjectWorkspace(Path.Combine(folder, "Workspace"));
+                    Pump(fixtureWorkspace.CreateAsync(name, template));
+                    continue;
+                }
+
+                Directory.CreateDirectory(project);
+                var original = Path.Combine(samples, "games", sourceName);
                 File.Copy(Path.Combine(original, "game.html"), Path.Combine(project, "game.html"));
                 foreach (var file in new[] { "state/base.html" })
                 {
@@ -1826,6 +1836,8 @@ namespace GameStudio.App.NativeUiTests
             var maxGapAfterFirstTick = 0L;
             var maxGapStage = "before first tick";
             var loading = (Control)Field(window, "_loading");
+            var blackout = (Border)Field(loading, "_blackout");
+            var fadedBeforeReveal = false;
             var loadingText = (TextBlock)loading.GetType().GetProperty("Status")!.GetValue(loading)!;
             var progress = (ProgressBar)loading.GetType().GetProperty("Progress")!.GetValue(loading)!;
             var values = new System.Collections.Generic.List<double>();
@@ -1839,6 +1851,7 @@ namespace GameStudio.App.NativeUiTests
             {
                 if (change.Property == Visual.IsVisibleProperty && loading.IsVisible == false)
                 {
+                    fadedBeforeReveal = firstLayout && blackout.Opacity == 1 && blackout.Background == Brushes.Black;
                     stages.Add(clock.ElapsedMilliseconds + "ms: Loader hidden");
                     Console.WriteLine($"REVEAL elapsed={clock.ElapsedMilliseconds} ms, background={background}");
                 }
@@ -1956,6 +1969,9 @@ namespace GameStudio.App.NativeUiTests
                 if (resizedClient == false || ((IList)Field(window, "_projects")).Count != names.Length)
                     throw new InvalidOperationException(
                         "Client resize or game restore was incomplete.");
+                if (fadedBeforeReveal == false)
+                    throw new InvalidOperationException("The loader must cover the first workspace layout with its final black frame.");
+
                 if (values.Count < 9 || values.SequenceEqual(values.OrderBy(value => value)) == false || progress.Value != 100
                     || loading.IsVisible || stages.Any(stage => stage.Contains("Alpha")) == false || background == false && stages.Any(stage => stage.Contains("Beta")) == false)
                     throw new InvalidOperationException(

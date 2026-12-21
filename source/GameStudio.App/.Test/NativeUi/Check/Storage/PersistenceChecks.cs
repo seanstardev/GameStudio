@@ -41,7 +41,7 @@ namespace GameStudio.App.NativeUiTests
             File.Copy(Path.Combine(staged, "Data", "Template", "game-template.html"), Path.Combine(folder, "Data", "Template", "game-template.html"));
 
             var gameFile = Environment.GetEnvironmentVariable("GAMESTUDIO_GAME_HTML")
-                ?? Path.Combine(staged, "Workspace", "games", "Willowmere", "game.html");
+                ?? Path.Combine(FixtureFolders.RequireSampleWorkspace(), "games", "Willowmere", "game.html");
 
             var html = File.ReadAllText(gameFile);
             var catalog = JsonNode.Parse(ContainerCodec.Read(html).CatalogJson)!;

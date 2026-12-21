@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=fileURLToPath(new URL('../../../../../',import.meta.url));
-const game=fs.readFileSync(process.env.GAMESTUDIO_GAME_HTML||root+'/source/GameStudio.Content/Workspace/games/Willowmere/game.html','utf8'),template=fs.readFileSync(root+'/source/GameStudio.Content/Data/Template/game-template.html','utf8');
+const game=fs.readFileSync(process.env.GAMESTUDIO_GAME_HTML||root+'/source/GameStudio.Engine/.Test/Fixtures/Games/willowmere.html','utf8'),template=fs.readFileSync(root+'/source/GameStudio.Content/Data/Template/game-template.html','utf8');
 const setup=`(()=>{if(window!==top)return;
  const files=new Map([['Willowmere:game.html',${JSON.stringify(game)}]]),dirs=new Set(['Willowmere:','Willowmere:diffs','Willowmere:diffs/history']);let selected='Willowmere',busy=sessionStorage.getItem('fixture-busy')==='true';
  window.fixtureLog=[];window.fixtureFiles=files;window.fixtureSetBusy=v=>busy=v;

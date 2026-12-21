@@ -42,7 +42,7 @@ namespace GameStudio.App.NativeUiTests
             foreach (var name in names)
             {
                 var game = realGames
-                    ? File.ReadAllBytes(Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace", "games", name, "game.html"))
+                    ? File.ReadAllBytes(Path.Combine(FixtureFolders.RequireSampleWorkspace(), "games", name, "game.html"))
                     : template;
 
                 Program.Pump(workspace.CreateAsync(name, game));
@@ -50,7 +50,7 @@ namespace GameStudio.App.NativeUiTests
 
             if (retainedProfile)
             {
-                var original = Path.Combine(FixtureFolders.Checkout, "source", "GameStudio.Content", "Workspace");
+                var original = FixtureFolders.RequireSampleWorkspace();
                 CopyDirectory(Path.Combine(original, "browser-data", "Studio"), Path.Combine(root, "Workspace", "browser-data", "Studio"));
                 File.Copy(Path.Combine(original, "settings.xml"), Path.Combine(root, "Workspace", "settings.xml"), true);
             }

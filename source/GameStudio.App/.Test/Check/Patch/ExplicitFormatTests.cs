@@ -13,10 +13,8 @@ namespace GameStudio.App
             var folder = Path.Combine(root, "explicit-agent-catalog");
             Directory.CreateDirectory(folder);
             var store = new AgentCatalogStore(folder);
-            var original = store.LoadOrCreate();
-
-            Check(original.Agents.All(agent => agent.DiffFormat == AgentDiffFormatEnum.Default)
-                && AgentDiffFormats.DefaultFormat == "aider", "No shipped agent or default opts into Explicit");
+            Check(AgentDiffFormats.Read(null) == AgentDiffFormatEnum.Default
+                && AgentDiffFormats.DefaultFormat == "aider", "Only an explicit preference can override the default Aider format");
 
             var formats = Enum.GetValues<AgentDiffFormatEnum>();
 
