@@ -219,7 +219,7 @@ namespace GameStudio.Content
 
         public static bool IsAuthoringRoot(string root)
             => File.Exists(Path.Combine(root, "GameStudio.Content.csproj"))
-                || File.Exists(Path.Combine(root, "GameStudioContent.sln"));
+                || File.Exists(Path.Combine(root, "GameStudioAuthoring.sln"));
 
         private void ProtectAuthoringRoot()
         {

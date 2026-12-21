@@ -40,13 +40,13 @@ namespace GameStudio.Build
             if (_seen.Contains("Demo"))
                 throw new InvalidDataException("Data/Demo is reserved for release payloads.");
 
-            // Hold the same lease as GSC so a build cannot mix two publications.
+            // Hold the same lease as the Authoring publisher so a build cannot mix two publications.
             var gate = BuildRoot + "/Generated/defaults.lock";
             Guard(gate);
             Directory.CreateDirectory(Path.GetDirectoryName(gate)!);
             using var lease = new FileStream(gate, FileMode.OpenOrCreate, FileAccess.Read, FileShare.Read);
             if (Path.Exists(Content + "/.gsc-previous") || Path.Exists(Content + "/.gsc-stage"))
-                throw new IOException("Resolve the interrupted GSC publication before building.");
+                throw new IOException("Resolve the interrupted Authoring publication before building.");
 
             var demos = Children(Defaults + "/Demos").ToArray();
             if (demos.Length > 0)

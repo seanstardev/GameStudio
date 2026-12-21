@@ -83,7 +83,7 @@ namespace GameStudio.App
 
                     // The single-argument profile selects the workspace through the portable session.
                     // A split workspace still needs the same live Data as the explicit launch.
-                    if (authoring && File.Exists(Path.Combine(selected, "GameStudioContent.sln")))
+                    if (authoring && File.Exists(Path.Combine(selected, "GameStudioAuthoring.sln")))
                     {
                         _authoredData = File.ReadAllText(Path.Combine(selected, "authoring-data")).Trim();
                         if (Directory.Exists(Path.Combine(selected, "Workspace")) == false || Directory.Exists(_authoredData) == false)

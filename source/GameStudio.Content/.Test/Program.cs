@@ -143,7 +143,7 @@ namespace GameStudio.ContentTests
             File.WriteAllText(authored, "first live edit");
             Check(author.ReadText("Agent/Prompt/project-prompt.txt") == "first live edit", "Authoring reads edits without rebuilding or restarting");
             var privateRoot = Directory.CreateDirectory(Path.Combine(root, "private author")).FullName;
-            File.WriteAllText(Path.Combine(privateRoot, "GameStudioContent.sln"), "authoring marker");
+            File.WriteAllText(Path.Combine(privateRoot, "GameStudioAuthoring.sln"), "authoring marker");
             var separate = new ContentStore(privateRoot, ContentPolicyEnum.Authoring, author.Folders.Data);
             await separate.InitializeAsync();
             Check(Directory.Exists(Path.Combine(privateRoot, "Workspace", "games")) && Directory.Exists(Path.Combine(privateRoot, "Data")) == false,

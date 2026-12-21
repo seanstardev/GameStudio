@@ -44,7 +44,7 @@ function inventory(directory) {
   }
 }
 inventory(data);
-if (seen.has('demo')) throw new Error('Data/Demo is reserved for generated demo payloads; publish demos through GSC.');
+if (seen.has('demo')) throw new Error('Data/Demo is reserved for generated demo payloads; publish demos through Game Studio Authoring.');
 const demos = collectDemos(path.join(root, 'Defaults', 'Demos'));
 if (demos.length) directories.push('Demo');
 for (const file of demos) {
