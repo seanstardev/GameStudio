@@ -27,6 +27,16 @@ namespace GameStudio.Build
         internal static string Read(string path)
             => Utf8.GetString(File.ReadAllBytes(path)).Replace("\r\n", "\n");
 
+        internal static string StudioVersion()
+        {
+            var value = Read("StudioVersion.txt").Trim();
+            if (Version.TryParse(value, out var version) == false || version.Build < 0
+                || version.Revision >= 0 || version.ToString() != value)
+                throw new InvalidDataException("StudioVersion.txt must contain Major.Minor.Patch.");
+
+            return value;
+        }
+
         internal static string Hash(byte[] bytes)
             => Convert.ToHexStringLower(SHA256.HashData(bytes));
 

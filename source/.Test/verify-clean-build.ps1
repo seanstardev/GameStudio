@@ -16,7 +16,9 @@ try {
     git check-ignore --quiet --no-index -- source/GameStudio.App/bin/Debug/net10.0-windows/session
     if ($LASTEXITCODE -ne 0) { throw 'A developer session file could be published.' }
 
-    $private = git ls-files -- source/GameStudio.Content/Workspace source/GameStudio.App/Properties/launchSettings.json
+    git check-ignore --quiet --no-index -- GameStudioAuthoring/Workspace/agents.xml
+    if ($LASTEXITCODE -ne 0) { throw 'The nested private checkout must be ignored.' }
+    $private = git ls-files -- GameStudioAuthoring source/GameStudio.Content/Workspace source/GameStudio.App/Properties/launchSettings.json
     if ($LASTEXITCODE -or $private) { throw 'An Authoring workspace or local launch profile is tracked.' }
     foreach ($path in 'source/GameStudio.Content/Workspace/games/Example/game.html', 'source/GameStudio.App/Properties/launchSettings.json') {
         git check-ignore --quiet --no-index -- $path
@@ -34,7 +36,7 @@ try {
 
     # A stale checked-in copy must never be enough to make this pass.
     $expected = @{}
-    foreach ($file in @('StudioExplorer.html', 'source/GameStudio.Content/Data/index.html',
+    foreach ($file in @('source/GameStudio.StudioExplorer/StudioExplorer.html', 'source/GameStudio.Content/Data/index.html',
         'source/GameStudio.App/Assets/game-studio.ico', 'source/GameStudio.App/Assets/game-studio.png',
         'source/GameStudio.App/Assets/studio-explorer.ico', 'source/GameStudio.App/Assets/studio-explorer.png')) {
         $copy = Join-Path $directory.FullName $file

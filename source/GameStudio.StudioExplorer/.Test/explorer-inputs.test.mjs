@@ -8,10 +8,12 @@ const {validateExample,referenceDocument,sameInputs,exportProblem,simulationProb
   source+'\n;({validateExample,referenceDocument,sameInputs,exportProblem,simulationProblem})',
   {TextDecoder,MAX_FILE_BYTES:2*1024*1024,classification:()=>({}),sizeOf:text=>Buffer.byteLength(text)});
 
-test('Prompt follows game creation state and excludes demos',()=>{
+test('Prompt follows game creation state and allows read-only demos',()=>{
  const game={label:'Games',references:[{}],ref:{},intent:'change',pathProblem:''};
  assert.equal(simulationProblem(game),'');
- assert.match(simulationProblem({...game,label:'Demos'}),/demo/);
+ assert.equal(simulationProblem({...game,label:'Demos'}),'');
+ assert.match(simulationProblem({...game,label:'Demos',stale:true}),/Refresh/);
+ assert.match(simulationProblem({...game,label:'Demos',references:[]}),/repository/);
  assert.match(simulationProblem({...game,intent:'unknown'}),/creation/);
  assert.equal(sameInputs(game,{...game,intent:'create'}),false);
 });

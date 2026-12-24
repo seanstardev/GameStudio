@@ -42,6 +42,8 @@ function resolvePage(route){
  return explorer.pages.get(route.path);
 }
 function sessionValue(key,value){
+ if(freshSession)return;
+ if(launchFolders)key='authoring:'+key;
  try{
   if(value===undefined)return JSON.parse(sessionStorage.getItem('se:'+key));
   sessionStorage.setItem('se:'+key,JSON.stringify(value));
@@ -70,7 +72,9 @@ function recordVisit(file,options={}){
  const hash=pageHash(file,options.anchor);
  const replace=options.replace||options.route||!parsePageHash(location.hash);
  if(location.hash!==hash||!history.state?.se){
-  history[replace?'replaceState':'pushState']({se:true},'',hash);
+  const entry={se:true};
+  if(freshSession)entry.launchDepth=history.state.launchDepth+(replace?0:1);
+  history[replace?'replaceState':'pushState'](entry,'',hash);
  }
  readingKey=window.navigation?.currentEntry?.key;
  updateHistoryButtons();
@@ -135,7 +139,7 @@ function showRoute(route,message){
 async function openRoute(){
  const version=++routeVersion;
  const hash=location.hash,route=parsePageHash(hash);
- const fallback=explorer.choices.values().next().value;
+ const fallback=explorer.choices.get('starter')||explorer.choices.values().next().value;
  if(!fallback)return;
  if(explorer.loading){
   explorer.version++;

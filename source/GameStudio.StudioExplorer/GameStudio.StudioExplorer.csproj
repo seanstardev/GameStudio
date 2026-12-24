@@ -7,7 +7,8 @@
   </PropertyGroup>
   <!-- Re-evaluate shared sources every time. The generator only replaces changed bytes. -->
   <Target Name="BuildStudioExplorer" DependsOnTargets="LocateStudioBuild" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
-    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) explorer &quot;$(MSBuildProjectDirectory)/../../StudioExplorer.html&quot;" />
+    <Exec WorkingDirectory="$(StudioSource)" Command="$(StudioGenerator) explorer &quot;$(MSBuildProjectDirectory)/StudioExplorer.html&quot;" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/StudioExplorer.html" DestinationFolder="$(MSBuildProjectDirectory)/../.." SkipUnchangedFiles="true" />
   </Target>
   <Import Project="../GameStudio.Build/Generator.targets" />
 </Project>

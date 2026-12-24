@@ -158,7 +158,7 @@ namespace GameStudio.App.NativeUiTests
                 ?? throw new InvalidOperationException("Runtime references are unavailable.")).Split(Path.PathSeparator);
 
             var references = platform.Concat(Directory.GetFiles(AppContext.BaseDirectory, "*.dll"))
-                .Where(file => Path.GetFileName(file) is not ("GameStudio.App.dll" or "NativeUi.dll"))
+                .Where(file => Path.GetFileName(file) is not ("GameStudio.dll" or "NativeUi.dll"))
                 .Distinct(StringComparer.OrdinalIgnoreCase).Select(file => MetadataReference.CreateFromFile(file));
 
             var compilation = CSharpCompilation.Create("GameStudio.App", trees, references,

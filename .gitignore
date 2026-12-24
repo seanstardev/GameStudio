@@ -41,3 +41,8 @@
 # Interrupted local publication directories
 /source/GameStudio.Content/.gsc-stage/
 /source/GameStudio.Content/.gsc-previous/
+
+# Independent private checkout. Never include in the public repository.
+/GameStudioAuthoring/
+/StudioExplorer.html
+/StudioExplorer.html.*.tmp

@@ -1,0 +1,11 @@
+[
+  "Template/game-template.html",
+  "Agent/agent-reference.txt",
+  "Agent/Patch/aider-common.txt",
+  "Agent/Patch/aider-explicit.txt",
+  "Agent/Patch/aider.txt",
+  "Agent/Patch/v4a.txt",
+  "Agent/Prompt/create-game-prompt.txt",
+  "Agent/Prompt/port-game-prompt.txt",
+  "Agent/Prompt/project-prompt.txt"
+]

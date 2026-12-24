@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import vm from 'node:vm';
 
 const sample=name=>readFileSync(new URL('../Samples/'+name,import.meta.url));
-const page=readFileSync(new URL('../../../StudioExplorer.html',import.meta.url),'utf8');
+const page=readFileSync(new URL('../StudioExplorer.html',import.meta.url),'utf8');
 const embedded=name=>JSON.parse(page.match(new RegExp('const '+name+'=(.*?);\\r?\\n'))[1]);
 
 test('offline media previews use the same bytes as the attachment sizes',()=>{

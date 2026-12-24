@@ -70,7 +70,7 @@ namespace GameStudio.App
 
         private static DrawingImage CreateArtwork(string asset, bool neutral = false)
         {
-            using var stream = AssetLoader.Open(new Uri("avares://GameStudio.App/Assets/" + asset));
+            using var stream = AssetLoader.Open(new Uri("avares://GameStudio/Assets/" + asset));
             var svg = XElement.Load(stream);
 
             var parts = svg.Descendants().Where(element => element.Attribute("id") != null)

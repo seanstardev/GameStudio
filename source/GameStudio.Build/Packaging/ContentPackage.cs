@@ -36,6 +36,8 @@ namespace GameStudio.Build
             var artwork = new Artwork();
             Write(Data + "/index.html", ShellPage.Editor(artwork));
             artwork.UpdateStarter();
+            Guard(Data + "/version.json");
+            Write(Data + "/version.json", Json(new { version = StudioVersion() }) + "\n");
             Inventory(Data);
             if (_seen.Contains("Demo"))
                 throw new InvalidDataException("Data/Demo is reserved for release payloads.");

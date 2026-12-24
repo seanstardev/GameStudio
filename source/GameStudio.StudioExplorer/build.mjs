@@ -16,7 +16,8 @@ const protectedPaths=[...Object.keys(modules),'project-manifest.json','host/brid
 const decoder=read(engine+'Container/Runtime/catalog-codec.js').trim();
 const reader=library('game-reader').replace(/^import .* from '\.\/record-values\.mjs';/m,'');
 const frameModule=name=>read('../GameStudio.Content/Build/Shell/'+name+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'');
-// Only fingerprints travel with Explorer. Never ship a second copy of the Agent documents.
+const bundled=Object.fromEntries(JSON.parse(read('defaults.json')).map(path=>
+ [path,Buffer.from(read('../GameStudio.Content/Data/'+path)).toString('base64')]));
 const inputs=['GameStudio.Content/Build/game-api.json','GameStudio.App/Agent/AgentDiffFormats.cs',
  'GameStudio.Engine/Container/Runtime/catalog-codec.js',
  ...['game-reader','record-values','project-source','request-composer'].map(name=>'GameStudio.Engine/Library/'+name+'.mjs')];
@@ -36,6 +37,7 @@ const runtime=[
  'const sampleMedia='+quote(sampleMedia)+';',
  'const sampleText='+quote({'movement.txt':read('Samples/movement.txt'),'palette.json':read('Samples/palette.json')})+';',
  'const exampleGame='+quote({html:prototypeHtml})+';',
+ 'const bundledFiles='+quote(bundled)+';',
  'const sourceFingerprints='+quote(fingerprints)+';',
  'const {presentGame,FrameSession,ModeSession,LifecycleSession,LIFECYCLE_CHANNEL}=(()=>{',
  ...['game-audio','game-frame','frame-session','mode-values','mode-session','lifecycle-session'].map(frameModule),
@@ -64,19 +66,23 @@ const sprite=Object.entries(symbols).map(([id,name])=>{
 }).join('\n');
 const logo=read('../GameStudio.App/Assets/studio-explorer.svg').trim();
 const output=read('explorer.html')
+ .replace('{{STUDIO_VERSION}}',read('../StudioVersion.txt').trim())
  .replace('<!-- STUDIO_ICONS -->',()=>'<!-- '+read('../GameStudio.Content/Build/Lucide-LICENSE.txt')+'-->\n'+sprite)
  .replace('<!-- PE_LOGO -->',()=>logo)
  .replace('/* EXPLORER_RUNTIME */',()=>runtime)
  .replace('/* EXPLORER_CHECKS */',()=>read('checks.js'))
  .replace('/* EXPLORER_PICKER */',()=>read('picker.js'))
- .replace('/* EXPLORER_PROJECTS */',()=>['const syntaxWorkerSource='+quote(workerSource)+';',read('highlighting.js'),read('navigation.js'),read('projects.js'),read('diagnostics.js'),read('prompt.js'),read('preview.js'),read('sample-view.js'),'installPromptResize();'].join('\n'))
+ .replace('/* EXPLORER_PROJECTS */',()=>['const syntaxWorkerSource='+quote(workerSource)+';',read('highlighting.js'),read('navigation.js'),read('connections.js'),read('projects.js'),read('diagnostics.js'),read('prompt.js'),read('preview.js'),read('sample-view.js'),'installPromptResize();'].join('\n'))
  .replace('<!-- LOADING_GRAPHIC -->',()=>spinner)
  .replace('/* EXPLORER_LOADING */',()=>read('loading.js'))
  .replace('/* LOADING_STYLE */',()=>spinnerCss)
  .replace('/* EXPLORER_CSS */',()=>read('explorer.css')+'\n:root{'+
   [...logo.matchAll(/id="(disc|monogram)"[^>]*data-theme-fill="(#[0-9a-f]{6})"/gi)]
    .map(([,id,colour])=>'--se-'+id+':'+colour+';').join('')+'}');
-const target=process.argv.includes('--output')?process.argv[process.argv.indexOf('--output')+1]:fileURLToPath(new URL('../../StudioExplorer.html',import.meta.url));
+const target=process.argv.includes('--output')?process.argv[process.argv.indexOf('--output')+1]:fileURLToPath(new URL('StudioExplorer.html',import.meta.url));
 if(process.argv.includes('--check')){
  if(fs.readFileSync(target,'utf8').replaceAll('\r\n','\n')!==output)throw new Error('Rebuild StudioExplorer.html');
-}else writeChanged(target,output);
+}else{
+ writeChanged(target,output);
+ if(!process.argv.includes('--output'))writeChanged(fileURLToPath(new URL('../../StudioExplorer.html',import.meta.url)),output);
+}

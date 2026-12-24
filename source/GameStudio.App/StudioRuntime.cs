@@ -41,7 +41,7 @@ namespace GameStudio.App
                 return true;
 
             throw new ArgumentException(
-                "Usage: GameStudio.App.exe [--authoring [root data] | --new-user | --workspace-changes | --workspace-changes-resume]. No argument uses installed content.", nameof(args));
+                "Usage: GameStudio.exe [--authoring [root data] | --new-user | --workspace-changes | --workspace-changes-resume]. No argument uses installed content.", nameof(args));
         }
 
         public static void Configure(string[] args)
@@ -66,6 +66,8 @@ namespace GameStudio.App
 
                 if (args is ["--authoring", var root, var data])
                 {
+                    root = AuthoringRoot(root);
+                    data = Path.GetFullPath(data, root);
                     if (Directory.Exists(Path.Combine(root, "Workspace")) == false || Directory.Exists(data) == false)
                         throw new InvalidOperationException("Check the Authoring workspace and live Data paths in the launch profile.");
 
@@ -85,7 +87,7 @@ namespace GameStudio.App
                     // A split workspace still needs the same live Data as the explicit launch.
                     if (authoring && File.Exists(Path.Combine(selected, "GameStudioAuthoring.sln")))
                     {
-                        _authoredData = File.ReadAllText(Path.Combine(selected, "authoring-data")).Trim();
+                        _authoredData = Path.GetFullPath(File.ReadAllText(Path.Combine(selected, "authoring-data")).Trim(), selected);
                         if (Directory.Exists(Path.Combine(selected, "Workspace")) == false || Directory.Exists(_authoredData) == false)
                             throw new InvalidOperationException("Check the selected Authoring workspace and its live Data path.");
                     }
@@ -95,6 +97,24 @@ namespace GameStudio.App
 
                 _configured = true;
             }
+        }
+
+        // Visual Studio and the CLI can use different working directories for the same profile.
+        private static string AuthoringRoot(string root)
+        {
+            if (Path.IsPathFullyQualified(root))
+                return Path.GetFullPath(root);
+
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null)
+            {
+                if (File.Exists(Path.Combine(directory.FullName, "GameStudio.App.csproj")))
+                    return Path.GetFullPath(root, directory.FullName);
+
+                directory = directory.Parent;
+            }
+
+            return Path.GetFullPath(root);
         }
 
         public static async Task SeedRecoveryAsync(string folder, AppSettings settings)

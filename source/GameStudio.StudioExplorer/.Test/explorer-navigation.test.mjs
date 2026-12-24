@@ -31,7 +31,7 @@ function fixture(){
  sessionStorage.setItem=sessionStorage.set;
  const api=vm.runInNewContext(source+
   ';({recordVisit,travel,parsePageHash,resolvePage,updateHistoryButtons,savePins,restorePins,matchesProject})',{
-   document,explorer,history,location,sessionStorage,URL,URLSearchParams,window:{navigation,addEventListener(){}},
+   freshSession:false,launchFolders:null,document,explorer,history,location,sessionStorage,URL,URLSearchParams,window:{navigation,addEventListener(){}},
    $:key=>buttons[key],projectView:()=>true,isCapturedPage:()=>false
   });
  return {...api,explorer,location,entries,home,file,back:buttons['page-back'],forward:buttons['page-forward']};

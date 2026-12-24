@@ -1,4 +1,3 @@
-/StudioExplorer.html text eol=lf
 # Embedded scripts, text and encoded artwork must have stable input bytes.
 /source/GameStudio.Content/Build/** text=auto eol=lf
 /source/GameStudio.Content/Data/** text=auto eol=lf

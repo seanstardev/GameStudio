@@ -109,6 +109,16 @@ namespace GameStudio.ContentTests
             Check(File.ReadAllText(agents) == "private edits", "Reopening leaves the user's catalogue untouched");
             Check(File.Exists(Path.Combine(folders.Data, "agents.xml")) == false, "Agent defaults are never managed Data");
 
+            var versionFile = Path.Combine(folders.Data, "version.json");
+            var version = File.ReadAllText(versionFile);
+            using (var metadata = System.Text.Json.JsonDocument.Parse(version))
+                Check(Version.TryParse(metadata.RootElement.GetProperty("version").GetString(), out var release)
+                    && release.Build >= 0 && release.Revision < 0, "Installed Data carries the Studio release version");
+
+            File.WriteAllText(versionFile, "outdated");
+            await installed.InitializeAsync();
+            Check(File.ReadAllText(versionFile) == version, "Startup repairs the installed version stamp");
+
             var original = installed.ReadText("Agent/Prompt/project-prompt.txt");
             Check(original.Contains("{{TASK}}", StringComparison.Ordinal), "Installed content comes from the embedded prompt template");
             Check(Directory.Exists(folders.BrowserData) && Directory.Exists(folders.Logs)

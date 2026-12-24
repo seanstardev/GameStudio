@@ -25,12 +25,13 @@ namespace GameStudio.Build
             var palette = Regex.Matches(logo, "id=\"(disc|monogram)\"[^>]*data-theme-fill=\"(#[0-9a-fA-F]{6})\"")
                 .Select(item => "--se-" + item.Groups[1].Value + ":" + item.Groups[2].Value + ";");
 
-            string[] scripts = ["highlighting", "navigation", "projects", "diagnostics", "prompt", "preview", "sample-view"];
+            string[] scripts = ["highlighting", "navigation", "connections", "projects", "diagnostics", "prompt", "preview", "sample-view"];
 
             var projects = "const syntaxWorkerSource=" + Quote(BrowserLibrary.Worker()) + ";\n"
                 + string.Join('\n', scripts.Select(name => Page(name + ".js"))) + "\ninstallPromptResize();";
 
             return Page("explorer.html")
+                .Replace("{{STUDIO_VERSION}}", StudioVersion())
                 .Replace("<!-- STUDIO_ICONS -->", "<!-- " + Read(BuildRoot + "/Lucide-LICENSE.txt") + "-->\n" + Symbols())
                 .Replace("<!-- PE_LOGO -->", logo)
                 .Replace("/* EXPLORER_RUNTIME */", RuntimeCode())
@@ -82,6 +83,7 @@ namespace GameStudio.Build
                 "const sampleMedia=" + SampleMedia() + ";",
                 "const sampleText=" + Quote(text) + ";",
                 "const exampleGame=" + Quote(new { html = Page("Samples/three.html") }) + ";",
+                "const bundledFiles=" + BundledFiles() + ";",
                 "const sourceFingerprints=" + Fingerprints() + ";",
                 "const {presentGame,FrameSession,ModeSession,LifecycleSession,LIFECYCLE_CHANNEL}=(()=>{"
             };
@@ -103,7 +105,19 @@ namespace GameStudio.Build
             return string.Join('\n', lines).Replace("</script", "<\\/script", StringComparison.OrdinalIgnoreCase);
         }
 
-        // These hashes let Explorer detect stale inputs without shipping the agent documents.
+        // Package only the template and reference inputs listed for offline use.
+        private static string BundledFiles()
+        {
+            var paths = JsonSerializer.Deserialize<string[]>(Page("defaults.json"))
+                ?? throw new InvalidDataException("Missing Studio Explorer defaults.");
+
+            var files = paths.ToDictionary(
+                path => path,
+                path => Convert.ToBase64String(Utf8.GetBytes(Read(Content + "/Data/" + path))));
+
+            return Quote(files);
+        }
+
         private static string Fingerprints()
         {
             string[] files = [BuildRoot + "/game-api.json", "GameStudio.App/Agent/AgentDiffFormats.cs", Runtime + "/catalog-codec.js",

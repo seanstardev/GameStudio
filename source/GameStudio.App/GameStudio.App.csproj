@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>GameStudio</AssemblyName>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../StudioVersion.txt').Trim())</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -44,7 +46,8 @@
     <ProjectReference Include="../GameStudio.Content/GameStudio.Content.csproj" />
     <ProjectReference Include="../GameStudio.StudioExplorer/GameStudio.StudioExplorer.csproj" ReferenceOutputAssembly="false" Private="false" />
     <EmbeddedResource Include="../GameStudio.Content/Build/Lucide-LICENSE.txt" LogicalName="GameStudio.Lucide-LICENSE.txt" />
-    <EmbeddedResource Include="../../StudioExplorer.html" LogicalName="GameStudio.StudioExplorer.html" />
+    <None Include="../GameStudio.StudioExplorer/StudioExplorer.html" Link="StudioExplorer.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <EmbeddedResource Include="../GameStudio.StudioExplorer/StudioExplorer.html" LogicalName="GameStudio.StudioExplorer.html" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(IntermediateOutputPath)StudioIcons.g.cs" Condition="'$(NativeUiSourceQuery)' != 'true' and ('$(DesignTimeBuild)' != 'true' or Exists('$(IntermediateOutputPath)StudioIcons.g.cs'))" />

@@ -2,7 +2,18 @@
 
 Game Studio is a Windows desktop editor for standalone HTML games. It uses
 Avalonia for the native interface and WebView2 for hosted browser content.
-Start GameStudio.App to try the supplied demos or create a game.
+Start GameStudio.exe to try the supplied demos or create a game.
+
+## First run
+
+If you downloaded a release, extract the whole folder and run **GameStudio.exe**
+once. Studio prepares Data and Workspace beside the executable by default.
+Keep StudioExplorer.html with the application when updating.
+
+To inspect the games in a browser, open **StudioExplorer.html** in desktop
+Chrome or Edge and select **Workspace** or its parent folder. You can leave
+Developer options closed. [Studio Explorer](#studio-explorer) explains when
+to connect live templates.
 
 ## Building and launching
 
@@ -39,7 +50,11 @@ also tests regeneration from the Git index with Node and npm unavailable.
 
 The launcher builds Release. In Visual Studio, open
 [GameStudio.sln](GameStudio.sln), select GameStudio.App and run the project.
-The default launch creates an installed workspace with the supplied demos.
+The default launch creates a workspace with the supplied demos. A normal
+Debug build puts GameStudio.exe, StudioExplorer.html and, after first launch,
+Workspace in `source/GameStudio.App/bin/Debug/net10.0-windows/`. The Release
+launcher uses the corresponding Release directory. If you open Explorer from
+the repository root, browse to the workspace of the build you actually ran.
 Create a game or import a supported HTML file. No existing games, sign-ins or
 private test captures are required to build.
 
@@ -101,16 +116,27 @@ Existing catalogues stay unchanged, including empty lists and custom settings.
 
 ## Studio Explorer
 
-Open [StudioExplorer.html](StudioExplorer.html) in desktop Chrome or Edge.
-Choose **Browse** and select the directory containing GameStudio.sln. A local
-page shows its containing directory for copying. Explorer reads project files
-from the selected checkout. The starter is available without a populated Workspace.
-The Studio menu opens the integrated version.
+After building, open **StudioExplorer.html** beside GameStudio.sln in desktop
+Chrome or Edge. Before your first build, the [standalone page](source/GameStudio.StudioExplorer/StudioExplorer.html)
+also works directly from the checkout. For live templates select the repository root.
+Connect an existing Game Studio workspace to inspect its games, demos and diagnostics.
+An empty workspace is fine. Explorer reads files without changing them.
+For live templates and patch rules, expand **Developer options** and select
+the folder containing StudioExplorer.html. A source checkout uses
+source/GameStudio.Content/Data. An installation or compiled build uses its
+neighbouring Data folder after Studio has run. Otherwise Explorer uses its included files.
+See the [Explorer guide](source/GameStudio.StudioExplorer/README.md).
+The integrated version connects automatically from Studio.
+
+For a release, set [StudioVersion.txt](source/StudioVersion.txt) once using
+Major.Minor.Patch. The build stamps GameStudio.exe, both Explorer copies and the
+installed Data/version.json. Rebuild the solution together and run Studio once
+to refresh installed Data. Never edit the generated version file by hand.
 
 Build GameStudio.StudioExplorer in Visual Studio or run
 `dotnet build source/GameStudio.StudioExplorer` to regenerate just the page.
 Building GameStudio.App also builds Explorer and embeds the same HTML. After changing inputs,
-include the regenerated file and run the [resource checks](#building-and-launching).
+include the regenerated file under source/GameStudio.StudioExplorer and run the [resource checks](#building-and-launching).
 
 ## Studio UI Gallery
 

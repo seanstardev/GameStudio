@@ -2,6 +2,7 @@
 <html lang="en" data-starting>
 <head>
 <meta charset="utf-8">
+<meta name="studio-version" content="{{STUDIO_VERSION}}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-src 'self'; worker-src blob:; connect-src 'none'">
 <title>GS - Studio Explorer</title>
@@ -107,7 +108,6 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 .colour-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-left:auto;font:12px/16px "Segoe UI",sans-serif}
 .colour-run{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 28%,transparent);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .colour-project{--tone:#99c5ff}.colour-resource{--tone:#d1afff}.colour-format{--tone:#f2c779}.colour-screenshot{--tone:#89d9ac}.colour-task{--tone:#f2afc5}
-.code-wrap .colour-run,.raw .colour-run{padding:0;box-shadow:none;border-radius:1px}
 .colour-switch{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer}
 .colour-switch:has(input:checked){color:var(--tone);border-color:color-mix(in srgb,var(--tone) 40%,transparent);background:color-mix(in srgb,var(--tone) 9%,transparent)}
 .colour-switch svg{width:16px;height:16px}
@@ -140,26 +140,44 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
   <div id="open-tabs" hidden></div>
  </div>
   <div class="top-actions">
-   <button class="icon" id="forget" title="Forget repository folder" aria-label="Forget repository folder"><svg aria-hidden="true"><use href="#unplug-icon"/></svg></button>
+   <button class="icon" id="live-source" hidden aria-haspopup="dialog" aria-label="Live templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.9 6.8l-6.7 6.7a2.2 2.2 0 0 1-3.1-3.1l6.7-6.7a6 6 0 0 1 7-8L13 7l3 3z"/></svg></button>
+   <button class="icon" id="connections" aria-haspopup="dialog" title="Manage or disconnect folders" aria-label="Manage or disconnect folders"><svg aria-hidden="true"><use href="#unplug-icon"/></svg></button>
    <button class="icon" id="refresh" title="Refresh documents" aria-label="Refresh documents" disabled><svg><use href="#refresh-icon"/></svg></button>
   </div>
  </header>
  <section id="folder-start" aria-labelledby="folder-heading">
   <div class="repository-start">
-   <h1 id="folder-heading">Open repository</h1>
-   <p id="folder-help">Select the folder containing <strong>GameStudio.sln</strong>.</p>
-   <div id="page-folder" hidden>
+   <h1 id="folder-heading">Opening Studio Explorer</h1>
+   <div id="setup-host"></div>
+   <div class="repository-actions"><button id="connect-start" hidden>Try again</button></div>
+   <p id="folder-status" role="status"></p>
+  </div>
+ </section>
+ <dialog id="folders" aria-labelledby="folders-title">
+  <header><h2 id="folders-title">Connected folders</h2><form method="dialog"><button aria-label="Close">×</button></form></header>
+  <div id="folder-controls">
+   <section data-slot="workspace" data-required>
+    <h3>Workspace</h3>
+    <p>Select your Game Studio <strong>Workspace</strong> folder.</p>
+   <div class="path-hint" id="page-folder" title="Location of this Explorer page" hidden>
     <svg aria-hidden="true"><use href="#folder"/></svg>
     <bdi id="folder-path" dir="ltr"></bdi>
     <button class="icon" id="copy-folder" title="Copy folder path" aria-label="Copy folder path"><svg aria-hidden="true"><use href="#copy-icon"/></svg></button>
    </div>
-   <div class="repository-actions">
-    <button class="primary" id="connect-start"><svg aria-hidden="true"><use href="#folder"/></svg><span id="start-label">Browse…</span></button>
-    <button id="choose-other" hidden>Browse…</button>
-   </div>
-   <p id="folder-status" role="status"></p>
+    <div class="folder-row"><strong></strong><button data-action="resume">Reconnect</button><button data-action="pick"><svg aria-hidden="true"><use href="#folder"/></svg>Browse…</button><button data-action="remove">Disconnect</button></div>
+   </section>
+   <details id="developer-options">
+    <summary>Developer options</summary>
+    <section data-slot="root">
+     <h3>Game Studio folder</h3>
+     <p>Select the folder containing <strong>StudioExplorer.html</strong>.</p>
+     <div class="folder-row"><strong></strong><button data-action="resume">Reconnect</button><button data-action="pick">Browse…</button><button data-action="remove">Disconnect</button></div>
+    </section>
+   </details>
+   <p id="connection-message" role="status"></p>
+   <footer><span id="folder-hint"></span><button class="primary" id="open-explorer">Open Explorer</button></footer>
   </div>
- </section>
+ </dialog>
  <nav class="area-rail" aria-label="Explorer areas">
    <button id="area-project"><svg aria-hidden="true"><use href="#folder"/></svg>Project</button>
    <button id="request"><svg aria-hidden="true"><use href="#chat-icon"/></svg>Prompt</button>
@@ -273,14 +291,18 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 <script>
 'use strict';
 // Studio Explorer is this single file. Documents remain in their authoritative locations.
+const studioVersion=document.querySelector('meta[name="studio-version"]').content;
+const launchFolders=/* LAUNCH_FOLDERS */null;
+const launchOptions=new URLSearchParams(location.search);
+const freshSession=location.protocol==='file:'&&launchOptions.get('session')==='fresh';
 const REFRESH_MS = 2000;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const $ = id => document.getElementById(id);
 function newExampleRoutingId(){return 'diff-'+crypto.randomUUID().replaceAll('-','');}
-const state = {root:null, remembered:null, selected:null, raw:false, scanning:false, epoch:0, lastError:'', colourKey:true,
+const state = {root:null, workspace:null, selected:null, raw:false, scanning:false, epoch:0, lastError:'', colourKey:true,
 
  exampleId:newExampleRoutingId()};
-const LOG_PATH='source/GameStudio.Content/Workspace/logs';
+const LOG_PATH='logs';
 const CAPTURED_PATH='@captured-faults';
 const faults={root:null,run:0,items:new Map(),order:[],limit:50,timer:null,idle:null,iterator:null,pending:[],seen:new Set(),scanning:false,
  busy:false,lastAction:'read',skipped:0,read:0,bytesRead:0,lastInput:0,selection:null,query:'',examined:0};
@@ -297,11 +319,12 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function notice(message,error=false){$('folder-status').textContent=message;$('notice').textContent=message;$('notice').className='notice'+(message?' visible':'')+(error?' error':'');}
 function escapeHtml(value){return value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function database(){
- return new Promise((resolve,reject)=>{const request=indexedDB.open('studio-explorer',1);
+ return new Promise((resolve,reject)=>{const request=indexedDB.open(launchFolders?'studio-explorer-authoring-root':'studio-explorer',1);
   request.onupgradeneeded=()=>request.result.createObjectStore('preferences');
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
 }
 async function preference(action,key,value){
+ if(freshSession)return null;
  const db=await database();
  try{return await new Promise((resolve,reject)=>{
   const tx=db.transaction('preferences',action==='get'?'readonly':'readwrite');const store=tx.objectStore('preferences');
@@ -421,7 +444,7 @@ function updateFaultLoading(){
 function faultProgress(){return faults.enumerated
  ?'Loading fault records · '+faults.items.size+' loaded · '+faults.pending.length+' awaiting read'+(faults.skipped?' · '+faults.skipped+' skipped':'')
  :'Discovering logs · '+faults.examined+' filenames checked · '+faults.seen.size+' rejection logs found · '+faults.items.size+' loaded';}
-function faultScanStatus(message){const el=$('fault-scan-status');el.hidden=!isCapturedPage();el.textContent=message;el.title=explorer.logPath||'Workspace/logs';updateFaultLoading();}
+function faultScanStatus(message){const el=$('fault-scan-status');el.hidden=!isCapturedPage();el.textContent=message;el.title='Workspace/logs';updateFaultLoading();}
 function updateFaultNavigation(){
  if(document.hidden)return;
  const name=$('nav').querySelector('[data-document="'+CAPTURED_PATH+'"] .nav-name');if(name)name.textContent=capturedHome().title;
@@ -437,7 +460,7 @@ function scheduleFaultScan(){
  },discovering?100:1000);
 }
 function startFaultScan(){
- const root=explorer.hostLogs||state.root;
+ const root=explorer.hostLogs||state.workspace;
  if(!root)return;
  resetFaults();faults.root=root;
  faults.scanning=true;faults.iterator=null;faults.pending=[];faults.seen=new Set();faults.enumerated=false;faults.lastAction='read';
@@ -449,12 +472,12 @@ function finishFaultScan(){
  faultScanStatus(faults.items.size+' captured fault records'+(faults.skipped?' · '+faults.skipped+' logs skipped':'')+' · scan complete');updateFaultNavigation();
 }
 async function faultScanStep(){
- if(document.hidden||!faults.scanning||faults.busy||faults.root!==(explorer.hostLogs||state.root))return;
+ if(document.hidden||!faults.scanning||faults.busy||faults.root!==(explorer.hostLogs||state.workspace))return;
  if(state.scanning||faultInputRecent()||navigator.scheduling?.isInputPending?.()){updateFaultLoading();scheduleFaultScan();return;}
  const run=faults.run;faults.busy=true;
  try{
   if(!faults.iterator&&!faults.enumerated){
-   const folder=explorer.hostLogs||await directoryAt(faults.root,explorer.logPath||LOG_PATH);if(run!==faults.run)return;faults.iterator=folder.entries();
+   const folder=explorer.hostLogs||await directoryAt(faults.root,LOG_PATH);if(run!==faults.run)return;faults.iterator=folder.entries();
   }
   if(!faults.enumerated&&(!faults.pending.length||faults.lastAction==='read')){
    const began=performance.now();
@@ -562,63 +585,16 @@ function refresh(manual=false){
  return checking;
 }
 async function checkInputs(manual){
- if(!state.root&&!explorer.hostLogs)return;
+ if(!explorer.hostLogs&&($('folder-controls').inert||!workspaceOpen()))return;
  state.scanning=true;document.body.classList.add('busy');const epoch=state.epoch;
  try{
-  const permission=state.root?await state.root.queryPermission({mode:'read'}):'granted';
+  if(!explorer.hostLogs&&await lostAccess(epoch))return;
   if(epoch!==state.epoch)return;
-  if(permission!=='granted'){
-   state.remembered=state.root;resetFaults();state.root=null;clearProjects();setConnected(false);notice('Allow read access to reopen this repository.',true);return;
-  }
   if(isCapturedPage()&&!explorer.entering){if(manual)openDiagnostics();return;}
   if(projectView())return await reloadSelected();
-  if(!state.root||explorer.loading)return;
-  await scanProjects(state.root,epoch);
-  if(epoch!==state.epoch)return;
-  state.lastError='';
-  setConnected(true);
-  await openRoute();
  }catch(error){
-  const message=error.name==='NotFoundError'?'Agent documents are missing. Open the Game Studio repository.':error.message;
-  if(epoch===state.epoch){state.root=null;clearProjects();setConnected(false);notice(message,true);state.lastError=message;}
+  if(epoch===state.epoch)notice(error.message,true);
  }finally{state.scanning=false;document.body.classList.remove('busy');}
-}
-function setConnected(connected){
- $('refresh').disabled=!state.root;
- document.body.classList.toggle('needs-folder',!connected&&!document.body.classList.contains('studio-hosted'));
- const previous=state.remembered&&!state.root;
- $('start-label').textContent=previous?'Reopen '+state.remembered.name:'Browse…';
- $('connect-start').title=previous?state.remembered.name:'Select the folder containing GameStudio.sln';
- $('choose-other').hidden=!state.remembered||!!state.root;
-}
-// The page location is a picker hint. Only a granted handle can verify a checkout.
-function pageFolder(href){
- if(!href.startsWith('file:'))return '';
- const url=new URL('.',href);
- let path;
- try{path=decodeURIComponent(url.pathname);}catch{return '';}
- if(url.hostname)return ('//'+url.hostname+path).replaceAll('/','\\').replace(/\\$/,'');
- if(/^\/[A-Za-z]:\//.test(path))return path.slice(1).replaceAll('/','\\').replace(/([^:])\\$/,'$1');
- return path.replace(/\/$/,'')||'/';
-}
-async function chooseFolder(other=false){
- let finish;
- try{
-  if(!('showDirectoryPicker' in window))throw new Error('Open StudioExplorer.html in desktop Chrome or Edge to access local repositories.');
-  let root;
-  if(!other&&state.remembered&&!state.root){
-   if(await state.remembered.requestPermission({mode:'read'})==='granted')root=state.remembered;
-   else throw new Error('Read access denied. Retry or browse for another repository.');
-  }else root=await window.showDirectoryPicker({id:'studio-explorer',mode:'read',...(state.remembered?{startIn:state.remembered}:{})});
-  finish=startLoading('Connecting to '+root.name+'…');
-  await repositoryContent(root);
-  if(state.scanning){notice('Repository scan in progress. Try again shortly.',true);return;}
-  clearProjects();resetFaults();state.epoch++;state.root=root;state.remembered=root;
-  await refresh();
-  if(state.lastError||state.root!==root)return;
-  try{await preference('put','root',root);}catch{toast('Repository opened for this session only.');}
- }catch(error){if(error.name!=='AbortError')notice(error.message,true);}
- finally{finish?.();}
 }
 function renderNav(){
  if(isCapturedPage())return;
@@ -779,21 +755,22 @@ const colourHints={
 const colourIcons={project:'template-layout',format:'file-diff',resource:'resource-icon',screenshot:'camera',task:'chat-icon'};
 const enabledColours=new Set(['format','screenshot','task','resource']);
 const colourKeys=Object.keys(COLOURS);
+const referenceColours=new Set(colourKeys);
+function coloursFor(file){return file.section==='reference'?referenceColours:enabledColours;}
 // One code per UTF-16 unit. Slice it alongside visible Markdown, never search
 // rendered text for an occurrence of a task, filename or format label.
 function highlightPlan(file){
  const used=new Set();
  let base=file.base,ranges=file.ranges;
  if(!ranges){
-  if(file.path.startsWith('Patch/'))base='format';
-  else if(file.path.startsWith('Prompt/'))base='project';
-  else return {used};
+  if(!/^(?:@reference\/)?(?:Patch|Prompt)\//.test(file.path))return {used};
+  base=null;
   ranges=[];
   for(const match of file.text.matchAll(/\{\{([^{}\r\n]+)\}\}/g)){
    const key=match[1];
-   if(key==='RESOURCE_INVENTORY')continue;
    const kind=key.includes('SCREENSHOT')?'screenshot':key==='TASK'||key.endsWith('_ID')||key.startsWith('USER_')?'task':
-    key==='STARTING_POINT_ATTACHMENTS'?'resource':key.startsWith('PATCH_')||key==='AIDER_ENCODING'?'format':base;
+    ['STARTING_POINT_ATTACHMENTS','RESOURCE_INVENTORY','ATTACHMENT_LIST'].includes(key)?'resource':
+    key.startsWith('PATCH_')||key==='AIDER_ENCODING'?'format':'project';
    ranges.push({start:match.index,end:match.index+match[0].length,kind});
   }
  }
@@ -801,7 +778,7 @@ function highlightPlan(file){
  function run(end,kind){
   if(end<=cursor)return;
   if(kind)used.add(kind);
-  const code=kind&&state.colourKey&&enabledColours.has(kind)?colourKeys.indexOf(kind)+1:0;
+  const code=kind&&state.colourKey&&coloursFor(file).has(kind)?colourKeys.indexOf(kind)+1:0;
   mask+=String(code).repeat(end-cursor);
   cursor=end;
  }
@@ -825,6 +802,7 @@ function closeDocumentPanels(){
  for(const panel of document.querySelectorAll('.workspace :popover-open'))panel.hidePopover();
 }
 function applyColourKey(file,{used}){
+ const selected=coloursFor(file);
  const legend=$('colour-legend'),button=$('colour-key');
  legend.replaceChildren();
  legend.hidden=button.disabled=!used.size;
@@ -836,8 +814,8 @@ function applyColourKey(file,{used}){
  for(const key of colourKeys){
   if(!used.has(key))continue;
   const label=element('label','colour-switch colour-'+key);
-  const input=document.createElement('input');input.type='checkbox';input.disabled=!state.colourKey;input.checked=enabledColours.has(key);input.dataset.colourToggle=key;
-  input.onchange=()=>{if(input.checked)enabledColours.add(key);else enabledColours.delete(key);renderDocument(file,true);$('colour-legend').querySelector('[data-colour-toggle="'+key+'"]').focus({preventScroll:true});};
+  const input=document.createElement('input');input.type='checkbox';input.disabled=!state.colourKey;input.checked=selected.has(key);input.dataset.colourToggle=key;
+  input.onchange=()=>{if(input.checked)selected.add(key);else selected.delete(key);renderDocument(file,true);$('colour-legend').querySelector('[data-colour-toggle="'+key+'"]').focus({preventScroll:true});};
   label.title=colourHints[key];
   input.setAttribute('aria-label',COLOURS[key]);
   label.append(input);
@@ -931,17 +909,8 @@ function renderDocument(file,keepScroll=false){
 }
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied to clipboard.');}catch{toast('Clipboard access was refused. Use Raw view to select and copy the text.');}}
 function toggleMenu(open){$('sidebar').classList.toggle('open',open);$('scrim').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));}
-$('forget').onclick=async()=>{
- if(!state.root)return;
- state.epoch++;
- state.root=state.remembered=null;
- resetFaults();clearProjects();toggleMenu(false);notice('');
- $('connect-start').disabled=true;
- try{await preference('delete','root');}
- catch{notice('Disconnected, but the browser could not forget the repository. It may reopen on reload.',true);}
- finally{$('connect-start').disabled=false;$('connect-start').focus();}
-};
-$('connect-start').onclick=()=>chooseFolder();$('choose-other').onclick=()=>chooseFolder(true);$('refresh').onclick=()=>refresh(true);
+$('connect-start').onclick=()=>location.reload();
+$('refresh').onclick=()=>refresh(true);
 $('search').oninput=renderNav;$('menu').onclick=()=>toggleMenu(!$('sidebar').classList.contains('open'));$('scrim').onclick=()=>toggleMenu(false);
 function displayMode(raw){
  if(sampleDisplay)return sampleDisplay(raw?'raw':'read');
@@ -985,19 +954,6 @@ setInterval(()=>{if(!document.hidden)refresh();},REFRESH_MS);
 (async()=>{
  const snapshot=/* HOST_SNAPSHOT */null;
  updateAreas();
- if(!snapshot){
-  standaloneTheme();
-  const path=pageFolder(location.href);
-  if(path){
-   $('folder-path').textContent=path;
-   $('page-folder').hidden=false;
-   $('copy-folder').onclick=async()=>{
-    try{await navigator.clipboard.writeText(path);toast('Folder path copied.');}
-    catch{const range=document.createRange();range.selectNodeContents($('folder-path'));
-     getSelection().removeAllRanges();getSelection().addRange(range);toast('Press Ctrl+C to copy the selected path.');}
-   };
-  }
- }
  $('source-format').value=snapshot?.format||exportSettings.defaultFormat;
  if(snapshot){
   explorerLogo(snapshot.graphite);
@@ -1007,32 +963,20 @@ setInterval(()=>{if(!document.hidden)refresh();},REFRESH_MS);
   }catch(error){
    document.body.classList.add('needs-folder');
    $('folder-heading').textContent='Could not open Studio Explorer';
-   $('folder-help').hidden=true;
-   $('start-label').textContent='Try again';
+
+   $('connect-start').hidden=false;
    $('connect-start').title='Retry opening the workspace';
    $('connect-start').onclick=()=>location.reload();
-   $('choose-other').hidden=true;
+
    notice(error.message,true);
   }
   return;
  }
- const finish=startLoading('Connecting to repository…');
- try{state.remembered=await preference('get','root')||null;
-  if(state.remembered&&await state.remembered.queryPermission({mode:'read'})==='granted'){
-   await repositoryContent(state.remembered);
-   state.root=state.remembered;
-   await refresh();
-  }
- }catch(error){
-  state.remembered=null;
-  notice(error.message,true);
- }finally{finish();}
- if(!state.root)setConnected(false);
- if(!('showDirectoryPicker' in window)){
-  $('connect-start').hidden=$('choose-other').hidden=true;
-  $('page-folder').hidden=true;
-  $('folder-help').textContent='Open StudioExplorer.html in desktop Chrome or Edge to access local repositories.';
- }
+ standaloneTheme();
+ const finish=startLoading('Opening Studio Explorer…');
+ try{await startStandalone();}
+ catch(error){$('connect-start').hidden=false;notice(error.message,true);}
+ finally{finish();}
 })().finally(()=>{
  if(!pendingDocument||pendingDocument.timer)delete document.documentElement.dataset.starting;
 });

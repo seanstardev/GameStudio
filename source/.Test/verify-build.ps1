@@ -4,10 +4,10 @@ $ErrorActionPreference = 'Stop'
 $output = (Resolve-Path -LiteralPath $OutputDirectory).Path
 $source = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $source 'GameStudio.Content/Build'
-$standalone = Join-Path (Split-Path -Parent $source) 'StudioExplorer.html'
+$standalone = Join-Path $source 'GameStudio.StudioExplorer/StudioExplorer.html'
 
 function Assert-StudioResource([string]$Project, [string]$Name, [string]$File) {
-    $path = Join-Path $output "GameStudio.$Project.dll"
+    $path = Join-Path $output "$Project.dll"
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($path))
     $stream = $assembly.GetManifestResourceStream($Name)
     if (!$stream) { throw "Missing $Name in $path" }
@@ -74,8 +74,29 @@ function Assert-HistoryNotices {
 
 Assert-HistoryNotices
 
+foreach ($private in 'GameStudioAuthoring', 'authoring-data', 'StudioExplorer-FirstRun.html', 'GameStudio.Docs') {
+    if (Test-Path -LiteralPath (Join-Path $output $private)) { throw "Unexpected private output: $private" }
+}
+if (!(Test-Path -LiteralPath (Join-Path $output 'GameStudio.exe') -PathType Leaf)) { throw 'Missing GameStudio.exe.' }
+if ((Get-FileHash (Join-Path $output 'StudioExplorer.html')).Hash -ne (Get-FileHash $standalone).Hash) {
+    throw 'Standalone Studio Explorer is out of date.'
+}
+
+$version = (Get-Content -LiteralPath "$source/StudioVersion.txt" -Raw).Trim()
+$metadata = (Get-Item -LiteralPath "$output/GameStudio.exe").VersionInfo
+if (($metadata.ProductVersion -split '\+')[0] -ne $version) { throw 'Executable version mismatch.' }
+if ((Get-Content -LiteralPath "$source/GameStudio.Content/Data/version.json" -Raw | ConvertFrom-Json).version -ne $version) {
+    throw 'Data version mismatch.'
+}
+$page = Get-Content -LiteralPath $standalone -Raw
+if (!$page.Contains('<meta name="studio-version" content="' + $version + '">') -or
+    !$page.Contains('const launchFolders=/* LAUNCH_FOLDERS */null;') -or $page.Contains('id="owner-indicator"')) {
+    throw 'Unexpected Explorer version or private launcher configuration.'
+}
+Write-Output "PASS Game Studio $version and public Explorer"
+
 if ($Release) {
-    $assemblies = @(Get-ChildItem -LiteralPath $output -File -Filter 'GameStudio.*.dll')
+    $assemblies = @(Get-ChildItem -LiteralPath $output -File -Filter 'GameStudio*.dll')
     if (!$assemblies.Count) { throw 'No Studio assemblies found.' }
     foreach ($assembly in $assemblies) { Assert-ReleasePaths $assembly.FullName }
     Write-Output "PASS Release paths in $($assemblies.Count) assemblies and available symbols"
@@ -100,10 +121,10 @@ try {
     }
     if ((Get-FileHash $targets.explorer).Hash -ne (Get-FileHash $standalone).Hash) { throw 'Rebuild Studio Explorer.' }
     if ((Get-FileHash $targets.shell).Hash -ne (Get-FileHash "$build/../Data/index.html").Hash) { throw 'Rebuild the Content shell.' }
-    Assert-StudioResource App GameStudio.StudioExplorer.html $targets.explorer
-    Assert-StudioResource App GameStudio.ResourcePreview.html "$expected/resource-preview.html"
-    Assert-StudioResource App GameStudio.EngineBridge.html "$expected/engine-bridge.html"
-    Assert-StudioResource Engine GameStudio.Engine.Runtime.game-api.json $targets.api
+    Assert-StudioResource GameStudio GameStudio.StudioExplorer.html $targets.explorer
+    Assert-StudioResource GameStudio GameStudio.ResourcePreview.html "$expected/resource-preview.html"
+    Assert-StudioResource GameStudio GameStudio.EngineBridge.html "$expected/engine-bridge.html"
+    Assert-StudioResource GameStudio.Engine GameStudio.Engine.Runtime.game-api.json $targets.api
 }
 finally {
     Pop-Location

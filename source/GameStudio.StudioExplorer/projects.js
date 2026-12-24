@@ -74,7 +74,8 @@ function updateAreas(){
   $(id).disabled=!active&&id!=='diagnostics'&&id!=='reference';
  }
  $('reference').disabled=!active||!explorer.active.references.length;
- $('diagnostics').disabled=!active&&!state.root;
+ $('diagnostics').disabled=!explorer.hostLogs&&!state.workspace;
+ $('diagnostics').title=$('diagnostics').disabled?'Connect a workspace to inspect logs.':'';
  const issue=active?simulationProblem(explorer.active):'';
  $('request').disabled=!active||!!issue;
  $('request').title=issue;
@@ -92,8 +93,8 @@ function openDiagnostics(){
  $('source-format').hidden=$('colour-key').hidden=true;
  $('doc-layout').classList.remove('with-index');
  $('docbar').hidden=false;
- if(!state.root&&!explorer.hostLogs)$('fault-scan-status').textContent='Open the repository to inspect logs.';
- if(faults.root!==(explorer.hostLogs||state.root))startFaultScan();
+ if(!state.workspace&&!explorer.hostLogs)return;
+ if(faults.root!==(explorer.hostLogs||state.workspace))startFaultScan();
  state.selected=CAPTURED_PATH;
  updateAreas();
  renderDocument(capturedHome());
@@ -104,45 +105,6 @@ $('area-project').onclick=()=>{
  $('search').value='';
  if(last)openPage(last);else showSection('browse');
 };
-async function repositoryContent(root){
- const source=await optionalFolder(root,'source');
- if(source&&await optionalFolder(source,'GameStudio.Publisher')&&await optionalFolder(root,'Workspace'))return root;
- const content=source&&await optionalFolder(source,'GameStudio.Content');
- if(!content||!await optionalFolder(source,'GameStudio.Engine')||!await optionalFolder(source,'GameStudio.App')){
-  if(root.name?.toLowerCase()==='source')throw new Error('Go up one level from source and select its parent folder.');
-  throw new Error('Game Studio projects were not found. Select the folder containing GameStudio.sln.');
- }
- return content;
-}
-async function scanProjects(root,epoch){
- const base=await repositoryContent(root);
- const workspace=await optionalFolder(base,'Workspace');
- const defaults=await optionalFolder(base,'Defaults');
- explorer.logPath=base===root?'Workspace/logs':LOG_PATH;
- const data=await optionalFolder(base,'Data');
- const choices=new Map();
- for(const [folder,label] of [['games','Games'],['demos','Demos']]){
-  const directory=folder==='demos'&&defaults?await optionalFolder(defaults,'Demos'):workspace&&await optionalFolder(workspace,folder);
-  if(!directory)continue;
-  const names=[];
-  for await(const [name,handle] of directory.entries())if(handle.kind==='directory'&&!name.startsWith('.'))names.push(name);
-  for(const name of names.sort((a,b)=>a.localeCompare(b))){
-   const key=folder+'/'+name;
-   const file=async path=>(await (await directory.getDirectoryHandle(name)).getFileHandle(path)).getFile();
-   choices.set(key,{key,name,label,
-    intent:folder==='games'?async()=>savedIntent(await directory.getDirectoryHandle(name)):null,
-    read:()=>file('game.html'),snap:()=>file('snap.png'),data});
-  }
- }
- if(data&&await optionalFolder(data,'Template')){
-  choices.set('starter',{key:'starter',name:'Game template',label:'Template',data,read:async()=>(await (await data.getDirectoryHandle('Template')).getFileHandle('game-template.html')).getFile()});
-
- }
- if(epoch!==state.epoch)return;
- if(!choices.size)throw new Error('No games, demos or game template found.');
- explorer.repo=true;
- explorer.choices=choices;
-}
 async function documentsOf(file,bytesIn){
  if(file.size>64*1024*1024)throw new Error('Game exceeds the 64 MiB reader limit.');
  const {entries,catalog,bytes}=await openProjectImage(bytesIn||new Uint8Array(await file.arrayBuffer()));
@@ -194,7 +156,6 @@ function leaveProject(){
  delete $('project').dataset.activeName;
  showCurrentProject(null);
  state.selected=null;state.raw=false;
- setConnected(!!state.root);
  renderNav();renderDocument(null);updateAreas();
 }
 async function selectProject(choice,keep=false,link){
@@ -269,7 +230,7 @@ async function selectProject(choice,keep=false,link){
   $('fault-scan-status').hidden=true;
   $('sync-time').textContent='Read '+new Date().toLocaleTimeString();
   $('search').placeholder='Search paths and contents…';
-  notice(choice.label==='Demos'?'':issue,!!issue&&choice.label!=='Demos');
+  notice(issue,!!issue);
   if(link){
    if(link.route?.path.startsWith('@request/')&&!issue)simulateRequest(true);
    showRoute(link.route,link.message);
@@ -293,8 +254,8 @@ async function selectProject(choice,keep=false,link){
 async function reloadSelected(){
  const selection=explorer.active;
  if(!selection||explorer.loading)return;
- if(state.root){
-  try{await scanProjects(state.root,state.epoch);}
+ if(!explorer.hostLogs){
+  try{await scanProjects(state.epoch);}
   catch(error){if(explorer.active===selection&&!explorer.loading)invalidatePreview(error.message);return;}
  }
  if(explorer.active!==selection||explorer.loading)return;
@@ -483,7 +444,7 @@ function standaloneTheme(){
  const hues={Default:220,Forest:155,Plum:280,Ocean:195,Copper:28,Rose:340};
  let theme='Default';
  try{
-  const saved=localStorage.getItem('explorer-theme');
+  const saved=freshSession?null:localStorage.getItem('explorer-theme');
   if(saved==='Default'||saved==='Midnight')theme='Midnight';
   else if(Object.hasOwn(hues,saved))theme=saved;
  }catch{}
@@ -855,11 +816,15 @@ function renderProjectNav(){
  const closed=new Set([...nav.querySelectorAll('details:not([open])')].map(el=>el.dataset.path));
  nav.replaceChildren();
 
+ const family=section==='reference'&&!query?aiderFamily(explorer.pages):null;
  let count=0,group,firstAttachment;
  for(const file of explorer.pages.values()){
   if(file.section!==section)continue;
+  if(family&&family.includes(file)&&file!==family[0])continue;
+  const grouped=family&&file===family[0];
+  const current=file.path===state.selected||(grouped&&family.some(item=>item.path===state.selected));
   const path=file.overview||file.projectSource||section==='request'?file.title:file.path.replace(/^@reference\//,'');
-  const label=file.path==='@request/02-instruction.txt'?'Instruction':
+  const label=grouped?'Aider family':file.path==='@request/02-instruction.txt'?'Instruction':
    file.path==='@request/03-project.txt'?'Project':
    file.prototypeFiles?'Starting point':file.indexLabel||(query?path:file.title);
   const index=query&&!(section==='browse'&&file.projectSource)&&file.text?file.text.toLowerCase().indexOf(query):-1;
@@ -882,16 +847,16 @@ function renderProjectNav(){
    if(!folders.has(key)){
     const folder=element('details');
     folder.dataset.path=key;
-    folder.open=!closed.has(key)||file.path===state.selected;
+    folder.open=!closed.has(key)||current;
     folder.append(element('summary','',part));
     parent.append(folder);folders.set(key,folder);
    }
    parent=folders.get(key);
   }
-  const item=element('button','nav-item'+(file.path===state.selected?' active':''));
+  const item=element('button','nav-item'+(current?' active':''));
   item.dataset.document=file.path;
   item.title=path;
-  item.setAttribute('aria-current',file.path===state.selected?'page':'false');
+  item.setAttribute('aria-current',current?'page':'false');
   item.innerHTML=icon(file.icon);
   const info=element('div');
   if(file.indexLabel)firstAttachment??=item;
@@ -899,7 +864,7 @@ function renderProjectNav(){
   markStudioFile(item,file);
   if(file.container)item.classList.add('game-container');
   if(file.sourceBytes)item.title+=' · '+sourceHint(file);
-  const stats=file.projectSource&&file.section==='browse'?'':fileStats(file);
+  const stats=grouped?'Shared rules · 2 encodings':file.projectSource&&file.section==='browse'?'':fileStats(file);
   if(stats)info.append(element('div','file-stats',stats));
   let line;
   if(index>=0){
@@ -1346,6 +1311,118 @@ function decorateSource(pre,lines,language){
   releaseGutter=()=>{};
  };
 }
+const encodingKey='{{AIDER_ENCODING}}';
+function aiderFamily(pages){
+ const files=['aider-common','aider','aider-explicit'].map(name=>pages.get('@reference/Patch/'+name+'.txt'));
+ if(!files.every(file=>file?.section==='reference'&&file.text))return null;
+ const parts=files[0].text.split(encodingKey);
+ return parts.length===2&&!parts[1].trim()?files:null;
+}
+function aiderExample(file){
+ return /^## Complete format example\s+[\s\S]*?^````text\r?\n([\s\S]*?)\r?\n````/m.exec(file.text)?.[1];
+}
+let compareAider=false;
+function aiderGuide(content,files,file,plan){
+ const guide=element('div','aider-guide');
+ const flow=element('div','aider-flow');
+ const labels=['Shared rules','Aider','Aider Explicit'];
+ const captions=['SEARCH / REPLACE','Literal lines','JSON line arrays'];
+ files.forEach((source,index)=>{
+  const choice=element('button','aider-option');
+  choice.setAttribute('aria-pressed',String(source===file));
+  choice.title=source.path.split('/').pop();
+  choice.append(element('strong','',labels[index]),element('span','',captions[index]));
+  choice.onclick=()=>openPage(source.path,false,null,{raw:false,clearSearch:true});
+  flow.append(choice);
+  if(!index)flow.append(element('span','aider-slot',encodingKey));
+ });
+ guide.append(flow);
+ const examples=files.slice(1).map(aiderExample);
+ if(examples.every(Boolean)){
+  const compare=element('details','aider-comparison');
+  compare.open=compareAider;
+  compare.ontoggle=()=>{if(compare.isConnected)compareAider=compare.open;};
+  compare.append(element('summary','','Compare the same edit in both formats'));
+  const pair=element('div','aider-pair');
+  examples.forEach((example,index)=>{
+   const column=element('div');
+   const sample=highlightPlan({...file,text:example});
+   for(const kind of sample.used)plan.used.add(kind);
+   const pre=element('pre');
+   pre.innerHTML=markedText(example,sample.mask);
+   column.append(element('strong','',labels[index+1]),pre);
+   pair.append(column);
+  });
+  compare.append(pair);
+  guide.append(compare);
+ }
+ const note=element('div','aider-note');
+ if(file!==files[0]){
+  const jump=element('button','','Jump to inserted rules ↓');
+  jump.onclick=()=>linkToPosition({heading:'aider-insert'});
+  note.append(jump);
+ }
+ note.append(element('span','','Raw and Copy use '+file.path.split('/').pop()));
+ guide.append(note);
+ content.append(guide);
+}
+const referenceHints={
+ DIFF_ID:'Identifies the requested change in the returned patch.',
+ UPLOAD_ID:'Identifies this upload of the project.',
+ PROJECT_SOURCE_NAME:'The project attachment name or range of numbered parts.',
+ USER_GAME_BRIEF:'The game description supplied by the user.',
+ USER_REQUESTED_CHANGES_OR_PRESERVE_DEFAULT:'Requested changes or the default instruction to preserve the game.',
+ TASK:'The task for this request.',
+ PATCH_FORMAT:'The selected patch format.',
+ PATCH_SYNTAX:'Studio inserts the rules for the selected patch format here.',
+ AIDER_ENCODING:'Studio inserts either literal lines or JSON line array rules here.',
+ INSTRUCTION_NAME:'The name of the instruction attachment.',
+ STARTING_POINT_ATTACHMENTS:'The files supplied as a starting point.',
+ RESOURCE_INVENTORY:'The resources available to the agent.',
+ ATTACHMENT_LIST:'The attachments for this request.',
+ MULTIPART_READING:'How to read a project split across attachments.',
+ RESOURCE_ID:'Identifies the requested resource.',
+ SCREENSHOT_NAME:'The attached snap filename.',
+ '#SCREENSHOT':'Begin instructions included when a snap is attached.',
+ '/SCREENSHOT':'End of the optional snap instructions.'
+};
+function renderReference(content,file){
+ const files=aiderFamily(explorer.pages);
+ const family=files?.includes(file);
+ const assembled=family&&file!==files[0];
+ const shared=assembled?files[0].text.split(encodingKey)[0]:'';
+ const text=shared+file.text;
+ const plan=highlightPlan({...file,text});
+ if(family)aiderGuide(content,files,file,plan);
+ const rules=markdown(assembled?shared:text,'',null,plan.mask.slice(0,assembled?shared.length:text.length));
+ content.insertAdjacentHTML('beforeend',rules.html);
+ if(family&&!assembled){
+  const options=element('div','aider-choices');
+  for(const source of files.slice(1)){
+   const option=element('button','',source.title+' →');
+   option.onclick=()=>openPage(source.path,false,()=>linkToPosition({heading:'aider-insert'}),{raw:false,clearSearch:true});
+   options.append(option);
+  }
+  content.append(options);
+ }
+ if(assembled){
+  const encoding=markdown(file.text,'encoding-',null,plan.mask.slice(shared.length));
+  const insert=element('section','aider-insert');
+  insert.id='aider-insert';
+  insert.append(element('div','aider-origin',encodingKey+'  ←  '+file.path.split('/').pop()));
+  insert.insertAdjacentHTML('beforeend',encoding.html);
+  content.append(insert);
+  rules.headings.push(...encoding.headings);
+ }
+ for(const mark of content.querySelectorAll('.colour-run')){
+  const key=mark.textContent.slice(2,-2);
+  if(referenceHints[key])mark.title=referenceHints[key];
+ }
+ renderIndex(file,rules.headings);
+ $('colour-key').hidden=!plan.used.size;
+ applyColourKey(file,plan);
+}
+
 function renderProject(file,keep=false){
  cancelPendingDocument();
  releaseSourceView();
@@ -1416,7 +1493,9 @@ function renderProject(file,keep=false){
  const plan=message&&!state.raw?highlightPlan(file):null;
  const prose=!state.raw&&(message||file.projectSource||markdownDocument||
   (!simulation&&/\.txt$/i.test(file.path)&&file.text.length<250000));
- if(prose){
+ if(prose&&file.section==='reference'&&/^@reference\/(Patch|Prompt)\//.test(file.path)){
+  renderReference(content,file);
+ }else if(prose){
   const rendered=markdown(file.text,simulation?'sim-heading-':'',file.projectSource?explorer.active?.docs:null,plan?.mask);
   content.innerHTML=rendered.html;
   renderIndex(file,rendered.headings);

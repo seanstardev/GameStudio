@@ -67,10 +67,10 @@ async function readInputs(choice){
  const bytes=new Uint8Array(await file.arrayBuffer());
  const stamp=await digest(bytes);
  const agent=choice.data&&await optionalFolder(choice.data,'Agent');
- const references=agent?await collect(agent):await Promise.all((explorer.hostReferences||[]).map(async({key,path})=>
+ const references=choice.bundled?await bundledReferences():agent?await collect(agent):await Promise.all((explorer.hostReferences||[]).map(async({key,path})=>
   referenceDocument(path,await readHostedFile(key,path))));
  references.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
- const problem=explorer.repo&&!choice.data?'Open Explorer in Studio for live references and prompt simulation.':explorer.repo?await checkFormatter(state.root):'';
+ const problem=choice.checkout?await checkFormatter(state.root):'';
  let intent='change';
  if(choice.intent){
   try{intent=await choice.intent();}
@@ -95,11 +95,10 @@ function invalidatePreview(message){
  notice(message+' Previous snapshot only. Prompt preview paused.',true);
 }
 function simulationProblem(project){
- if(project.label==='Demos')return 'Create a game from this demo to use Prompt.';
  if(project.intent==='unknown')return 'Could not read game creation details. Refresh to retry.';
  if(project.stale)return 'Refresh the project before simulating.';
  if(project.problem)return project.problem;
- if(!project.references.length)return 'Open the Game Studio repository to use Prompt and Reference.';
+ if(!project.references.length)return 'No reference documents available. Check the connected repository.';
  if(!project.ref)return 'Missing Data/Agent/agent-reference.txt. Prompt preview paused.';
  return project.pathProblem;
 }

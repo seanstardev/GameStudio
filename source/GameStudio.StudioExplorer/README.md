@@ -1,9 +1,30 @@
 # Studio Explorer
 
-The public checkout supplies the starter and published demos. Standalone
-Explorer also accepts the private authoring solution folder for browsing
-working games, demos and logs. Use the integrated viewer for live references
-and prompt simulation across both checkouts.
+Open **StudioExplorer.html** beside GameStudio.sln after building, or open the
+[checked-in copy](StudioExplorer.html) directly in desktop Chrome or Edge.
+Choose **Browse** and select Workspace or the folder containing it. Explorer
+checks for the games folder and either agents.xml or both resource and logs.
+A new workspace needs no games or demos. All access is read-only.
+
+Open **Developer options** and select the folder containing StudioExplorer.html.
+Explorer looks for source/GameStudio.Content/Data first. For a checkout, it checks
+GameStudio.sln and the code used to build prompts and read projects. For an
+installation, it checks the release in Data/version.json. Run Game Studio once
+after installing or updating to prepare Data. Both layouts must supply the
+[required documents](defaults.json) and a readable game template. A green wrench
+identifies live templates. Hover to see the folder name and relative Data path.
+Otherwise the build's included documents supply Prompt and Reference.
+
+The plug button manages connections. The browser can remember each folder
+and may request permission again. If a saved folder is unavailable,
+reconnect or explicitly disconnect it before using the included templates.
+Disconnecting the workspace returns to setup. Folder changes reset preview drafts.
+
+Integrated Explorer continues to use Studio's active workspace and content
+store automatically. Both viewers open Game template unless a project is
+specified or restored. Demo prompts never send a request or edit a demo.
+
+### Build and verify
 
 Build this project from Visual Studio or run these commands at the checkout root
 with the [Studio prerequisites](../../README.md#building-and-launching).
@@ -17,7 +38,7 @@ node --test (Get-ChildItem source/GameStudio.StudioExplorer/.Test/*.test.mjs).Fu
 ```
 
 The pinned Microsoft.Build.NoTargets SDK gives Visual Studio a build project
-without shipping another assembly. The normal build runs [GameStudio.Build](../GameStudio.Build/README.md). The output is [StudioExplorer.html](../../StudioExplorer.html).
+without shipping another assembly. The normal build runs [GameStudio.Build](../GameStudio.Build/README.md). The app embeds and ships [StudioExplorer.html](StudioExplorer.html). The build also creates a local launch copy beside GameStudio.sln.
 The generator reads the current sources on every build and replaces the page
 only when bytes change. Reload open tabs after rebuilding.
 
@@ -31,9 +52,12 @@ the App logo and default patch format directly from source. [Content](../GameStu
 supplies artwork, highlighting, the game API and shell publishing code.
 [Engine](../GameStudio.Engine/README.md) owns catalog decoding and request
 composition. Building Explorer alone needs no built Studio binaries or workspace.
-The standalone filename stays stable for existing bookmarks. Live reference
-documents come from Studio or the selected repository.
-Reference shows the original templates and patch rules. Use Prompt on a game or
+The standalone filename stays stable for existing bookmarks. Publishing App also ships the standalone HTML beside the application.
+In Reference, use Highlights to identify placeholders in templates and patch
+rules. Hover over a highlighted key for its meaning. Choose Aider family to
+read the shared rules, insert either encoding or compare both examples.
+Raw and Copy always use the selected source file. Search includes all three
+Aider files individually. Use Prompt on a game or
 the game template to preview the assembled message and attachments. Both Aider
 formats insert their encoding rules into the shared Aider rules. V4A uses its
 own rules. The request composer fills in the routing ID in each example.
