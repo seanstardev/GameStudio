@@ -31,7 +31,7 @@ async function locateData(root){
  }
  if(launchFolders)throw new Error('Select the parent folder containing GameStudio.sln.');
  const data=await optionalFolder(root,'Data');
- if(!data)throw new Error('Select the Game Studio folder containing StudioExplorer.html and its Data folder.');
+ if(!data)throw new Error('Select the Game Studio folder containing StudioExplorer.html and Data. Run Game Studio once to prepare Data.');
  await installedVersion(data);
  return {data,path:'Data',checkout:false};
 }
@@ -57,6 +57,7 @@ async function checkLiveFolder(root,full=true){
  const previous=liveLocations.get(root);
  if(previous&&previous.path!==source.path)throw new Error('Data location changed. Choose the Game Studio folder again.');
  for(const path of Object.keys(bundledFiles)){
+  if(!full&&!path.startsWith('Agent/')&&explorer.section==='reference')continue;
   const file=await requiredFile(source.data,path);
   if(!full)continue;
   if(path.startsWith('Agent/'))await referenceDocument(path.slice(6),file);
@@ -74,7 +75,7 @@ async function checkLiveFolder(root,full=true){
 }
 async function workspaceFolder(root){
  const folder=await optionalFolder(root,'Workspace')||root;
- if(!await optionalFolder(folder,'games'))throw new Error('Missing games folder. Select Workspace or the folder containing it.');
+ if(!await optionalFolder(folder,'games'))throw new Error('Missing games folder. Select Workspace or its parent. Run Game Studio once to create a workspace.');
  const resource=await optionalFolder(folder,'resource');
  if(resource&&await optionalFolder(folder,'logs'))return folder;
  // A newly cloned authoring workspace may not have runtime logs yet.
@@ -95,8 +96,8 @@ async function scanProjects(epoch){
  if(root&&!live)throw new Error('Reconnect the Game Studio folder.');
  const data=live?.data;
  const choices=new Map();
- const source={data,checkout:live?.checkout,bundled:!root};
- choices.set('starter',{...source,key:'starter',name:'Game template',label:'Template',
+
+ choices.set('starter',{key:'starter',name:'Game template',label:'Template',
   read:async()=>data?(await (await data.getDirectoryHandle('Template')).getFileHandle('game-template.html')).getFile():
    bundledFile('Template/game-template.html')});
  for(const [folder,label] of [['games','Games'],['demos','Demos']]){
@@ -107,12 +108,13 @@ async function scanProjects(epoch){
   for(const name of names.sort((a,b)=>a.localeCompare(b))){
    const key=folder+'/'+name;
    const file=async path=>(await (await directory.getDirectoryHandle(name)).getFileHandle(path)).getFile();
-   choices.set(key,{...source,key,name,label,
+   choices.set(key,{key,name,label,
     intent:folder==='games'?async()=>savedIntent(await directory.getDirectoryHandle(name)):null,
     read:()=>file('game.html'),snap:()=>file('snap.png')});
   }
  }
  if(epoch!==state.epoch)return;
+ explorer.source={data,checkout:live?.checkout,bundled:!root};
  explorer.repo=true;
  explorer.choices=choices;
 }
@@ -125,34 +127,32 @@ const requiredSource=()=>!!launchFolders;
 const workspaceOpen=()=>!document.body.classList.contains('needs-folder')&&!!state.workspace;
 const canOpen=()=>readyToOpen(state.workspace,state.root,requiredSource(),savedFolders.root);
 function showConnections(){
- const picker='showDirectoryPicker' in window;
+ const picker=typeof window.showDirectoryPicker==='function';
  for(const row of controls.querySelectorAll('[data-slot]')){
   const slot=launchFolders?'root':row.dataset.slot,active=state[slot],saved=savedFolders[slot];
-  row.querySelector('.folder-row strong').textContent=active?active.name:saved?saved.name+' · reconnect':'';
+  row.querySelector('.folder-row strong').textContent=active?.name??saved?.name??'';
   row.querySelector('[data-action=pick]').classList.toggle('primary',!workspaceOpen()&&!active&&!saved);
   row.querySelector('[data-action=resume]').classList.toggle('primary',!workspaceOpen()&&!!saved&&!active);
   row.querySelector('[data-action=resume]').hidden=!!active||!saved;
-  row.querySelector('[data-action=remove]').hidden=!active&&!saved;
+  row.querySelector('[data-action=remove]').hidden=!active&&!saved||!!launchFolders&&launchProfile.showSetup&&!active;
   row.querySelector('[data-action=pick]').disabled=!picker;
   row.classList.toggle('connected',!!active);
  }
  $('live-source').hidden=!state.root;
  $('live-source').title=state.root?'Live templates · '+state.root.name+'/'+liveLocations.get(state.root).path:'';
  $('open-explorer').disabled=!canOpen();
- $('open-explorer').textContent=workspaceOpen()?'Done':'Open Explorer';
- $('folder-hint').textContent=workspaceOpen()?'Changing folders resets preview drafts.':'Explorer only reads files in the selected folders.';
  $('refresh').disabled=!workspaceOpen();
  if(!picker)$('connection-message').textContent='Open this page in desktop Chrome or Edge to connect local folders.';
 }
 function returnToSetup(message=''){
+ resetStandaloneVisits();
  state.epoch++;
  cancelPendingDocument();
- if($('folders').open)$('folders').close();
  if($('game-preview').open)$('game-preview').close();
  resetFaults();
  clearProjects();
  document.body.classList.add('needs-folder');
- $('setup-host').append(controls);
+ $('setup-host').hidden=false;
  $('folder-heading').textContent=requiredSource()?'Open Game Studio':'Open workspace';
  $('connection-message').textContent=message;
  $('developer-options').open=!!savedFolders.root||requiredSource();
@@ -166,10 +166,13 @@ async function loadConnections(){
  clearProjects();
  await scanProjects(epoch);
  if(epoch!==state.epoch)return;
- $('folders').append(controls);
+ await refreshLibrary();
+ if(epoch!==state.epoch)return;
+ await openRoute();
+ if(epoch!==state.epoch)return;
+ if(!openAvailableReader())return returnToSetup($('notice').textContent||'The game template could not be opened.');
  document.body.classList.remove('needs-folder');
  showConnections();
- await openRoute();
 }
 async function validateConnections(full){
  const problems=[];
@@ -180,8 +183,15 @@ async function validateConnections(full){
    if(!await granted(handle))throw new Error('Read permission expired.');
    if(slot==='workspace')await workspaceFolder(handle);
    else{
-    await checkLiveFolder(handle,full);
-    if(launchFolders)state.workspace=await connectedWorkspace(handle);
+    const source=await checkLiveFolder(handle,full);
+    if(launchFolders){
+     const workspace=await connectedWorkspace(handle);
+     // Diagnostics holds the session handle. Resolving the same directory can return a new object.
+     if(!full&&!await workspace.isSameEntry(state.workspace))throw new Error('The authoring workspace changed. Reconnect to continue.');
+     if(state.root!==handle)continue;
+     if(full)state.workspace=workspace;
+    }
+    if(state[slot]===handle&&explorer.source)explorer.source=source;
    }
   }catch(error){
    if(state[slot]!==handle)continue;
@@ -212,47 +222,67 @@ function pageFolder(href){
  if(/^\/[A-Za-z]:\//.test(path))return path.slice(1).replaceAll('/','\\').replace(/([^:])\\$/,'$1');
  return path.replace(/\/$/,'')||'/';
 }
+function showFolderPath(hint,relative,title){
+ const path=pageFolder(new URL(relative+'/',location.href).href);
+ if(!path)return;
+ hint.title=title;
+ hint.querySelector('bdi').textContent=path;
+ const button=hint.querySelector('button');
+ button.setAttribute('aria-label','Copy path · '+title);
+ button.onclick=()=>copy(path);
+ hint.hidden=false;
+}
 async function startStandalone(){
- if(freshSession){
-  // A refresh returns to the launcher, including after following document links.
-  if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&history.state?.launchDepth){
-   history.go(-history.state.launchDepth);
-   return;
-  }
-  history.replaceState({launchDepth:history.length>1?1:0},'');
- }
- const hint=$('page-folder');
- const path=launchFolders?pageFolder(new URL(launchFolders.repository+'/',location.href).href):pageFolder(location.href);
- if(path){
-  $('folder-path').textContent=path;
-  hint.hidden=false;
-  $('copy-folder').onclick=()=>copy(path);
+ resetStandaloneVisits();
+ const hints=launchProfile?.hints;
+ const hint=controls.querySelector('.path-hint');
+ if(hints){
+  const developer=hint.cloneNode(true);
+  controls.querySelector('[data-slot=root] .folder-row').before(developer);
+  showFolderPath(developer,hints.repository,'Game Studio folder');
+  showFolderPath(hint,hints.workspace,'Workspace folder');
+ }else if(launchFolders)showFolderPath(hint,launchFolders.repository,'Game Studio folder');
+ else showFolderPath(hint,'.','Location of this Explorer page');
+ if(launchProfile?.exit){
+  $('connections').title='Disconnect and return to authoring setup';
+  $('connections').setAttribute('aria-label',$('connections').title);
  }
  if(launchFolders){
   const section=controls.querySelector('[data-slot=workspace]');
-  section.querySelector('h3').textContent='Game Studio folder';
-  section.querySelector('p').textContent='Select the folder containing GameStudio.sln to open your authoring workspace and live templates.';
-  hint.title='Game Studio folder';
+  section.querySelector('p').innerHTML='Select the Game Studio folder containing <strong>GameStudio.sln</strong>.';
   $('developer-options').hidden=true;
  }
  for(const slot of Object.keys(savedFolders)){
   if(launchFolders&&slot==='workspace')continue;
   const handle=await preference('get',slot).catch(()=>null);
-  savedFolders[slot]=state[slot]=handle;
+  savedFolders[slot]=handle;
+  state[slot]=launchProfile?.showSetup?null:handle;
  }
+ if(launchProfile?.showSetup)return returnToSetup();
  const issue=await validateConnections(true);
  if(issue||!canOpen())return returnToSetup(issue);
  try{await loadConnections();}
  catch(error){returnToSetup(error.message);}
 }
-function manageFolders(){
- $('connection-message').textContent='';
- $('developer-options').open=!!state.root||requiredSource();
- showConnections();
- $('folders').showModal();
+async function disconnectFolders(){
+ if(launchProfile?.exit)return launchProfile.exit();
+ if(checking)await checking;
+ launchProfile?.disconnected?.(state.root);
+ state.workspace=savedFolders.workspace=null;
+ state.root=savedFolders.root=null;
+ returnToSetup();
+ try{await preference('disconnect');}
+ catch{$('connection-message').textContent='The browser could not forget these folders. They may reopen on reload.';}
 }
-$('connections').onclick=manageFolders;
-$('live-source').onclick=manageFolders;
+$('connections').onclick=async()=>{
+ const button=$('connections');
+ button.disabled=true;
+ try{await withFolderControls(disconnectFolders);}
+ finally{
+  button.disabled=false;
+  if(!workspaceOpen())controls.querySelector('button.primary:not([hidden])')?.focus();
+ }
+};
 async function changeFolder(slot,action){
  if(launchFolders)slot='root';
  let handle=null;
@@ -265,24 +295,16 @@ async function changeFolder(slot,action){
  if(handle&&slot==='workspace')handle=await workspaceFolder(handle);
  const workspace=launchFolders&&handle?await connectedWorkspace(handle):null;
  if(checking)await checking;
- const opened=workspaceOpen();
  state[slot]=savedFolders[slot]=handle;
- if(launchFolders)state.workspace=workspace;
- const direct=!opened&&handle&&canOpen()&&(state.root||!$('developer-options').open);
- if(direct){
-  const issue=await validateConnections(true);
-  if(issue){returnToSetup(issue);return;}
+ if(launchFolders){
+  state.workspace=workspace;
+  launchProfile.connected();
  }
- if(opened||direct){
-  if(!canOpen())returnToSetup();
-  else{
-   try{await loadConnections();}
-   catch(error){returnToSetup(error.message);}
-  }
- }
- showConnections();
  try{await preference(handle?'put':'delete',slot,handle);}
- catch{$('connection-message').textContent='The browser could not save this choice. It applies to this session only.';}
+ catch{toast(handle?'The browser could not save this choice. It applies to this session only.':
+  'The browser could not forget this folder. It may reopen on reload.');}
+ if(handle&&canOpen()&&(state.root||!$('developer-options').open))return openConnections();
+ showConnections();
 }
 async function withFolderControls(work){
  $('connection-message').textContent='';
@@ -293,10 +315,10 @@ async function withFolderControls(work){
 }
 for(const button of controls.querySelectorAll('[data-action]'))button.onclick=()=>withFolderControls(()=>
  changeFolder(button.closest('[data-slot]').dataset.slot,button.dataset.action));
-$('open-explorer').onclick=()=>withFolderControls(async()=>{
- if(workspaceOpen())return $('folders').close();
+$('open-explorer').onclick=()=>withFolderControls(openConnections);
+async function openConnections(){
  const issue=await validateConnections(true);
  if(issue||!canOpen())return returnToSetup(issue);
  try{await loadConnections();}
  catch(error){returnToSetup(error.message);}
-});
+}

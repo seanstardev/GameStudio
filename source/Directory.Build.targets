@@ -17,7 +17,7 @@
     <PropertyGroup>
       <_PrivateRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../GameStudioAuthoring/'))</_PrivateRoot>
     </PropertyGroup>
-    <Error Condition="$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').ToUpperInvariant().StartsWith('$(_PrivateRoot.ToUpperInvariant())')) Or $([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '(?i)(^|[\\/])(GameStudioAuthoring|GameStudio\.Docs|StudioExplorer-FirstRun\.html|authoring-data)([\\/]|$)'))"
+    <Error Condition="$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').ToUpperInvariant().StartsWith('$(_PrivateRoot.ToUpperInvariant())')) Or $([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '(?i)(^|[\\/])(GameStudioAuthoring|GameStudio\.Docs|StudioExplorer-[^\\/]+\.html|authoring-data)([\\/]|$)'))"
            Text="Private authoring material cannot ship: %(ResolvedFileToPublish.RelativePath)" />
   </Target>
 </Project>

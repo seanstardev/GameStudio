@@ -118,27 +118,32 @@ namespace GameStudio.App.NativeUiTests
                 Call(workspace, "SetCreation", true, true, resource);
                 Program.Pump(Task.Delay(80));
                 var projectTab = (Button)Program.Field(bar, "_project");
-                Check(AutomationProperties.GetName(draft) == "Create game", "Creation instructions retain their dedicated input context");
-                var createPath = (string)workspace.GetType().Assembly.GetType("GameStudio.App.StudioIcons")!.GetField("Joystick")!.GetRawConstantValue()!;
+                Check(AutomationProperties.GetName(draft) == "Port game" && AutomationProperties.GetName(projectTab) == "Port game"
+                    && projectTab.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == "Port game"),
+                    "The bound starting point labels both the editor and the project action Port game");
+                var createPath = (string)workspace.GetType().Assembly.GetType("GameStudio.App.StudioIcons")!.GetField("CreateGame")!.GetRawConstantValue()!;
                 var expectedGeometry = Geometry.Parse(createPath).ToString();
                 Check(projectTab.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Any(path => path.Data?.ToString() == expectedGeometry),
-                    "The inset creation action uses the requested joystick glyph");
+                    "The port action uses the New game glyph");
                 var mode = workspace.GetType().GetProperty("SelectedMode")!.PropertyType;
                 Call(workspace, "SelectMode", Enum.Parse(mode, "PromptOnly"));
                 Check(workspace.GetVisualDescendants().OfType<Border>().Single(control => AutomationProperties.GetAutomationId(control) == "StartingPointCard").IsVisible == false,
                     "Ask agent does not automatically include the prototype");
                 Call(workspace, "SelectMode", Enum.Parse(mode, "Project"));
                 Call(workspace, "SetCreation", false, true, resource);
-                Check(AutomationProperties.GetName(draft) == "Request changes", "Applied creation state restores Request changes");
+                Check(AutomationProperties.GetName(draft) == "Request changes" && AutomationProperties.GetName(projectTab) == "Request changes",
+                    "Applied creation state restores Request changes");
+                Call(bar, "AttachWorkspace", (object)null!);
+                Call(workspace, "SetCreation", true, true, resource);
                 Call(bar, "SetCreation", true);
                 Call(bar, "AttachWorkspace", workspace);
                 window.Content = workspace;
                 window.Height = 300;
                 Program.Pump(Task.Delay(80));
                 var upload = (Control)Program.Field(bar, "_project");
-                Check(AutomationProperties.GetName(upload) == "Request changes"
+                Check(AutomationProperties.GetName(upload) == "Port game"
                     && upload.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Any(),
-                    "Creation keeps the Request changes action with its existing upload vector");
+                    "Reattaching a loaded starting-point project restores Port game with its existing upload vector");
                 using (var iconPreview = new RenderTargetBitmap(new PixelSize((int)window.ClientSize.Width, (int)window.ClientSize.Height)))
                 {
                     iconPreview.Render(window);

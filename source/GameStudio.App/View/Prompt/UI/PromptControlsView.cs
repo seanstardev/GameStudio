@@ -143,6 +143,15 @@ namespace GameStudio.App
                 : HorizontalAlignment.Stretch;
         }
 
+        public void SetProjectAction(string title, bool creating)
+        {
+            if (_post.Content is ConfirmationButtonView { NormalContent: PromptUploadLabelView label } button)
+            {
+                label.SetProjectAction(title, creating);
+                AutomationProperties.SetName(button, title);
+            }
+        }
+
         public void SetPostButton(PromptRequestModeEnum mode, Button? button)
         {
             var slot = mode == PromptRequestModeEnum.Project

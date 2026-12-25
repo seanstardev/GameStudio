@@ -10,6 +10,7 @@ namespace GameStudio.App
     internal sealed class PromptUploadLabelView : Grid
     {
         private readonly Control _icon;
+        private readonly StudioCaptionView _caption = new() { FontSize = 13, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         private readonly BusyIndicatorView _spinner = new(PromptRequestStyle.DisabledUploadForeground);
 
         private readonly TextBlock _warning = new()
@@ -48,7 +49,8 @@ namespace GameStudio.App
             const double size = PromptRequestStyle.UploadIconSize;
             var row = new StudioIconCaptionView { Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
             row.Children.Add(StudioIcons.Create(PromptRequestStyle.Icon(mode), StudioTheme.Brush("#F0F7FA"), size));
-            row.Children.Add(new StudioCaptionView { Text = PromptRequestStyle.Title(mode), FontSize = 13, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            _caption.Text = PromptRequestStyle.Title(mode);
+            row.Children.Add(_caption);
             _icon = StudioIcons.Create(StudioIcons.Upload, StudioTheme.Brush("#F0F7FA"), size);
             var slot = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
             slot.Children.Add(_icon);
@@ -76,6 +78,21 @@ namespace GameStudio.App
         }
 
         // Measure the action row independently of advisory text and temporary confirmation feedback.
+        public void SetProjectAction(string title, bool creating)
+        {
+            if (_caption.Text == title)
+                return;
+
+            _caption.Text = title;
+            var row = (StudioIconCaptionView)base.Children[0];
+
+            var icon = StudioIcons.Create(PromptRequestStyle.Icon(PromptRequestModeEnum.Project, creating),
+                StudioTheme.Brush("#F0F7FA"), PromptRequestStyle.UploadIconSize);
+
+            icon.IsVisible = row.Children[0].IsVisible;
+            row.Children[0] = icon;
+        }
+
         public double MeasureAction(double pairWidth)
         {
             var row = (StudioIconCaptionView)base.Children[0];

@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import {runInNewContext} from 'node:vm';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8').replaceAll('\r\n','\n');
+test('Icon artwork stays centred at the same scale regardless of source padding',()=>{
+ const html=read('../explorer.html');
+ const fit=runInNewContext(html.slice(html.indexOf('function fitIcon('),html.indexOf('function fitInlineIcon('))+'\nfitIcon');
+ for(const [x,y,width,height] of [[3,3,18,18],[0.94,1.22,19.56,21.34],[6,9,12,6],[2,4,20,16]]){
+  const path={style:{},getAttribute:()=>null};
+  const svg={localName:'symbol',firstElementChild:path,setAttribute(key,value){this[key]=value;}};
+  fit(svg,{x,y,width,height});
+  const [left,top,w,h]=svg.viewBox.split(' ').map(Number);
+  assert.equal(w,h);
+  assert.ok(Math.abs((x+width/2-left)/w-.5)<1e-6);
+  assert.ok(Math.abs((y+height/2-top)/h-.5)<1e-6);
+  assert.ok(Math.abs(Math.max(width,height)/w-.75)<1e-6);
+ }
+});
+
 test('Explorer embeds its own monogram with the Studio disc and theme colours',()=>{
  const page=read('../../../StudioExplorer.html');
  const logo=read('../../GameStudio.App/Assets/studio-explorer.svg').trim();

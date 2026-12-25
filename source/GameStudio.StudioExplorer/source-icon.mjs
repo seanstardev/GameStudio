@@ -9,9 +9,16 @@ const sourceIcons=new Map([
  ['txt',['text/plain','text-file']],
  ['svg',['image/svg+xml','landscape']]
 ]);
-export function sourceIcon(path,mediaType,manifestType){
+function sourceFormatForPath(path){
  const extension=/\.([^.\/]+)$/.exec(path)?.[1].toLowerCase();
- const match=sourceIcons.get(extension);
+ return sourceIcons.get(extension);
+}
+// Fault logs supply a path without the original project manifest.
+export function faultPathIcon(path){
+ return sourceFormatForPath(path)?.[1]??'text-file';
+}
+export function sourceIcon(path,mediaType,manifestType){
+ const match=sourceFormatForPath(path);
  if(!match||match[0]!==mediaType||mediaType!==manifestType)return 'source-braces';
  return match[1];
 }

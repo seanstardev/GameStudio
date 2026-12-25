@@ -27,7 +27,8 @@ namespace GameStudio.Build
 
             string[] scripts = ["highlighting", "navigation", "connections", "projects", "diagnostics", "prompt", "preview", "sample-view"];
 
-            var projects = "const syntaxWorkerSource=" + Quote(BrowserLibrary.Worker()) + ";\n"
+            var projects = "const agentIconContrast=" + Quote(new Artwork().AgentIconContrast) + ";\n"
+                + "const syntaxWorkerSource=" + Quote(BrowserLibrary.Worker()) + ";\n"
                 + string.Join('\n', scripts.Select(name => Page(name + ".js"))) + "\ninstallPromptResize();";
 
             return Page("explorer.html")
@@ -51,7 +52,7 @@ namespace GameStudio.Build
             var lines = new List<string>();
             foreach (var (id, name) in symbols)
             {
-                var paint = name == "JavaScript"
+                var paint = name is "JavaScript" or "Agent"
                     ? " fill=\"currentColor\" fill-rule=\"evenodd\" stroke=\"none\""
                     : "";
 

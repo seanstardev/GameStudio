@@ -26,9 +26,6 @@ namespace GameStudio.App
             }
         }
 
-        internal static byte[]? Png(Uri provider, Uri? iconSource)
-            => Cached(provider, iconSource)?.AsSpan().ToArray();
-
         public static Bitmap? Create(Uri provider, Uri? iconSource)
         {
             var bytes = Cached(provider, iconSource);

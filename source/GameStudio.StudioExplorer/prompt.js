@@ -5,17 +5,22 @@ const exampleBriefs={
 function changeBrief(current,previous,next){
  return current===exampleBriefs[previous]?exampleBriefs[next]:current;
 }
+function agentTitle(){
+ const header=element('div','agent-title');
+ header.insertAdjacentHTML('afterbegin',icon('chat-icon'));
+ header.append(element('span','','Agent prompt'));
+ return header;
+}
 function renderEmptyPrompt(content,problem){
  const box=element('section','agent-prompt');
- const header=element('div','agent-title','Agent prompt');
- header.insertAdjacentHTML('afterbegin',icon('chat-icon'));
  const hint=element('div','agent-hint',problem||'Use the prompt below to see what the agent will receive.');
  if(problem)hint.setAttribute('role','alert');
- box.append(header,hint,sendPreview());
+ box.append(agentTitle(),hint,sendPreview());
  content.replaceChildren(box);
 }
 function sendPreview(){
- const footer=element('div','agent-send','Preview only');
+ const footer=element('div','agent-send');
+ footer.append(element('span','','Preview only'));
  const send=element('button');
  send.disabled=true;send.setAttribute('aria-label','Send unavailable in preview');
  send.innerHTML=icon('nav-arrow');
@@ -34,8 +39,7 @@ function optionalSamples(){
 // Only decorate Read after the colour key has matched the original message.
 function renderAgentPrompt(content){
  const box=element('section','agent-prompt');
- const header=element('div','agent-title','Agent prompt');
- header.insertAdjacentHTML('afterbegin',icon('chat-icon'));
+ const header=agentTitle();
  const files=element('div','agent-files');
  for(const file of explorer.pages.values()){
   if(file.section!=='request'||file.path===state.selected)continue;
@@ -66,6 +70,46 @@ function renderAgentPrompt(content){
  if(body.textContent.trim())scroll.append(body);
  box.append(header,scroll,sendPreview());
  content.append(box);
+}
+
+const promptMotion=new Set();
+function cancelPromptMotion(){
+ for(const motion of promptMotion)motion.cancel();
+ promptMotion.clear();
+}
+const glassDuration=165,previewDuration=255;
+function movePromptPart(node,frames,duration,delay=0,entering=false){
+ const motion=node.animate(frames,{duration,delay,easing:'ease-in-out',fill:'backwards',direction:entering?'reverse':'normal'});
+ promptMotion.add(motion);
+ motion.onfinish=()=>promptMotion.delete(motion);
+ return motion;
+}
+function movePromptPreview(preview,entering){
+ // Move the rendered scroll pane as one layer, including the full message and attachments.
+ const {opacity,transform}=getComputedStyle(preview);
+ movePromptPart(preview,[
+  {opacity,transform},{opacity,offset:.32},{opacity:0,transform:'translateY(42%)'}
+ ],previewDuration,0,entering);
+}
+function showPromptTransfer(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const preview=document.querySelector('.agent-prompt .agent-scroll');
+ if(preview)movePromptPreview(preview,true);
+ movePromptPart($('prompt-overlay'),[{transform:'none'},{transform:'translateY(100%)'}],glassDuration,0,true);
+}
+async function lowerPromptGlass(){
+ const glass=$('prompt-overlay');
+ const preview=document.querySelector('.agent-prompt .agent-scroll');
+ const transform=getComputedStyle(glass).transform;
+ // Start a quick reversal at the current position of each layer.
+ const incoming=[...promptMotion];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(preview&&!reduced)movePromptPreview(preview,false);
+ for(const motion of incoming){motion.cancel();promptMotion.delete(motion);}
+ if(reduced)return true;
+ const lead=preview?previewDuration-glassDuration:0;
+ const motion=movePromptPart(glass,[{transform},{transform:'translateY(100%)'}],glassDuration,lead);
+ return motion.finished.then(()=>true,()=>false);
 }
 
 function installPromptResize(){

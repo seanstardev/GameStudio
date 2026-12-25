@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
@@ -15,6 +18,13 @@ namespace GameStudio.App
     /// <summary>Maps opaque Explorer keys to native readers so the browser cannot choose arbitrary filesystem paths.</summary>
     internal sealed class ExplorerCatalog
     {
+        private static readonly HttpClient IconClient = new(new HttpClientHandler
+        {
+            UseCookies = false,
+            AutomaticDecompression = DecompressionMethods.All,
+            MaxConnectionsPerServer = 2
+        }) { Timeout = TimeSpan.FromSeconds(6) };
+
         private readonly Dictionary<string, Func<Task<byte[]>>> _readers = new();
         private readonly List<object> _entries = new();
 
@@ -70,7 +80,7 @@ namespace GameStudio.App
             }
         }
 
-        // Only send unambiguous names and cached artwork. Never create or update the agent catalogue here.
+        // Expose only a read key. The browser cannot supply a URL or read the agent catalogue.
         private void AddAgentIcons(string workspace)
         {
             var file = Path.Combine(workspace, "agents.xml");
@@ -86,29 +96,49 @@ namespace GameStudio.App
                 if (agents == null)
                     return;
 
-                foreach (var group in agents.GroupBy(item => (string?)item.Element("name"), StringComparer.OrdinalIgnoreCase))
+                var keys = new Dictionary<(string Origin, string? Custom), string>();
+                foreach (var group in agents.GroupBy(item => ((string?)item.Element("name"))?.Trim(), StringComparer.OrdinalIgnoreCase))
                 {
                     if (string.IsNullOrWhiteSpace(group.Key) || group.Count() != 1)
                         continue;
 
                     var agent = group.First();
-                    if (!Uri.TryCreate((string?)agent.Element("url"), UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
+                    if (!Uri.TryCreate((string?)agent.Element("url"), UriKind.Absolute, out var url)
+                        || url.Scheme != Uri.UriSchemeHttps || url.UserInfo.Length != 0)
                         continue;
 
-                    var source = (string?)agent.Element("iconSource");
+                    var source = ((string?)agent.Element("iconSource"))?.Trim();
                     Uri? custom = null;
-                    if (source is not (null or "favicon") && (!Uri.TryCreate(source, UriKind.Absolute, out custom) || custom.Scheme != Uri.UriSchemeHttps))
+                    if (source is not (null or "favicon") && (!Uri.TryCreate(source, UriKind.Absolute, out custom)
+                        || custom.Scheme != Uri.UriSchemeHttps || custom.UserInfo.Length != 0))
                         continue;
 
-                    var image = ProviderFaviconCache.Png(url, custom);
-                    if (image != null)
-                        Add("AgentIcon", group.Key, () => Task.FromResult(image));
+                    var identity = (url.GetLeftPart(UriPartial.Authority), custom?.AbsoluteUri);
+                    if (!keys.TryGetValue(identity, out var key))
+                    {
+                        key = Register(() => ReadAgentIconAsync(url, custom));
+                        keys.Add(identity, key);
+                    }
+
+                    _entries.Add(new { key, group = "AgentIcon", name = group.Key });
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or XmlException)
             {
                 // Diagnostic records remain readable without optional icons.
             }
+        }
+
+        private static async Task<byte[]> ReadAgentIconAsync(Uri provider, Uri? custom)
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(18));
+
+            var image = custom == null
+                ? await ProviderFaviconLoader.DownloadAsync(IconClient, provider, deadline.Token).ConfigureAwait(false)
+                : await ProviderFaviconLoader.DownloadImageAsync(IconClient, custom, deadline.Token).ConfigureAwait(false);
+
+            return image
+                ?? throw new IOException("Agent artwork is unavailable.");
         }
 
         private void AddFolder(string workspace, string folder, string group, string? active)

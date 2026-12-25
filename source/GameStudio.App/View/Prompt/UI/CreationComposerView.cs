@@ -23,7 +23,7 @@ namespace GameStudio.App
 
         private readonly Grid _details = new() { ColumnSpacing = 10, RowSpacing = 7 };
         private readonly StudioCaptionView _name = new() { FontWeight = FontWeight.SemiBold, FontSize = 13, LineHeight = 16, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        private readonly StudioCaptionView _included = new() { Text = "Included with Create game", FontSize = 11, LineHeight = 14, VerticalAlignment = VerticalAlignment.Center, Foreground = StudioTheme.Brush("#9AB1CC") };
+        private readonly StudioCaptionView _included = new() { Text = "Included with Port game", FontSize = 11, LineHeight = 14, VerticalAlignment = VerticalAlignment.Center, Foreground = StudioTheme.Brush("#9AB1CC") };
         private readonly StartingPointBadgeView _badge = new();
         private readonly Grid _title = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 7 };
         private readonly StackPanel _words = new() { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
@@ -78,7 +78,7 @@ namespace GameStudio.App
 
             _included.Text = resource == null
                 ? "Restore the local resource before posting."
-                : "Included with Create game";
+                : "Included with Port game";
 
             if (changedResource)
             {

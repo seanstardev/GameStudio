@@ -16,8 +16,74 @@ function previewSource(project,uploadId){
   bytes:bytes+sizeOf(label),lines:lines+2};
 }
 // A selection is an immutable read of one HTML file. The UI never runs a selected game.
-const explorer={choices:new Map(),repo:false,active:null,version:0,pages:new Map(),tabs:[],pinned:new Set(),section:'browse',positions:new Map()};
+function documentReader(){
+ return {pages:new Map(),tabs:[],pinned:new Set(),positions:new Map(),recent:[],last:null};
+}
+const explorer={...documentReader(),choices:new Map(),repo:false,active:null,version:0,section:'browse'};
 const projectView=()=>!!explorer.active;
+let referenceReader=documentReader(),diagnosticReader=documentReader();
+let studioLibrary={files:[],error:''};
+const referenceHome='@reference/overview';
+function currentReader(){
+ if(isCapturedPage())return diagnosticReader;
+ return explorer.section==='reference'?referenceReader:explorer;
+}
+function readerOpen(){
+ return projectView()||referenceReader.pages.size>0;
+}
+function openAvailableReader(){
+ if(!readerOpen())return false;
+ if(!projectView()&&explorer.section!=='reference'){
+  document.body.classList.add('exploring');
+  openReference();
+ }
+ return true;
+}
+// Studio owns the source templates. Only the Reference reader assembles composite pages.
+async function refreshLibrary(){
+ const reader=referenceReader,library=studioLibrary;
+ let files;
+ try{
+  files=await readReferenceFiles();
+  if(reader!==referenceReader)return;
+  if(!sameReferences(library.files,files)&&!sameReferences(files,await readReferenceFiles()))
+   throw new Error('Reference files changed while reading. Try again.');
+  if(reader!==referenceReader)return;
+ }catch(error){
+  if(reader!==referenceReader)return;
+  library.error='Could not read Reference. '+error.message;
+  updateAreas();
+  notice(library.error,true);
+  return;
+ }
+ const recovered=!!library.error;
+ library.error='';
+ if(recovered){notice('');updateAreas();}
+ if(sameReferences(library.files,files))return;
+ const pages=new Map();
+ pages.set(referenceHome,{path:referenceHome,title:'Reference guide',section:'reference',icon:'studio-explorer-icon',overview:true});
+ for(const item of files){
+  const path='@reference/'+item.path;
+  pages.set(path,{...item,path,section:'reference'});
+ }
+ assembleAiderPages(pages);
+ const first=!reader.pages.size;
+ library.files=files;
+ reader.pages=pages;
+ if(first)reader.tabs=[referenceHome];
+ pruneTabs(reader);
+ if(first)restorePins(reader);
+ for(const path of reader.positions.keys())if(!pages.has(path))reader.positions.delete(path);
+ if(!pages.has(reader.last))reader.last=referenceHome;
+ if(currentReader()===reader&&!isCapturedPage()){
+  if(pages.has(state.selected)){
+   renderProject(pages.get(state.selected),true);
+   renderProjectNav();
+  }else openPage(referenceHome,false,null,{replace:true,clearSearch:true});
+  $('sync-time').textContent='Read '+new Date().toLocaleTimeString();
+ }
+ updateAreas();
+}
 const sizeOf=text=>new TextEncoder().encode(text).length;
 const number=value=>value.toLocaleString('en-GB');
 function element(tag,cls,text){
@@ -36,6 +102,8 @@ async function readHostedFile(key,name){
  return new File([await response.blob()],name);
 }
 async function openHosted(snapshot){
+ explorer.source={};
+ explorer.hostReferences=[];
  const logs=new Map();
  for(const {key,group,name,size,created,edited,snapKey,intentKey} of snapshot.entries){
   if(group==='AgentIcon'){
@@ -43,7 +111,7 @@ async function openHosted(snapshot){
    continue;
   }
   if(group==='Reference'){
-   (explorer.hostReferences??=[]).push({key,path:name});
+   explorer.hostReferences.push({key,path:name});
    continue;
   }
   if(group==='Diagnostics'){
@@ -56,11 +124,13 @@ async function openHosted(snapshot){
    snap:snapKey?()=>readHostedFile(snapKey,'snap.png'):null,read:()=>readHostedFile(key,'game.html')});
  }
  explorer.hostLogs=logs;
+ resetFaults();
+ await refreshLibrary();
  const template=explorer.choices.get('starter');
  if(template&&explorer.choices.size===1&&!location.hash){
   await selectProject(template,false,{route:null,message:''});
  }else await openRoute();
- if(!projectView())throw new Error($('notice').textContent||'The game template could not be opened.');
+ if(!openAvailableReader())throw new Error($('notice').textContent||'The game template could not be opened.');
 }
 function updateAreas(){
  const active=projectView(),section=explorer.section;
@@ -73,37 +143,41 @@ function updateAreas(){
   $(id).setAttribute('aria-pressed',String(id===area));
   $(id).disabled=!active&&id!=='diagnostics'&&id!=='reference';
  }
- $('reference').disabled=!active||!explorer.active.references.length;
+ $('area-project').disabled=!active&&!explorer.choices.size;
+ $('reference').disabled=!referenceReader.pages.size;
  $('diagnostics').disabled=!explorer.hostLogs&&!state.workspace;
  $('diagnostics').title=$('diagnostics').disabled?'Connect a workspace to inspect logs.':'';
- const issue=active?simulationProblem(explorer.active):'';
+ const issue=studioLibrary.error||(active?simulationProblem(explorer.active):'');
  $('request').disabled=!active||!!issue;
  $('request').title=issue;
- $('reference').title=active&&!explorer.active.references.length?'Open the Game Studio repository to view Reference.':'';
+ $('reference').title=$('reference').disabled?studioLibrary.error||'No reference documents available.':'';
  $('fault-scan-status').hidden=!diagnostics;
  $('copy').setAttribute('aria-label','Copy original document');
- $('open-tabs').hidden=!active||diagnostics;
- $('page-history').hidden=!active||diagnostics;
+ $('open-tabs').hidden=$('page-history').hidden=!readerOpen();
+ if(readerOpen())$('refresh').disabled=false;
  $('search').placeholder=area==='reference'?'Search reference…':area==='request'?'Search prompt…':'Search paths and contents…';
 }
-function openDiagnostics(){
- rememberPage();
- toggleMenu(false);
- scenarioVisibility(false);
- $('source-format').hidden=$('colour-key').hidden=true;
- $('doc-layout').classList.remove('with-index');
- $('docbar').hidden=false;
+function openDiagnostics(rescan=false){
  if(!state.workspace&&!explorer.hostLogs)return;
- if(faults.root!==(explorer.hostLogs||state.workspace))startFaultScan();
- state.selected=CAPTURED_PATH;
- updateAreas();
- renderDocument(capturedHome());
+ rememberPage();
+ if(rescan||faults.root!==(explorer.hostLogs||state.workspace))startFaultScan();
+ const file=diagnosticReader.pages.get(diagnosticReader.last);
+ const first=file?.capturedFault?file:faults.order.find(faultMatches);
+ faults.autoOpen=!first&&faults.scanning;
+ openFaultPage(first||capturedHome(),{replace:rescan,automatic:faults.autoOpen});
 }
-$('diagnostics').onclick=openDiagnostics;
-$('area-project').onclick=()=>{
- const last=explorer.tabs.findLast(path=>explorer.pages.get(path)?.section==='browse');
- $('search').value='';
- if(last)openPage(last);else showSection('browse');
+$('diagnostics').onclick=()=>openDiagnostics();
+$('area-project').onclick=async()=>{
+ if(!projectView()){
+  const epoch=state.epoch;
+  try{
+   if(!explorer.hostLogs)await scanProjects(epoch);
+   if(epoch===state.epoch)projectPicker.showPopover();
+  }catch(error){if(epoch===state.epoch)notice(error.message,true);}
+  return;
+ }
+ if(currentReader()===referenceReader&&explorer.active.references!==studioLibrary.files)await reloadSelected();
+ if(projectView())showSection('browse');
 };
 async function documentsOf(file,bytesIn){
  if(file.size>64*1024*1024)throw new Error('Game exceeds the 64 MiB reader limit.');
@@ -129,8 +203,17 @@ async function documentsOf(file,bytesIn){
 }
 function clearProjects(){
  explorer.version++;
+ projectSnaps.clear();
  explorer.choices.clear();
+ referenceReader=documentReader();
+ studioLibrary={files:[],error:''};
+ explorer.source=null;
  promptDrafts.clear();
+ resetDraft();
+ $('example-task').value='';
+ $('draft-strip').replaceChildren();
+ $('source-format').value=exportSettings.defaultFormat;
+ toggleMenu(false);
  explorer.repo=false;
  explorer.loading=false;
  $('project-picker').hidePopover();
@@ -145,7 +228,7 @@ function leaveProject(){
  explorer.active=null;explorer.section='browse';
  resetNavigation();
  syntaxCache.clear();
- explorer.pages.clear();explorer.tabs=[];explorer.pinned.clear();explorer.positions.clear();
+ Object.assign(explorer,documentReader());
  $('open-tabs').replaceChildren();
  $('open-tabs').hidden=$('source-format').hidden=true;
  $('doc-layout').classList.remove('with-index');
@@ -164,14 +247,14 @@ async function selectProject(choice,keep=false,link){
   savePins();
   if(!link)routeVersion++;
  }
- const current=keep?parsePageHash(location.hash):null;
+ const current=keep?parsePageHash(currentVisit()):null;
  if(!keep)cancelPendingDocument();
  const version=++explorer.version;
  const previous=explorer.active?.key||'';
  explorer.loading=true;
  const finish=keep?null:startLoading('Opening '+choice.name+'…');
  try{
-  const inputs=await readInputs(choice);
+  const inputs=await readInputs(choice,studioLibrary.files);
   if(version!==explorer.version)return;
   const previousProject=explorer.active;
   if(keep&&previousProject&&!previousProject.stale&&sameInputs(inputs,previousProject))return;
@@ -180,7 +263,9 @@ async function selectProject(choice,keep=false,link){
   if(link?.route&&link.route.uid!==uid)throw new Error('The linked game changed while opening.');
   if(keep&&previousProject?.uid!==uid)throw new Error('A different game now occupies this folder. Reopen it from the project list.');
   const ref=references.find(doc=>doc.path==='agent-reference.txt');
-  if(!sameInputs(inputs,await readInputs(choice)))throw new Error('Inputs changed while reading. Try again.');
+  // Project and Prompt consume a consistent snapshot of the Studio templates.
+  const verified=studioLibrary.error?studioLibrary.files:await readReferenceFiles();
+  if(!sameInputs(inputs,await readInputs(choice,verified)))throw new Error('Inputs changed while reading. Try again.');
   if(version!==explorer.version)return;
   const resumePrompt=!keep&&!link&&!isCapturedPage()&&explorer.section==='request';
   const area=keep?(isCapturedPage()?'diagnostics':explorer.section):resumePrompt?'request':'browse';
@@ -201,48 +286,50 @@ async function selectProject(choice,keep=false,link){
   const pathProblem=exportProblem(docs);
   const includeBundle=ref&&!problem&&!pathProblem;
   const pages=new Map([overview,...(includeBundle?[bundle]:[]),...indexed].map(doc=>[doc.path,doc]));
-  for(const item of references){
-   const path='@reference/'+item.path;
-   if(pages.has(path))throw new Error('Conflicting reference path.');
-   pages.set(path,{...item,path,section:'reference'});
-  }
   previousProject?.measurement?.cancel();
   explorer.active={...choice,docs,uid,ref,file,references,stamp,problem,intent:inputs.intent,pathProblem};
-  configurePrompt(previousProject,keep);
+  const returning=configurePrompt(previousProject,keep);
   syntaxCache.clear();
   explorer.pages=pages;
   if(!keep){
    resetNavigation();
+   explorer.section='browse';
    state.selected=null;
-   explorer.tabs=[];explorer.pinned.clear();explorer.positions.clear();
+   const saved=returning?.reader||documentReader();
+   explorer.tabs=saved.tabs;explorer.pinned=saved.pinned;explorer.positions=saved.positions;
+   explorer.recent=saved.recent;explorer.last=null;
    state.raw=false;$('search').value='';$('nav').scrollTop=0;
   }
   const next=keep&&pages.has(state.selected)?state.selected:overview.path;
   explorer.tabs=[overview.path,...explorer.tabs.filter(path=>path!==overview.path)];
+  const issue=studioLibrary.error||simulationProblem(explorer.active);
+  if(!issue){
+   simulateRequest(true,!!returning?.ready);
+   if(!keep&&!returning&&!explorer.tabs.includes('@request/01-chat.md'))explorer.tabs.push('@request/01-chat.md');
+  }
   pruneTabs();
-  if(!keep)restorePins();
+  if(!keep&&!returning)restorePins();
   
   showCurrentProject(choice);
   document.body.classList.add('exploring');
   $('project').dataset.activeName=choice.name;
-  const issue=simulationProblem(explorer.active);
   $('refresh').disabled=false;
   $('fault-scan-status').hidden=true;
   $('sync-time').textContent='Read '+new Date().toLocaleTimeString();
   $('search').placeholder='Search paths and contents…';
   notice(issue,!!issue);
   if(link){
-   if(link.route?.path.startsWith('@request/')&&!issue)simulateRequest(true);
    showRoute(link.route,link.message);
   }
-  else if(area==='request'&&!issue)simulateRequest();
-  else if(area==='reference'&&previous&&references.length)showSection('reference');
-  else if(area==='diagnostics'&&previous)openDiagnostics();
+  else if(area==='request'&&!issue)showSection('request',keep);
+  else if(area==='reference'&&previous)updateAreas();
+  else if(area==='diagnostics'&&previous)updateAreas();
   else if(current&&matchesProject(current)&&area==='browse'){
    const target=resolvePage(current);
    if(!target)showRoute(null,'This file is no longer available. Showing Overview.');
    else openPage(target.path,true,undefined,{replace:true,anchor:current});
   }
+  else if(returning&&!keep)showSection('browse');
   else openPage(next,keep);
  }catch(error){
   if(version!==explorer.version)return;
@@ -292,25 +379,36 @@ function renewRequest(){
 const promptState={mode:'project',intent:'change'};
 function configurePrompt(previous,keep){
  const project=explorer.active,starter=project.key==='starter';
+ let remembered;
  if(!keep){
   if(previous)promptDrafts.set(previous.key,{uid:previous.uid,task:$('example-task').value,
-   format:$('source-format').value,intent:promptState.intent,items:[...draft],snapNumber});
+   format:$('source-format').value,intent:promptState.intent,items:[...draft],snapNumber,
+   reader:{tabs:explorer.tabs,pinned:explorer.pinned,positions:explorer.positions,recent:explorer.recent},
+   ready:previous.previewReady,mode:promptState.mode,upload:exampleUpload,routing:state.exampleId,
+   stamp:previous.stamp,references:previous.references,problem:previous.problem,projectIntent:previous.intent});
   const saved=promptDrafts.get(project.key);
-  const remembered=saved?.uid===project.uid?saved:null;
+  remembered=saved?.uid===project.uid?saved:null;
+  if(remembered){
+   promptDrafts.delete(project.key);
+   remembered.ready=remembered.ready&&sameInputs({...remembered,intent:remembered.projectIntent},project);
+  }
   resetDraft();
   if(remembered){
    snapNumber=remembered.snapNumber;
-   draft.push(...remembered.items.map(item=>item.snap?snapshotSample(item.snap):item));
+   for(const item of remembered.items)if(item.snap)snapshotSamples.set(item.snap,item);
+   draft.push(...remembered.items);
+   exampleUpload=remembered.upload;state.exampleId=remembered.routing;
   }
   if(starter)promptState.intent=remembered?.intent||'create';
   const intent=starter?promptState.intent:project.intent;
   $('example-task').value=remembered?.task??exampleBriefs[intent]??$('example-task').defaultValue;
   if(remembered)$('source-format').value=remembered.format;
  }
- promptState.mode='project';
+ promptState.mode=remembered?.ready?remembered.mode:'project';
  if(!starter)promptState.intent=project.intent==='unknown'?'change':project.intent;
  $('scenario-kind').closest('label').hidden=!starter;
  $('prompt-game').textContent=project.name;
+ return remembered;
 }
 function resetDraft(){
  draft.length=0;snapNumber=0;snapshotSamples.clear();$('snap-list').hidePopover();
@@ -444,7 +542,7 @@ function standaloneTheme(){
  const hues={Default:220,Forest:155,Plum:280,Ocean:195,Copper:28,Rose:340};
  let theme='Default';
  try{
-  const saved=freshSession?null:localStorage.getItem('explorer-theme');
+  const saved=launchProfile?.temporary?null:localStorage.getItem('explorer-theme');
   if(saved==='Default'||saved==='Midnight')theme='Midnight';
   else if(Object.hasOwn(hues,saved))theme=saved;
  }catch{}
@@ -476,27 +574,32 @@ function explorerLogo(graphite){
 
 }
 // Keep native selection and keyboard handling under the same arrow as the project picker.
-for(const select of document.querySelectorAll('select:not(#add-resource)')){
+function selectField(control){
  const field=element('span','select-field');
- select.replaceWith(field);
- field.append(select);
+ if(control.parentNode)control.replaceWith(field);
+ field.append(control);
  field.insertAdjacentHTML('beforeend',icon('chevron'));
+ return field;
 }
+for(const select of document.querySelectorAll('select:not(#add-resource)'))selectField(select);
 function promptStatus(){
  const change=promptState.mode==='project';
  const button=document.querySelector(change?'#post-modes [data-mode=change]':'#post-modes [data-mode=prompt]');
  const status=element('div','prompt-status '+(change?'change':'ask'));
  status.append(button.querySelector('svg').cloneNode(true),element('span','action-name',button.querySelector('span').textContent));
  if(change){
-  const format=element('span','status-format',$('source-format').selectedOptions[0].textContent);
+  const format=element('span','status-format');
   format.insertAdjacentHTML('afterbegin',icon('file-diff'));
+  format.append(element('span','',$('source-format').selectedOptions[0].textContent));
   status.append(format);
  }
  return status;
 }
 function scenarioVisibility(request){
+ cancelPromptMotion();
  const project=promptState.mode==='project';
  const intent=promptState.intent;
+ const projectAction=intent==='port'?'Port game':intent==='create'?'Create game':'Request changes';
  $('scenario-kind').value=intent;
  const locked=request&&!!explorer.active.previewReady;
  const search=$('search');
@@ -509,8 +612,7 @@ function scenarioVisibility(request){
  $('clear-prompt').hidden=locked;
  if(summary){
   const format=$('source-format').selectedOptions[0].textContent;
-  const label=intent==='port'?'Port prototype':intent==='create'?'Create game':'Request changes';
-  $('prompt-action').textContent=project?label:'Ask agent';
+  $('prompt-action').textContent=project?projectAction:'Ask agent';
   if(project){
    const caption=element('span','prompt-format option-caption',format);
    caption.insertAdjacentHTML('afterbegin',icon('file-diff'));
@@ -518,9 +620,12 @@ function scenarioVisibility(request){
   }
  }
  $('composer').inert=locked;
+ $('prompt-resize').inert=locked;
+ $('sim-options').inert=locked&&!summary;
+ if(locked)$('snap-list').hidePopover();
  for(const label of $('sim-options').querySelectorAll('label'))label.inert=locked;
  const action=document.querySelector('#post-modes [data-mode=change]');
- action.querySelector('span').textContent=intent==='change'?'Request changes':'Create game';
+ action.querySelector('span').textContent=projectAction;
  action.querySelector('use').setAttribute('href',intent==='change'?'#joystick':'#create-game');
  if(locked&&!summary)$('preview-action').replaceChildren(promptStatus());
  const starting=request&&intent==='port';
@@ -549,7 +654,9 @@ for(const button of $('post-modes').children){
   simulateRequest(false,true);
  };
 }
-$('edit-prompt').onclick=()=>{
+$('edit-prompt').onclick=async()=>{
+ const project=explorer.active;
+ if(!await lowerPromptGlass()||project!==explorer.active||$('prompt-overlay').hidden)return;
  explorer.active.previewReady=false;
  promptState.mode='project';
  simulateRequest();
@@ -649,12 +756,12 @@ function fileStats(file){
 }
 function simulateRequest(refreshOnly=false,generate=false){
  const project=explorer.active;
- if(!project||simulationProblem(project))return;
+ if(!project||studioLibrary.error||simulationProblem(project))return;
  const chat='@request/01-chat.md';
  if(!project.previewReady){
   for(const [key,item] of explorer.pages)if(item.section==='request'){
    explorer.pages.delete(key);
-   explorer.positions.delete(key);
+   if(!refreshOnly)explorer.positions.delete(key);
   }
   let problem='';
   if(generate){
@@ -670,19 +777,21 @@ function simulateRequest(refreshOnly=false,generate=false){
    icon:'chat-icon',emptyPrompt:true,message:problem});
   pruneTabs();
  }
- if(!refreshOnly)openPage(chat,false,null,{clearSearch:true,raw:false});
+ if(!refreshOnly)openPage(chat,false,generate&&project.previewReady?showPromptTransfer:null,{reader:explorer,clearSearch:true,raw:false});
 }
 $('return-chat').onclick=()=>openPage('@request/01-chat.md',false,null,{clearSearch:true,raw:false});
-$('request').onclick=async()=>{
+$('request').onclick=()=>openPrompt();
+async function openPrompt(chat=false){
  if(explorer.entering||!explorer.active)return;
  const key=explorer.active.key,selected=state.selected;
  explorer.entering=true;
  try{await refresh();}
  finally{explorer.entering=false;}
  if(explorer.active?.key!==key||$('request').disabled||state.selected!==selected)return;
- $('search').value='';
- simulateRequest();
-};
+ if(!explorer.pages.has('@request/01-chat.md'))simulateRequest(true);
+ if(chat)openPage('@request/01-chat.md',false,null,{reader:explorer,clearSearch:true});
+ else showSection('request');
+}
 function documentScroller(){
  return document.querySelector('#scroll #content > pre.raw:not([hidden]),#content > .agent-prompt > .agent-scroll')||$('scroll');
 }
@@ -694,87 +803,162 @@ function restorePosition(position){
  documentScroller().scrollTo({top:0,left:0,...position,behavior:'instant'});
 }
 function openPage(path,keep=false,after,options={}){
- const file=explorer.pages.get(path);
+ const reader=options.reader||currentReader();
+ const file=reader.pages.get(path);
  if(!file)return;
  pageMenu.hidePopover();
  showDocument(file,()=>{
-  if(explorer.pages.get(path)!==file)return;
+  if(reader.pages.get(path)!==file||(reader!==explorer&&reader!==referenceReader))return;
   rememberPage();
-  if(options.pin)explorer.pinned.add(path);
+  if(options.pin)reader.pinned.add(path);
   recordVisit(file,{...options,replace:keep||options.replace});
-  displayPage(file,keep,options);
-  savePins();
+  displayPage(file,keep,options,reader);
+  savePins(reader);
   after?.();
  });
 }
-function displayPage(file,keep,options){
+function displayPage(file,keep,options,reader){
  const path=file.path;
- if(isCapturedPage())state.raw=false;
- const position=options.route?options.position:explorer.positions.get(path);
- if(options.route){
-  state.raw=position?.raw??false;
+ if(isCapturedPage()){state.raw=false;faults.selection=null;}
+ const position=options.route?options.position:reader.positions.get(path);
+ if(options.route||reader!==currentReader()||isCapturedPage()){
   $('search').value=position?.search??'';
  }
- if(options.raw!==undefined)state.raw=options.raw;
- if(file.htmlAttachment)state.raw=options.raw??position?.raw??false;
- if(file.emptyPrompt||file.media)state.raw=false;
+ state.raw=options.raw??position?.raw??false;
+ if(file.emptyPrompt||file.media||file.overview)state.raw=false;
  if(options.clearSearch)$('search').value='';
  state.selected=path;
  explorer.section=file.section;
+ activateTab(reader,file);
+ if(file.aider)reader.aiderPath=path;
  scenarioVisibility(file.section==='request');
- if(!explorer.tabs.includes(path)){
-  if(!explorer.pinned.has(path))explorer.tabs=explorer.tabs.filter(isKeptTab);
-  explorer.tabs.push(path);
- }
  updateAreas();
- renderProject(file,keep);
+ renderProject(file,keep,true);
  renderProjectNav();
  restorePage(position);
  toggleMenu(false);
 }
-function showSection(section){
- $('search').value='';
- const last=explorer.tabs.findLast(key=>explorer.pages.get(key).section===section);
- openPage(last||Array.from(explorer.pages.values()).find(item=>item.section===section)?.path);
+function sectionTabs(reader,section){
+ return reader.tabs.filter(path=>reader.pages.get(path)?.section===section);
 }
-$('reference').onclick=()=>showSection('reference');
-function pruneTabs(){
+function sectionHome(file){
+ return file.overview||file.capturedIndex||file.path==='@request/01-chat.md';
+}
+function keepOtherTabs(reader,file){
+ reader.tabs=reader.tabs.filter(path=>{
+  const other=reader.pages.get(path);
+  return reader.pinned.has(path)||(other&&(other.section!==file.section||sectionHome(other)));
+ });
+}
+function activateTab(reader,file){
+ const path=file.path;
+ if(!reader.tabs.includes(path)){
+  if(!reader.pinned.has(path)&&!sectionHome(file))keepOtherTabs(reader,file);
+  reader.tabs.push(path);
+ }
+ reader.recent=[path,...reader.recent.filter(key=>key!==path&&reader.tabs.includes(key))];
+ reader.last=path;
+}
+function showSection(section,replace=false){
+ const visible=sectionTabs(explorer,section);
+ const last=explorer.recent.find(key=>visible.includes(key))||visible[0]||(section==='request'?'@request/01-chat.md':null);
+ if(last)openPage(last,false,null,{reader:explorer,replace,clearSearch:true});
+}
+function openReference(){
+ const reader=referenceReader;
+ if(!reader.pages.size)return;
+ if(explorer.loading){
+  explorer.version++;
+  explorer.loading=false;
+ }
+ openPage(reader.last||referenceHome,false,null,{reader});
+}
+$('reference').onclick=openReference;
+function pruneTabs(reader=explorer){
  updateHistoryButtons();
- explorer.tabs=explorer.tabs.filter(path=>explorer.pages.has(path));
- for(const path of explorer.pinned)if(!explorer.pages.has(path))explorer.pinned.delete(path);
+ reader.tabs=reader.tabs.filter(path=>reader.pages.has(path));
+ for(const path of reader.pinned)if(!reader.pages.has(path))reader.pinned.delete(path);
 }
-function isKeptTab(path){
- return explorer.pages.get(path)?.overview||explorer.pinned.has(path);
+function selectTab(path,replace=false){
+ const file=currentReader().pages.get(path);
+ if(!file)return;
+ if(file.section==='diagnostics')return openFaultPage(file,{replace});
+ openPage(path,false,revealTreeSelection,{replace});
 }
 function togglePin(path){
- const pinned=explorer.pinned;
- if(pinned.has(path)){
-  pinned.delete(path);
-  explorer.tabs=explorer.tabs.filter(isKeptTab);
-  explorer.tabs.push(path);
-  if(state.selected!==path&&!isKeptTab(state.selected))return openPage(path,false,undefined,{replace:true});
- }else pinned.add(path);
- savePins();
+ const reader=currentReader(),file=reader.pages.get(path);
+ if(reader.pinned.delete(path)){
+  keepOtherTabs(reader,file);
+  reader.tabs.push(path);
+  if(!reader.tabs.includes(state.selected))return selectTab(path,true);
+ }else reader.pinned.add(path);
+ savePins(reader);
  renderTabs();
 }
+function closeTab(reader,file){
+ if(file.overview&&file.section==='browse')return;
+ const path=file.path;
+ forgetTabVisits(file);
+ reader.pinned.delete(path);
+ reader.tabs=reader.tabs.filter(key=>key!==path);
+ reader.recent=reader.recent.filter(key=>key!==path);
+ reader.positions.delete(path);
+ savePins(reader);
+ const visible=sectionTabs(reader,file.section);
+ const next=reader.recent.find(key=>visible.includes(key))||visible[0];
+ if(reader.last===path)reader.last=next;
+ if(reader===currentReader()&&state.selected===path){
+  if(next)selectTab(next,true);
+  else if(projectView())openPage(explorer.tabs[0],false,null,{reader:explorer,replace:true});
+  else if(referenceReader.pages.size)openPage(referenceHome,false,null,{reader:referenceReader,replace:true});
+  reader.positions.delete(path);
+ }else{renderTabs();updateHistoryButtons();}
+}
 function renderTabs(){
+ const reader=currentReader();
  const tabs=$('open-tabs');
  tabs.hidden=false;tabs.replaceChildren();
- const visible=explorer.tabs.filter(path=>(explorer.pages.get(path).section==='reference')===(explorer.section==='reference'));
+ const section=reader.pages.get(state.selected)?.section;
+ function heading(owner,path,symbol,open){
+  const file=owner.pages.get(path);
+  if(!file||!owner.tabs.includes(path))return;
+  const active=reader===owner&&state.selected===path;
+  const fixed=file.section==='browse';
+  const tab=element('div','section-tab'+(active?' active':''));
+  const button=element('button',fixed?'overview-tab'+(active?' active':''):'tab-title',file.capturedFault?'Diagnostics':file.title);
+  button.setAttribute('aria-current',active?'page':'false');
+  button.insertAdjacentHTML('afterbegin',icon(symbol));
+  button.onclick=()=>{if(!active)open();};
+  if(fixed){tabs.append(button);return;}
+  tab.append(button,closeButton(owner,file));
+  tabs.append(tab);
+ }
+ function closeButton(owner,file){
+  const button=element('button','close-tab');
+  button.innerHTML=icon('clear');
+  button.setAttribute('aria-label','Close '+(file.capturedFault?'fault '+file.project+' '+recordedDate(file.recordedTime):file.title));
+  button.onclick=()=>closeTab(owner,file);
+  return button;
+ }
+ if(projectView())heading(explorer,explorer.tabs[0],'studio-explorer-icon',()=>openPage(explorer.tabs[0],false,null,{reader:explorer}));
+ if(!$('request').disabled)heading(explorer,'@request/01-chat.md','chat-icon',()=>openPrompt(true));
+ heading(referenceReader,referenceHome,'book',()=>openPage(referenceHome,false,null,{reader:referenceReader}));
+ if(!$('diagnostics').disabled){
+  const path=reader===diagnosticReader?CAPTURED_PATH:diagnosticReader.last||CAPTURED_PATH;
+  heading(diagnosticReader,path,'diagnostics-icon',()=>openDiagnostics());
+ }
+ const visible=sectionTabs(reader,section);
  for(const path of visible){
-  const active=path===state.selected,pinned=explorer.pinned.has(path);
-  const file=explorer.pages.get(path);
+  const file=reader.pages.get(path);
+  if(sectionHome(file))continue;
+  const active=path===state.selected,pinned=reader.pinned.has(path);
   const tab=element('div',(active?'active ':'')+(pinned?'pinned':'preview'));
   const select=element('button','tab-title',file.snap?file.indexLabel:file.title);
-  select.title=file.overview||file.projectSource||file.section==='request'?file.title:path;
-  select.onclick=()=>openPage(path,false,revealTreeSelection);
-  if(file.overview){
-   select.classList.add('overview-tab');
-   select.classList.toggle('active',active);
-   select.setAttribute('aria-current',active?'page':'false');
-   select.insertAdjacentHTML('afterbegin',icon(file.icon));
-   tabs.append(select);
-   continue;
+  select.title=file.projectSource||file.section==='request'?file.title:path;
+  select.onclick=()=>{if(!active)selectTab(path);};
+  if(file.capturedFault){
+   select.textContent=file.project+' · '+recordedDate(file.recordedTime);
+   select.title=file.title+' · '+recordedDate(file.recordedTime);
   }
   select.dataset.document=path;
   const pin=element('button','pin-tab');
@@ -784,19 +968,7 @@ function renderTabs(){
   pin.innerHTML=icon('pin');
   pin.onclick=()=>togglePin(path);
   tab.append(select,pin);
-  if(visible.length>1){
-   const close=element('button','close-tab');close.innerHTML=icon('clear');
-   close.setAttribute('aria-label','Close '+file.title);
-   close.onclick=()=>{
-    const index=explorer.tabs.indexOf(path);
-    explorer.pinned.delete(path);
-    explorer.tabs.splice(index,1);explorer.positions.delete(path);
-    savePins();
-    if(active)openPage(visible[Math.max(0,visible.indexOf(path)-1)]);
-    else renderTabs();
-   };
-   tab.append(close);
-  }
+  tab.append(closeButton(reader,file));
   tabs.append(tab);
  }
  revealActiveTab();
@@ -805,7 +977,7 @@ function revealActiveTab(){
  const tabs=$('open-tabs'),active=tabs.querySelector('.active');
  if(!active||!tabs.clientWidth)return;
  const bounds=tabs.getBoundingClientRect(),item=active.getBoundingClientRect();
- if(active.classList.contains('overview-tab'))return;
+ if(active.classList.contains('overview-tab')){tabs.scrollLeft=0;return;}
  const left=tabs.querySelector('.overview-tab')?.getBoundingClientRect().right??bounds.left;
  if(item.left<left)tabs.scrollLeft+=item.left-left;
  else if(item.right>bounds.right)tabs.scrollLeft+=item.right-bounds.right;
@@ -816,15 +988,21 @@ function renderProjectNav(){
  const closed=new Set([...nav.querySelectorAll('details:not([open])')].map(el=>el.dataset.path));
  nav.replaceChildren();
 
- const family=section==='reference'&&!query?aiderFamily(explorer.pages):null;
- let count=0,group,firstAttachment;
- for(const file of explorer.pages.values()){
+ function heading(title,symbol){
+  const row=element('h3','project-heading',title);
+  row.insertAdjacentHTML('afterbegin',icon(symbol));
+  nav.append(row);
+  group=title;
+ }
+ let count=0,group;
+ for(const file of currentReader().pages.values()){
   if(file.section!==section)continue;
-  if(family&&family.includes(file)&&file!==family[0])continue;
-  const grouped=family&&file===family[0];
-  const current=file.path===state.selected||(grouped&&family.some(item=>item.path===state.selected));
+  const grouped=file.aider&&!query;
+  if(grouped&&file.path!==(referenceReader.aiderPath??aiderPaths[0]))continue;
+  const current=file.path===state.selected;
   const path=file.overview||file.projectSource||section==='request'?file.title:file.path.replace(/^@reference\//,'');
-  const label=grouped?'Aider family':file.path==='@request/02-instruction.txt'?'Instruction':
+  const category=section==='reference'&&file.groupIcon;
+  const label=grouped?'Aider':category?file.title:file.path==='@request/02-instruction.txt'?'Instruction':
    file.path==='@request/03-project.txt'?'Project':
    file.prototypeFiles?'Starting point':file.indexLabel||(query?path:file.title);
   const index=query&&!(section==='browse'&&file.projectSource)&&file.text?file.text.toLowerCase().indexOf(query):-1;
@@ -835,23 +1013,23 @@ function renderProjectNav(){
    const game=file.overview||file.projectSource||file.container;
    const demo=explorer.active.label==='Demos';
    const title=game?(demo?'Demo':'Game'):'Source files';
-   if(group!==title){
-    const heading=element('h3','project-heading',title);
-    heading.insertAdjacentHTML('afterbegin',icon(game?(demo?'demo':'joystick'):'source-braces'));
-    nav.append(heading);
-    group=title;
-   }
+   if(group!==title)heading(title,game?(demo?'demo':'joystick'):'source-braces');
+  }else if(section==='request'&&!group&&file.path!=='@request/01-chat.md'){
+   heading('Attachments','paperclip');
   }
-  if(!query)for(const part of path.split('/').slice(0,-1)){
+  if(category&&group!==file.group)heading(file.group,category);
+  if(!query&&!category)for(const part of path.split('/').slice(0,-1)){
    key+='/'+part;
    if(!folders.has(key)){
     const folder=element('details');
     folder.dataset.path=key;
-    folder.open=!closed.has(key)||current;
+    folder.open=!closed.has(key);
     folder.append(element('summary','',part));
     parent.append(folder);folders.set(key,folder);
    }
    parent=folders.get(key);
+   // An earlier sibling may have created this folder while it was closed.
+   if(current)parent.open=true;
   }
   const item=element('button','nav-item'+(current?' active':''));
   item.dataset.document=file.path;
@@ -859,19 +1037,25 @@ function renderProjectNav(){
   item.setAttribute('aria-current',current?'page':'false');
   item.innerHTML=icon(file.icon);
   const info=element('div');
-  if(file.indexLabel)firstAttachment??=item;
   info.append(element('div','nav-name',label));
   markStudioFile(item,file);
   if(file.container)item.classList.add('game-container');
   if(file.sourceBytes)item.title+=' · '+sourceHint(file);
-  const stats=grouped?'Shared rules · 2 encodings':file.projectSource&&file.section==='browse'?'':fileStats(file);
+  const stats=file.projectSource&&file.section==='browse'?'':fileStats(file);
   if(stats)info.append(element('div','file-stats',stats));
+  const chat=file.path==='@request/01-chat.md';
+  if(chat){
+   item.classList.add('chat-item');
+   if(file.emptyPrompt)info.append(element('em','file-stats','Drafting'));
+  }
   let line;
   if(index>=0){
    line=file.text.slice(0,index).split('\n').length;
-   info.append(element('div','nav-path','Line '+number(line)+' · '+file.text.slice(Math.max(0,index-18),index+44)));
+   const match='Line '+number(line)+' · '+file.text.slice(Math.max(0,index-18),index+44);
+   if(chat)info.querySelector('.file-stats').textContent=match;
+   else info.append(element('div','nav-path',match));
   }
-  if(file.path==='@request/01-chat.md'&&explorer.active.previewReady){
+  if(chat&&explorer.active.previewReady){
    const status=promptStatus();
    item.classList.add('prompt-status',status.classList.contains('change')?'change':'ask');
    item.title='Chat message';
@@ -881,7 +1065,7 @@ function renderProjectNav(){
    if(status.querySelector('.status-format'))item.append(status.lastChild);
   }else item.append(info);
   item.onclick=()=>{
-   if(file.path==='@request/01-chat.md'){
+   if(chat){
     openPage(file.path,false,null,{clearSearch:true,raw:false});return;
    }
    if(state.selected===file.path&&!line){cancelPendingDocument();return;}
@@ -899,8 +1083,10 @@ function renderProjectNav(){
   };
   parent.append(item);
  }
- if(firstAttachment?.previousElementSibling)
-  firstAttachment.before(element('hr','attachment-divider'));
+ if(section==='request'&&!group&&!query){
+  heading('Attachments','paperclip');
+  nav.append(element('em','no-attachments','No attachments'));
+ }
  if(!nav.childElementCount)nav.append(element('div','no-results','No matching documents.'));
  $('file-count').textContent=number(count)+(count===1?' file':' files');
 }
@@ -1167,7 +1353,9 @@ function renderManifest(){
  });
  fact('Files',number(entries.length));
  if(edited)fact('Edited',projectDate.format(edited));
- intro.append(thumb,element('h2','',project.name),facts);
+ const summary=element('div','overview-summary');
+ summary.append(element('h2','',project.name),facts);
+ intro.append(thumb,summary);
  const links=element('div','overview-links');
  for(const [path,label] of [['agents_docs/README.md','README'],['project-manifest.json','Manifest']]){
   const file=pages.get(path);
@@ -1178,13 +1366,6 @@ function renderManifest(){
   link.dataset.document=path;
   link.onclick=()=>openProjectFile(path);
   links.append(link);
- }
- if(project.key==='starter'){
-  const preview=element('button','','Preview');
-  preview.id='starter-preview';
-  preview.insertAdjacentHTML('afterbegin',icon('play'));
-  preview.onclick=()=>openGamePreview(container);
-  links.append(preview);
  }
  if(links.childElementCount)intro.append(links);
  contents.append(intro);
@@ -1245,25 +1426,37 @@ function releaseSourceView(){
  releaseGutter();
  stopColouring();
 }
-function decorateSource(pre,lines,language){
+function decorateSource(pre,lines,language,patch){
  const text=pre.firstChild;
  if(!text)return;
- const count=lines.length-Number(lines.at(-1)==='');
- const offsets=new Uint32Array(count);
- for(let i=1;i<count;i++)offsets[i]=offsets[i-1]+lines[i-1].length+1;
+ const count=patch?.count??(lines.length-Number(lines.at(-1)===''));
+ const offsets=patch?null:new Uint32Array(count);
+ if(offsets)for(let i=1;i<count;i++)offsets[i]=offsets[i-1]+lines[i-1].length+1;
  let runs;
  // Isolate gutter updates so changing numbers does not reflow the entire pre.
  const gutter=element('span','source-gutter');
  gutter.setAttribute('aria-hidden','true');
  pre.dataset.lines=count;
- gutter.title='Click a line number to link to it';
+ if(!patch)gutter.title='Click a line number to link to it';
+ else gutter.classList.add('patch-gutter');
  pre.append(gutter);
  pre.classList.add('numbered');
  pre.style.setProperty('--digits',Math.max(5,String(count).length)+'ch');
  const style=getComputedStyle(pre);
  const height=parseFloat(style.lineHeight),padding=parseFloat(style.paddingTop);
+ // Compress the scroll track only beyond browser layout limits. Lines keep their real height.
+ const track=patch?Math.min(count*height,16000000):count*height;
+ if(patch)patch.extent.style.height=track+'px';
+ function scale(){
+  const viewport=Math.max(1,pre.clientHeight-2*padding);
+  return track===count*height?1:(count*height-viewport)/(track-viewport);
+ }
+ if(patch?.target!=null){
+  pre.classList.add('line-target');
+  pre.scrollTop=Math.max(0,(patch.target*height-pre.clientHeight/3)/scale());
+ }
  let start=-1,end=-1;
- gutter.onclick=event=>{
+ if(!patch)gutter.onclick=event=>{
   const line=start+1+Math.floor((event.clientY-gutter.getBoundingClientRect().top)/height);
   if(line>=1&&line<=count)linkToPosition({line});
  };
@@ -1278,16 +1471,20 @@ function decorateSource(pre,lines,language){
   publishRanges(groups);
  }
  function paint(){
-  const first=Math.max(0,Math.floor((pre.scrollTop-padding)/height));
+  const ratio=scale(),shift=pre.scrollTop*(ratio-1);
+  const first=Math.min(count-1,Math.max(0,Math.floor((pre.scrollTop*ratio-padding)/height)));
   const last=Math.min(count,first+Math.ceil(pre.clientHeight/height)+2);
-  if(first>=start&&last<=end)return;
+  if(ratio===1&&first>=start&&last<=end)return;
   start=Math.max(0,first-margin);
   end=Math.min(count,last+margin);
   const numbers=[];
   for(let i=start;i<end;i++)numbers.push(i+1);
   gutter.dataset.numbers=numbers.join('\n');
   gutter.style.height=numbers.length*height+'px';
-  gutter.style.transform='translateY('+start*height+'px)';
+  const top=start*height-shift;
+  gutter.style.transform='translateY('+top+'px)';
+  if(patch?.target!=null)pre.style.setProperty('--marked-line',(patch.target*height-shift)+'px');
+  patch?.paint(start,end,top+padding);
   if(!runs)return;
   // On large documents a CSS highlight change can repaint the entire text node.
   clearTimeout(colourTimer);
@@ -1298,73 +1495,70 @@ function decorateSource(pre,lines,language){
  observer.observe(pre);
  pre.addEventListener('scroll',paint);
  paint();
- colourText({language,text:text.data},tokens=>{
+ if(language)colourText({language,text:text.data},tokens=>{
   runs=tokens;
   start=-1;
   end=-1;
   paint();
  });
+ const previousGutter=releaseGutter;
  releaseGutter=()=>{
   clearTimeout(colourTimer);
+  if(patch&&CSS.highlights)for(const name of patch.names)CSS.highlights.delete('patch-'+name);
   observer.disconnect();
   pre.removeEventListener('scroll',paint);
+  previousGutter();
   releaseGutter=()=>{};
  };
 }
-const encodingKey='{{AIDER_ENCODING}}';
-function aiderFamily(pages){
- const files=['aider-common','aider','aider-explicit'].map(name=>pages.get('@reference/Patch/'+name+'.txt'));
- if(!files.every(file=>file?.section==='reference'&&file.text))return null;
- const parts=files[0].text.split(encodingKey);
- return parts.length===2&&!parts[1].trim()?files:null;
-}
-function aiderExample(file){
- return /^## Complete format example\s+[\s\S]*?^````text\r?\n([\s\S]*?)\r?\n````/m.exec(file.text)?.[1];
-}
-let compareAider=false;
-function aiderGuide(content,files,file,plan){
- const guide=element('div','aider-guide');
- const flow=element('div','aider-flow');
- const labels=['Shared rules','Aider','Aider Explicit'];
- const captions=['SEARCH / REPLACE','Literal lines','JSON line arrays'];
- files.forEach((source,index)=>{
-  const choice=element('button','aider-option');
-  choice.setAttribute('aria-pressed',String(source===file));
-  choice.title=source.path.split('/').pop();
-  choice.append(element('strong','',labels[index]),element('span','',captions[index]));
-  choice.onclick=()=>openPage(source.path,false,null,{raw:false,clearSearch:true});
-  flow.append(choice);
-  if(!index)flow.append(element('span','aider-slot',encodingKey));
- });
- guide.append(flow);
- const examples=files.slice(1).map(aiderExample);
- if(examples.every(Boolean)){
-  const compare=element('details','aider-comparison');
-  compare.open=compareAider;
-  compare.ontoggle=()=>{if(compare.isConnected)compareAider=compare.open;};
-  compare.append(element('summary','','Compare the same edit in both formats'));
-  const pair=element('div','aider-pair');
-  examples.forEach((example,index)=>{
-   const column=element('div');
-   const sample=highlightPlan({...file,text:example});
-   for(const kind of sample.used)plan.used.add(kind);
-   const pre=element('pre');
-   pre.innerHTML=markedText(example,sample.mask);
-   column.append(element('strong','',labels[index+1]),pre);
-   pair.append(column);
-  });
-  compare.append(pair);
-  guide.append(compare);
+const aiderPaths=['@reference/Patch/aider.txt','@reference/Patch/aider-explicit.txt'];
+function assembleAiderPages(pages){
+ const common=pages.get('@reference/Patch/aider-common.txt');
+ const formats=aiderPaths.map(path=>pages.get(path));
+ if(![common,...formats].every(file=>file?.section==='reference'&&file.text))return;
+ const parts=common.text.split('{{AIDER_ENCODING}}');
+ if(parts.length!==2)return;
+ // Prompt consumes the original fragments from the shared Studio library.
+ pages.delete(common.path);
+ for(const [index,file] of formats.entries()){
+  const text=parts[0]+file.text+parts[1];
+  const aider={start:parts[0].length,end:parts[0].length+file.text.length};
+  pages.set(file.path,{...file,text,aider,size:sizeOf(text),title:index?'Aider Explicit':'Aider'});
  }
- const note=element('div','aider-note');
- if(file!==files[0]){
-  const jump=element('button','','Jump to inserted rules ↓');
-  jump.onclick=()=>linkToPosition({heading:'aider-insert'});
-  note.append(jump);
+}
+function renderAiderTabs(file){
+ const tabs=element('div','aider-tabs');
+ tabs.setAttribute('role','tablist');
+ tabs.setAttribute('aria-label','Aider format');
+ for(const path of aiderPaths){
+  const selected=path===file.path;
+  const tab=element('button','',referenceReader.pages.get(path).title);
+  tab.setAttribute('role','tab');
+  tab.setAttribute('aria-selected',String(selected));
+  tab.setAttribute('aria-controls','content');
+  tab.tabIndex=selected?0:-1;
+  tab.onclick=()=>{
+   if(selected)return;
+   const position=documentPosition();
+   openPage(path,false,()=>{
+    restorePosition(position);
+    $('metadata').querySelector('[aria-selected=true]').focus({preventScroll:true});
+   });
+  };
+  tabs.append(tab);
  }
- note.append(element('span','','Raw and Copy use '+file.path.split('/').pop()));
- guide.append(note);
- content.append(guide);
+ tabs.onkeydown=event=>{
+  let next;
+  switch(event.key){
+   case 'Home':next=tabs.firstChild;break;
+   case 'End':next=tabs.lastChild;break;
+   case 'ArrowLeft':case 'ArrowRight':next=event.target.nextSibling||event.target.previousSibling;break;
+   default:return;
+  }
+  event.preventDefault();
+  next.click();
+ };
+ $('metadata').replaceChildren(tabs);
 }
 const referenceHints={
  DIFF_ID:'Identifies the requested change in the returned patch.',
@@ -1386,49 +1580,67 @@ const referenceHints={
  '#SCREENSHOT':'Begin instructions included when a snap is attached.',
  '/SCREENSHOT':'End of the optional snap instructions.'
 };
-function renderReference(content,file){
- const files=aiderFamily(explorer.pages);
- const family=files?.includes(file);
- const assembled=family&&file!==files[0];
- const shared=assembled?files[0].text.split(encodingKey)[0]:'';
- const text=shared+file.text;
- const plan=highlightPlan({...file,text});
- if(family)aiderGuide(content,files,file,plan);
- const rules=markdown(assembled?shared:text,'',null,plan.mask.slice(0,assembled?shared.length:text.length));
- content.insertAdjacentHTML('beforeend',rules.html);
- if(family&&!assembled){
-  const options=element('div','aider-choices');
-  for(const source of files.slice(1)){
-   const option=element('button','',source.title+' →');
-   option.onclick=()=>openPage(source.path,false,()=>linkToPosition({heading:'aider-insert'}),{raw:false,clearSearch:true});
-   options.append(option);
+function renderReferenceOverview(){
+ $('metadata').replaceChildren();
+ $('doc-layout').classList.remove('with-index');
+ $('copy').disabled=$('raw-mode').disabled=true;
+ const page=element('div','reference-overview');
+ $('content').replaceChildren(page);
+ const descriptions=new Map([
+  ['Patch/aider.txt','SEARCH/REPLACE blocks with literal source lines. Covers matching, indentation and file operations.'],
+  ['Patch/aider-explicit.txt','The same SEARCH/REPLACE rules with source lines encoded as JSON string arrays. Includes escaping rules and a complete example.'],
+  ['Patch/v4a.txt','Patch markers, file operations and line prefixes. Explains how context identifies where each edit applies.'],
+  ['Prompt/create-game-prompt.txt','Task template for building a game from a brief and the Game Studio starter project.'],
+  ['Prompt/port-game-prompt.txt','Task template for adapting an HTML prototype to Game Studio. Defines what to preserve and where to make changes.'],
+  ['Prompt/project-prompt.txt','Shared template for the chat message and instruction attachment. Covers source files, editable paths, verification and patch delivery.'],
+  ['agent-reference.txt','Agent guide to the Game API, startup, play and edit modes, authored data and player saves.']
+ ]);
+ const sections=new Map();
+ const paths=new Set(descriptions.keys());
+ for(const file of referenceReader.pages.values()){
+  if(file.section==='reference'&&!file.overview)paths.add(file.path.slice('@reference/'.length));
+ }
+ for(const path of paths){
+  const file=referenceReader.pages.get('@reference/'+path);
+  if(file?.section!=='reference'||file.overview)continue;
+  if(!sections.has(file.group)){
+   const section=element('section');
+   const heading=element('h3','project-heading',file.group);
+   if(file.groupIcon)heading.insertAdjacentHTML('afterbegin',icon(file.groupIcon));
+   section.append(heading);
+   sections.set(file.group,section);
+   page.append(section);
   }
-  content.append(options);
+  const row=element('button','reference-entry');
+  const title=element('span','',file.title);
+  title.insertAdjacentHTML('afterbegin',icon(file.icon));
+  const description=descriptions.get(path)||path;
+  row.append(title,element('span','',description));
+  row.insertAdjacentHTML('beforeend',icon('chevron'));
+  row.dataset.document=file.path;
+  row.onclick=()=>openPage(file.path,false,revealTreeSelection,{raw:false,clearSearch:true});
+  sections.get(file.group).append(row);
  }
- if(assembled){
-  const encoding=markdown(file.text,'encoding-',null,plan.mask.slice(shared.length));
-  const insert=element('section','aider-insert');
-  insert.id='aider-insert';
-  insert.append(element('div','aider-origin',encodingKey+'  ←  '+file.path.split('/').pop()));
-  insert.insertAdjacentHTML('beforeend',encoding.html);
-  content.append(insert);
-  rules.headings.push(...encoding.headings);
- }
+}
+function renderReference(content,file){
+ const plan=highlightPlan(file);
+ const rules=markdown(file.text,'',null,plan.mask);
+ content.innerHTML=rules.html;
  for(const mark of content.querySelectorAll('.colour-run')){
   const key=mark.textContent.slice(2,-2);
   if(referenceHints[key])mark.title=referenceHints[key];
  }
  renderIndex(file,rules.headings);
- $('colour-key').hidden=!plan.used.size;
  applyColourKey(file,plan);
 }
 
-function renderProject(file,keep=false){
+function renderProject(file,keep=false,restoring=false){
  cancelPendingDocument();
  releaseSourceView();
  if(!file)return;
  const scroll=$('scroll'),position=keep?documentPosition():null;
  const simulation=file.section==='request';
+ const referenceTemplate=file.section==='reference'&&/^@reference\/(Patch|Prompt)\//.test(file.path);
  if(!keep)closeDocumentPanels();
  $('source-format').hidden=!simulation;
  renderTabs();
@@ -1437,19 +1649,25 @@ function renderProject(file,keep=false){
  $('doc-layout').classList.remove('fault-layout');
  scroll.classList.remove('fault-scroll');
  $('toc').replaceChildren();$('toc').hidden=true;
- $('colour-key').hidden=!simulation;
+ $('colour-key').hidden=!simulation&&!referenceTemplate;
  $('colour-key').disabled=true;
  $('colour-legend').hidden=true;
  $('copy').disabled=$('raw-mode').disabled=false;
  $('copy').title='Copy original text';
  $('breadcrumb').textContent=simulation?explorer.active.name+' › '+(file.name||file.title):
-  file.section==='reference'?file.path.replace(/^@reference\//,''):explorer.active.name+' › '+file.path;
+  file.aider?file.group+' › '+file.title:file.section==='reference'?file.path.replace(/^@reference\//,''):explorer.active.name+' › '+file.path;
  $('read-mode').textContent='Read';
  $('read-mode').setAttribute('aria-pressed',String(!state.raw));
  $('raw-mode').setAttribute('aria-pressed',String(state.raw));
  $('doc-title').textContent=file.title;
  $('doc-category').textContent='';
  if(file.section==='browse'&&file.projectSource)$('breadcrumb').textContent=explorer.active.name+' › Project';
+ if(file.overview&&file.section==='reference'){
+  $('breadcrumb').textContent='Reference › '+file.title;
+  renderReferenceOverview();
+  restorePosition(position);
+  return;
+ }
  if(file.overview){
   $('breadcrumb').textContent=explorer.active.name+' › '+file.title;
   renderManifest();
@@ -1479,7 +1697,7 @@ function renderProject(file,keep=false){
  }
  const lines=file.text.split('\n');
  const count=file.text?lines.length-Number(file.text.endsWith('\n')):0;
- renderFacts(file,lines,count);
+ if(file.aider)renderAiderTabs(file);else renderFacts(file,lines,count);
  const content=$('content');
  content.replaceChildren();
  if(file.text===''&&!simulation){
@@ -1493,11 +1711,18 @@ function renderProject(file,keep=false){
  const plan=message&&!state.raw?highlightPlan(file):null;
  const prose=!state.raw&&(message||file.projectSource||markdownDocument||
   (!simulation&&/\.txt$/i.test(file.path)&&file.text.length<250000));
- if(prose&&file.section==='reference'&&/^@reference\/(Patch|Prompt)\//.test(file.path)){
+ if(prose&&referenceTemplate){
   renderReference(content,file);
  }else if(prose){
-  const rendered=markdown(file.text,simulation?'sim-heading-':'',file.projectSource?explorer.active?.docs:null,plan?.mask);
-  content.innerHTML=rendered.html;
+  // Retain only this project's parsed document. A new packet or format changes the source.
+  const text=file.text;
+  const cached=file.projectSource&&file.rendered?.text===text?file.rendered:null;
+  const rendered=cached||markdown(text,simulation?'sim-heading-':'',file.projectSource?explorer.active?.docs:null,plan?.mask);
+  if(cached)content.append(...cached.nodes);
+  else{
+   content.innerHTML=rendered.html;
+   if(file.projectSource)file.rendered={text,nodes:[...content.childNodes],headings:rendered.headings};
+  }
   renderIndex(file,rendered.headings);
  }else{
   const pre=element('pre',state.raw?'raw raw-text':'raw');
@@ -1512,7 +1737,7 @@ function renderProject(file,keep=false){
  if(prose&&file.path==='@request/01-chat.md')renderAgentPrompt(content);
  if(prose)colourFences();
  $('doc-layout').classList.toggle('with-index',!$('toc').hidden);
- restorePosition(position);
+ if(!restoring)restorePosition(position);
 }
 
 new ResizeObserver(revealActiveTab).observe($('open-tabs'));

@@ -25,7 +25,7 @@ namespace GameStudio.App.NativeUiTests
     /// <summary>Dispatches the requested native UI scenario and manages its test lifetime.</summary>
     internal static class Program
     {
-        private static readonly Assembly AppAssembly = Assembly.Load("GameStudio.App");
+        internal static readonly Assembly AppAssembly = Assembly.Load("GameStudio");
 
         [STAThread]
         public static void Main(string[] args)
@@ -1108,7 +1108,7 @@ namespace GameStudio.App.NativeUiTests
             {
                 try
                 {
-                    var service = Assembly.Load("GameStudio.App").GetType("GameStudio.App.EngineBridgeService")!;
+                    var service = AppAssembly.GetType("GameStudio.App.EngineBridgeService")!;
                     service.GetMethod("Start")!.Invoke(null, null);
 
                     try

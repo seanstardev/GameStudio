@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Threading;
 using GameStudio.Content;
@@ -135,7 +134,7 @@ namespace GameStudio.App.NativeUiTests
         {
             Prepare(root);
             var content = new ContentStore(root, ContentPolicyEnum.Authoring);
-            Assembly.Load("GameStudio.App").GetType("GameStudio.App.StudioRuntime")!
+            Program.AppAssembly.GetType("GameStudio.App.StudioRuntime")!
                 .GetMethod("Use")!.Invoke(null, new object[] { content });
         }
     }

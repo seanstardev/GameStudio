@@ -1,11 +1,13 @@
 using System;
 using System.IO;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 
 namespace GameStudio.App
@@ -81,14 +83,14 @@ namespace GameStudio.App
 
                             using var stream = new MemoryStream(bytes);
 
-                            return Bitmap.DecodeToWidth(stream, 32);
+                            return PrepareIcon(Bitmap.DecodeToWidth(stream, 32));
                         }, token).ConfigureAwait(false);
+                        if (bitmap != null)
+                            ProviderFaviconCache.Store(provider, iconSource, bitmap);
                     }
 
                     if (bitmap != null)
                     {
-                        ProviderFaviconCache.Store(provider, iconSource, bitmap);
-
                         await Dispatcher.UIThread.InvokeAsync(() =>
                         {
                             if (_closed || token.IsCancellationRequested)
@@ -123,6 +125,42 @@ namespace GameStudio.App
                 {
                     return;
                 }
+            }
+        }
+
+        private static Bitmap PrepareIcon(Bitmap original)
+        {
+            if (StudioIcons.AdjustAgentIcons == false || original.PixelSize.Height > 256)
+                return original;
+
+            WriteableBitmap? adjusted = null;
+            try
+            {
+                adjusted = new WriteableBitmap(original.PixelSize, original.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
+                using (var frame = adjusted.Lock())
+                {
+                    original.CopyPixels(frame, AlphaFormat.Premul);
+                    var pixels = new byte[frame.RowBytes * frame.Size.Height];
+                    Marshal.Copy(frame.Address, pixels, 0, pixels.Length);
+                    if (FaviconContrast.InvertIfDark(pixels, frame.Size.Width, frame.RowBytes,
+                        StudioIcons.AgentIconMinAlpha, StudioIcons.AgentIconMaxChannel, StudioIcons.AgentIconMaxSpread) == false)
+                        return original;
+
+                    Marshal.Copy(pixels, 0, frame.Address, pixels.Length);
+                }
+
+                original.Dispose();
+                var result = adjusted;
+                adjusted = null;
+                return result;
+            }
+            catch (NotSupportedException)
+            {
+                return original;
+            }
+            finally
+            {
+                adjusted?.Dispose();
             }
         }
 

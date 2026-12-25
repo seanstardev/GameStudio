@@ -16,7 +16,7 @@ namespace GameStudio.App.NativeUiTests
     {
         internal static void Run(bool headingsOnly = false)
         {
-            var mode = System.Reflection.Assembly.Load("GameStudio.App").GetType("GameStudio.App.ActivityPresentationEnum")!;
+            var mode = Program.AppAssembly.GetType("GameStudio.App.ActivityPresentationEnum")!;
             var activities = (Control)Program.Create("ActivitiesView", Enum.Parse(mode, "Board"));
             var panels = (Control)Program.Create("ProjectPanelsView", activities, Program.Create("HistoryView"));
             panels.GetType().GetMethod("SetWorkspaceAvailable")!.Invoke(panels, new object[] { true });

@@ -1,5 +1,12 @@
 {
+  "circle-ellipsis": "CircleEllipsis",
+  "lock": "Lock",
+  "globe": "Globe",
   "project-bundle": "ProjectBundle",
+  "calendar-icon": "Calendar",
+  "clock-icon": "Clock",
+  "fault-signal": "FaultSignal",
+  "capture-net": "CaptureNet",
   "diagnostics-icon": "Diagnostics",
   "play": "Play",
   "demo": "Demo",
@@ -9,6 +16,7 @@
   "game-attachment": "Terminal",
   "create-game": "CreateGame",
   "game-window": "GameWindow",
+  "agent-icon": "Agent",
   "joystick": "Joystick",
   "camera": "Camera",
   "resource-icon": "ResourceTiles",
@@ -36,5 +44,6 @@
   "paperclip": "Paperclip",
   "pin": "Pin",
   "clear": "Clear",
-  "nav-arrow": "LeftArrow"
+  "nav-arrow": "LeftArrow",
+  "check-icon": "Check"
 }

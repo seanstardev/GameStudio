@@ -171,7 +171,7 @@ namespace GameStudio.App.NativeUiTests
                 Call(workspace, "SetCreation", true, false, null!);
                 Program.Pump(Task.Delay(50));
                 Check(AutomationProperties.GetName(input) == "Create game", "Initial creation retains its specialised input context");
-                Check(project.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == "Request changes"), "Creation uses the same Request changes caption");
+                Check(project.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == "Create game"), "Empty creation uses the Create game caption");
                 Check(plain.IsEffectivelyVisible && project.IsEffectivelyVisible, "Creation keeps both actions available");
                 Check(project.CornerRadius == new CornerRadius(0, 0, 8, 8) && plain.CornerRadius == project.CornerRadius,
                     "Both creation actions have square tops and rounded bottoms");

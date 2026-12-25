@@ -4764,7 +4764,7 @@ namespace GameStudio.App
             var maxProjectPartBytes = _providers?.AgentFor(ai)?.MaxProjectPartBytes;
 
             var activityInstruction = string.IsNullOrWhiteSpace(instruction)
-                ? "Create game from " + (owner.StartingPoint?.Name
+                ? "Port game from " + (owner.StartingPoint?.Name
                     ?? "the starting-point prototype") + "."
                 : instruction;
 

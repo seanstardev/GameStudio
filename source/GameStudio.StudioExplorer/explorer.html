@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="studio-version" content="{{STUDIO_VERSION}}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-src 'self'; worker-src blob:; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob: https:; font-src data:; media-src data: blob:; frame-src 'self'; worker-src blob:; connect-src 'none'">
 <title>GS - Studio Explorer</title>
 <style>
 :root{color-scheme:dark;--bg:#0b101a;--panel:#101825;--raised:#162132;--line:#253246;--text:#e6edf8;
@@ -27,11 +27,11 @@ button:hover:not(:disabled){background:#202e43;border-color:#435875}svg{width:18
 .sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .search-wrap{margin:22px 17px 15px;position:relative}.search-wrap svg{position:absolute;left:12px;top:12px;color:var(--muted);width:16px}
 input{background:#0b131f;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
-#search{width:100%;padding-left:36px}input::placeholder{color:#71829d}.nav{overflow:auto;flex:1;padding:0 12px 20px;scrollbar-gutter:stable}
+.search-wrap input{width:100%;padding-left:36px}input::placeholder{color:#71829d}.nav{overflow:auto;flex:1;padding:0 12px 20px;scrollbar-gutter:stable}
 .nav-group{margin-top:20px}.group-label{margin:0 9px 7px;color:#7187a4;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:650}
 .nav-item{width:100%;border:1px solid transparent;background:none;display:flex;text-align:left;gap:10px;padding:9px 10px;margin:3px 0;
  border-radius:9px;align-items:flex-start}.nav-item:hover:not(:disabled){border-color:transparent;background:#1b283a}
-.nav-item svg{color:#8298b5;margin-top:3px;width:17px}.nav-item.active{background:#203550;border-color:#385776}
+.nav-item svg{color:#8298b5;width:17px}.nav-item:not(.chat-item)>svg{margin-top:3px}.nav-item.active{background:#203550;border-color:#385776}
 .nav-item.active svg{color:var(--accent)}.nav-name{font-size:13px;font-weight:550;line-height:1.5}.nav-path{font-size:10px;color:var(--muted);word-break:break-word}
 .sidebar-footer{border-top:1px solid var(--line);padding:16px 21px;font-size:11px;color:var(--muted)}
 .status-row{display:flex;justify-content:space-between;gap:10px}
@@ -48,10 +48,8 @@ input{background:#0b131f;color:var(--text);border:1px solid var(--line);border-r
  border-radius:12px;background:var(--panel);color:var(--muted);text-align:center;padding:24px}.attachment-placeholder svg{width:112px;height:88px;color:#7d9bbd}
 .no-source{padding:24px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
 .template-frame{display:block;width:100%;height:62vh;min-height:320px;max-height:680px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.fault-scan-status{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5}.fault-report{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.8 'Segoe UI',sans-serif;
- padding:20px;border:1px solid #63523a;border-radius:10px;background:#231d1644;color:#f0d6af}.fault-details{margin:22px 0;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
-.fault-details summary{cursor:pointer;color:var(--muted)}.fault-details dt{color:var(--muted);font-size:12px;margin-top:14px}.fault-details dd{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.fault-source-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.fault-source-controls span{color:var(--muted);font-size:12px}.fault-note{color:var(--muted);font-size:12px;margin:16px 0}
+.fault-scan-status{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5}.fault-report{overflow-wrap:anywhere}
+.fault-note{color:var(--muted);font-size:12px;margin:16px 0}
 .fault-loading{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:13px}.prose .fault-loading p{margin:0}
 .apply-spinner.fault-spinner{width:20px;height:20px;flex:none}
 .prose{font-size:14px;line-height:1.85;color:#c6d3e6;overflow-wrap:anywhere}.prose h1{font-size:27px}.prose h2{font-size:21px}
@@ -78,7 +76,7 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 .toc a{display:block;color:#b9c9df;text-decoration:none;padding:8px 10px;margin:2px 0;border-radius:7px;line-height:1.5;overflow-wrap:anywhere}
 .toc a:hover{color:var(--text);background:#203550}.toc a.sub{padding-left:20px;font-size:12px}.toc a.doc{font-weight:600;color:#dce9fb}
 .toc .toc-path{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}.toc details summary{cursor:pointer;padding:9px 10px;color:#b1c2da;font-size:12px}
-.fault-index input{display:block;width:100%;font-size:12px;padding:8px;margin-bottom:12px}.fault-index a[aria-current="page"]{background:#203550;color:var(--text);outline:1px solid #46658b}
+.fault-index a[aria-current="page"]{background:#203550;color:var(--text);outline:1px solid #46658b}
 .fault-index .fault-index-empty{font-size:12px;color:var(--muted);padding:10px}.fault-index .fault-index-more{width:100%;font-size:12px;margin-top:8px}
 .scroll.fault-scroll{min-height:0;overflow:hidden;scrollbar-gutter:auto}
 .empty{display:flex;align-items:center;justify-content:center;min-height:100%;padding:40px}.welcome{max-width:540px;width:100%;text-align:center}
@@ -107,7 +105,7 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 @media(max-height:650px){.search-wrap{margin-top:10px;margin-bottom:8px}}
 .colour-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-left:auto;font:12px/16px "Segoe UI",sans-serif}
 .colour-run{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 28%,transparent);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.colour-project{--tone:#99c5ff}.colour-resource{--tone:#d1afff}.colour-format{--tone:#f2c779}.colour-screenshot{--tone:#89d9ac}.colour-task{--tone:#f2afc5}
+.colour-project,.colour-shared{--tone:#99c5ff}.colour-resource{--tone:#d1afff}.colour-format{--tone:#f2c779}.colour-screenshot{--tone:#89d9ac}.colour-task{--tone:#f2afc5}
 .colour-switch{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer}
 .colour-switch:has(input:checked){color:var(--tone);border-color:color-mix(in srgb,var(--tone) 40%,transparent);background:color-mix(in srgb,var(--tone) 9%,transparent)}
 .colour-switch svg{width:16px;height:16px}
@@ -124,6 +122,10 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 </div>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <!-- STUDIO_ICONS -->
+<symbol id="html-file" viewBox="0 0 24 24"><g>
+ <rect x="1" y="10" width="22" height="10" rx="2" fill="currentColor" stroke="none"/>
+ <path d="M6 12 L3.5 15 L6 18 M18 12 L20.5 15 L18 18 M14 11.5 L10.5 18.5" fill="none" stroke="#0B1625" stroke-width="1.6"/>
+</g></symbol>
 </defs></svg>
 <div class="shell">
  <header class="topbar">
@@ -133,54 +135,51 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 
  <div id="areas">
   <strong id="log-scope"></strong>
-  <div class="project-switch"><span>Project</span>
+  <div class="project-switch">
    <button id="project" popovertarget="project-picker" aria-label="Select a project">Select a project</button>
-   <div id="project-picker" popover aria-label="Projects" role="group"></div>
   </div>
+  <div id="project-picker" popover aria-label="Projects" role="group"></div>
   <div id="open-tabs" hidden></div>
  </div>
   <div class="top-actions">
-   <button class="icon" id="live-source" hidden aria-haspopup="dialog" aria-label="Live templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.9 6.8l-6.7 6.7a2.2 2.2 0 0 1-3.1-3.1l6.7-6.7a6 6 0 0 1 7-8L13 7l3 3z"/></svg></button>
-   <button class="icon" id="connections" aria-haspopup="dialog" title="Manage or disconnect folders" aria-label="Manage or disconnect folders"><svg aria-hidden="true"><use href="#unplug-icon"/></svg></button>
+   <span class="icon" id="live-source" hidden role="img" aria-label="Live templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.9 6.8l-6.7 6.7a2.2 2.2 0 0 1-3.1-3.1l6.7-6.7a6 6 0 0 1 7-8L13 7l3 3z"/></svg></span>
+   <button class="icon" id="connections" title="Disconnect and forget folders" aria-label="Disconnect and forget folders"><svg aria-hidden="true"><use href="#unplug-icon"/></svg></button>
    <button class="icon" id="refresh" title="Refresh documents" aria-label="Refresh documents" disabled><svg><use href="#refresh-icon"/></svg></button>
   </div>
  </header>
  <section id="folder-start" aria-labelledby="folder-heading">
   <div class="repository-start">
    <h1 id="folder-heading">Opening Studio Explorer</h1>
-   <div id="setup-host"></div>
+   <div id="setup-host" hidden>
+    <div id="folder-controls">
+     <section data-slot="workspace" data-required>
+      <p>Select your Game Studio <strong>Workspace</strong> folder or its parent.</p>
+      <div class="path-hint" hidden>
+       <svg aria-hidden="true"><use href="#folder"/></svg>
+       <bdi dir="ltr"></bdi>
+       <button class="icon" title="Copy folder path" aria-label="Copy folder path"><svg aria-hidden="true"><use href="#copy-icon"/></svg></button>
+      </div>
+      <div class="folder-row"><strong></strong><button data-action="resume">Reconnect</button><button data-action="pick">Browse…</button><button data-action="remove">Disconnect</button></div>
+     </section>
+     <details id="developer-options">
+      <summary>Developer options</summary>
+      <section data-slot="root">
+       <p>For live templates, select the folder containing <strong>StudioExplorer.html</strong>.</p>
+       <div class="folder-row"><strong></strong><button data-action="resume">Reconnect</button><button data-action="pick">Browse…</button><button data-action="remove">Disconnect</button></div>
+      </section>
+     </details>
+     <p id="connection-message" role="status"></p>
+     <footer><button class="primary" id="open-explorer">Open Explorer</button></footer>
+    </div>
+   </div>
    <div class="repository-actions"><button id="connect-start" hidden>Try again</button></div>
    <p id="folder-status" role="status"></p>
   </div>
  </section>
- <dialog id="folders" aria-labelledby="folders-title">
-  <header><h2 id="folders-title">Connected folders</h2><form method="dialog"><button aria-label="Close">×</button></form></header>
-  <div id="folder-controls">
-   <section data-slot="workspace" data-required>
-    <h3>Workspace</h3>
-    <p>Select your Game Studio <strong>Workspace</strong> folder.</p>
-   <div class="path-hint" id="page-folder" title="Location of this Explorer page" hidden>
-    <svg aria-hidden="true"><use href="#folder"/></svg>
-    <bdi id="folder-path" dir="ltr"></bdi>
-    <button class="icon" id="copy-folder" title="Copy folder path" aria-label="Copy folder path"><svg aria-hidden="true"><use href="#copy-icon"/></svg></button>
-   </div>
-    <div class="folder-row"><strong></strong><button data-action="resume">Reconnect</button><button data-action="pick"><svg aria-hidden="true"><use href="#folder"/></svg>Browse…</button><button data-action="remove">Disconnect</button></div>
-   </section>
-   <details id="developer-options">
-    <summary>Developer options</summary>
-    <section data-slot="root">
-     <h3>Game Studio folder</h3>
-     <p>Select the folder containing <strong>StudioExplorer.html</strong>.</p>
-     <div class="folder-row"><strong></strong><button data-action="resume">Reconnect</button><button data-action="pick">Browse…</button><button data-action="remove">Disconnect</button></div>
-    </section>
-   </details>
-   <p id="connection-message" role="status"></p>
-   <footer><span id="folder-hint"></span><button class="primary" id="open-explorer">Open Explorer</button></footer>
-  </div>
- </dialog>
  <nav class="area-rail" aria-label="Explorer areas">
    <button id="area-project"><svg aria-hidden="true"><use href="#folder"/></svg>Project</button>
    <button id="request"><svg aria-hidden="true"><use href="#chat-icon"/></svg>Prompt</button>
+   <hr>
    <button id="reference"><svg aria-hidden="true"><use href="#book"/></svg>Reference</button>
    <button id="diagnostics"><svg aria-hidden="true"><use href="#diagnostics-icon"/></svg>Diagnostics</button>
   </nav>
@@ -227,7 +226,7 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
     <div id="prompt-resize" role="separator" aria-label="Prompt editor height" aria-orientation="horizontal" tabindex="0" aria-controls="prompt-input" title="Drag to resize the prompt editor"></div>
     <div id="sim-options">
      <div class="prompt-heading baseline-row"><svg aria-hidden="true"><use href="#chat-icon"/></svg>Prompt<span class="prompt-project baseline-row"><svg aria-hidden="true"><use href="#joystick"/></svg><span id="prompt-game"></span></span></div>
-     <label title="Scenario"><span class="option-caption"><svg aria-hidden="true"><use href="#runner" stroke-width="2.35"/></svg></span> <select id="scenario-kind" aria-label="Scenario"><option value="create">Create game</option><option value="port">Port prototype</option></select></label>
+     <label title="Scenario"><span class="option-caption"><svg aria-hidden="true"><use href="#runner" style="--icon-stroke:2.35"/></svg></span> <select id="scenario-kind" aria-label="Scenario"><option value="create">Create game</option><option value="port">Port game</option></select></label>
      <label id="sim-format" title="Patch format"><span class="option-caption"><svg aria-hidden="true"><use href="#file-diff"/></svg></span><select id="source-format" aria-label="Patch format" hidden><option value="aider">Aider</option><option value="aider-explicit">Aider Explicit</option><option value="v4a">V4A</option></select></label>
      <button type="button" id="clear-prompt" title="Clear prompt text and added attachments">Clear all</button>
      <div id="prompt-summary" hidden>
@@ -241,8 +240,8 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
     <div id="example-fields"><label for="example-task">Example task</label><textarea id="example-task" aria-label="Example task">Improve the example game using the supplied project.</textarea>
     </div>
       <button id="starting-card" hidden>
-       <svg aria-hidden="true"><use href="#code"/></svg>
-       <span><strong>Starting point</strong><bdi id="starting-name"></bdi><small>Included with Create game</small></span>
+       <svg aria-hidden="true"><use href="#html-file"/></svg>
+       <span><strong><svg aria-hidden="true"><use href="#lock"/></svg>Starting point</strong><bdi id="starting-name"></bdi><small>Included with Port game</small></span>
       </button>
      </div>
      <div id="draft-slot">
@@ -259,7 +258,7 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
        <button id="snap-picker" popovertarget="snap-list" aria-label="Choose a sample snapshot" title="Choose a sample snapshot"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
       </div>
       <div id="snap-list" popover aria-label="Sample snapshots"></div>
-      <div class="resource-choice"><span>Resource<svg aria-hidden="true"><use href="#chevron"/></svg></span><select id="add-resource" aria-label="Add sample resource"><option value="" disabled selected>Choose a resource</option></select></div>
+      <div class="resource-choice"><span>Resources<svg aria-hidden="true"><use href="#chevron"/></svg></span><select id="add-resource" aria-label="Resources"><option value="" disabled selected>Choose a resource</option></select></div>
      </div>
       </div>
       <div id="post-modes" role="group" aria-label="Preview actions">
@@ -270,7 +269,7 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
     </div>
     <div id="prompt-overlay" hidden>
      <div class="prompt-lock"><div id="preview-action"></div>
-     <button id="edit-prompt"><svg aria-hidden="true"><use href="#pencil"/></svg>Edit prompt</button></div>
+     <button id="edit-prompt"><svg aria-hidden="true"><use href="#pencil"/></svg><span>Change prompt</span></button></div>
     </div>
    </section>
   </main>
@@ -292,9 +291,8 @@ hr{border:0;border-top:1px solid var(--line);margin:25px 0}.toc{align-self:start
 'use strict';
 // Studio Explorer is this single file. Documents remain in their authoritative locations.
 const studioVersion=document.querySelector('meta[name="studio-version"]').content;
-const launchFolders=/* LAUNCH_FOLDERS */null;
-const launchOptions=new URLSearchParams(location.search);
-const freshSession=location.protocol==='file:'&&launchOptions.get('session')==='fresh';
+const launchProfile=/* LAUNCH_PROFILE */null;
+const launchFolders=launchProfile?.folders;
 const REFRESH_MS = 2000;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const $ = id => document.getElementById(id);
@@ -304,11 +302,35 @@ const state = {root:null, workspace:null, selected:null, raw:false, scanning:fal
  exampleId:newExampleRoutingId()};
 const LOG_PATH='logs';
 const CAPTURED_PATH='@captured-faults';
-const faults={root:null,run:0,items:new Map(),order:[],limit:50,timer:null,idle:null,iterator:null,pending:[],seen:new Set(),scanning:false,
- busy:false,lastAction:'read',skipped:0,read:0,bytesRead:0,lastInput:0,selection:null,query:'',examined:0};
+const faults={mode:'Report',root:null,run:0,items:new Map(),order:[],limit:50,timer:null,idle:null,iterator:null,pending:[],seen:new Set(),scanning:false,
+ busy:false,skipped:0,read:0,bytesRead:0,lastInput:0,selection:null,query:'',examined:0};
 let faultWorker=null,faultJob=null,faultSequence=0;
 const faultJobs=[];
 let toastTimer;
+// Centre artwork like the joystick (18 units in a 24-unit box), regardless of source padding.
+function fitIcon(svg,bounds){
+ const {x,y,width,height}=bounds;
+ const side=Math.max(width,height)*24/18;
+ if(!side)return;
+ svg.setAttribute('viewBox',[x+(width-side)/2,y+(height-side)/2,side,side].join(' '));
+ // Compensate for viewBox scaling so adjacent outlines keep the same weight.
+ if(svg.localName==='symbol'){
+  const path=svg.firstElementChild;
+  if(path.getAttribute('stroke')!=='none')path.style.strokeWidth='calc(var(--icon-stroke, 1.5) * '+side/24+')';
+ }
+}
+function fitInlineIcon(svg){
+ // Toolbar and startup icons can be hidden when the document loads.
+ const group=document.createElementNS(svg.namespaceURI,'g');
+ for(const child of svg.children)group.append(child.cloneNode(true));
+ document.querySelector('.symbols defs').append(group);
+ fitIcon(svg,group.getBBox());
+ group.remove();
+}
+// StudioIcons.HtmlFile adds a code badge to the shared document outline.
+$('html-file').firstElementChild.prepend($('file').firstElementChild.cloneNode(true));
+for(const symbol of document.querySelectorAll('.symbols symbol'))fitIcon(symbol,symbol.firstElementChild.getBBox());
+fitInlineIcon(document.querySelector('#live-source svg'));
 const icon = name => '<svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#'+name+'"/></svg>';
 document.querySelectorAll('svg:not(.symbols,.apply-spinner)').forEach(el => {
  el.setAttribute('fill','none');el.setAttribute('stroke','currentColor');el.setAttribute('stroke-width','1.5');
@@ -324,19 +346,38 @@ async function database(){
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
 }
 async function preference(action,key,value){
- if(freshSession)return null;
+ if(launchProfile?.temporary)return null;
  const db=await database();
  try{return await new Promise((resolve,reject)=>{
-  const tx=db.transaction('preferences',action==='get'?'readonly':'readwrite');const store=tx.objectStore('preferences');
-  const request=action==='get'?store.get(key):action==='delete'?store.delete(key):store.put(value,key);let result;
-  request.onsuccess=()=>{result=request.result;};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+  const tx=db.transaction('preferences',action==='get'?'readonly':'readwrite');
+  const store=tx.objectStore('preferences');
+  let read;
+  switch(action){
+   case 'get':read=store.get(key);break;
+   case 'put':store.put(value,key);break;
+   case 'delete':store.delete(key);break;
+   case 'disconnect':
+    store.delete('root');
+    if(!launchFolders)store.delete('workspace');
+    break;
+   default:throw new Error('Unknown folder preference action.');
+  }
+  tx.oncomplete=()=>resolve(read?.result);
+  tx.onabort=()=>reject(tx.error);
  });}finally{db.close();}
 }
 async function directoryAt(root,path){let folder=root;for(const part of path.split('/'))folder=await folder.getDirectoryHandle(part);return folder;}
 function classification(path){
- if(path==='agent-reference.txt')return {group:'Reference',title:'Game Studio reference',kind:'Shared reference',icon:'book'};
- if(path.startsWith('Prompt/'))return {group:'Request templates',title:({'project-prompt.txt':'Project request','create-game-prompt.txt':'Create game task','port-game-prompt.txt':'Port game task'})[path.split('/').pop()]||titleFromPath(path),kind:'Source template',icon:'text-file'};
- if(path.startsWith('Patch/'))return {group:'Patch formats',title:path.endsWith('v4a.txt')?'V4A · apply_patch':path.endsWith('aider.txt')?'Aider · literal encoding':path.endsWith('aider-explicit.txt')?'Aider Explicit · line arrays':path.endsWith('aider-common.txt')?'Aider family · shared rules':titleFromPath(path),kind:'Format guide',icon:'file-diff'};
+ if(path==='agent-reference.txt')return {group:'Documentation',groupIcon:'circle-ellipsis',title:'Game Studio reference',kind:'Shared reference',icon:'book'};
+ if(path.startsWith('Prompt/')){
+  const [title,icon]=({
+   'create-game-prompt.txt':['Create game','create-game'],
+   'port-game-prompt.txt':['Port game','create-game'],
+   'project-prompt.txt':['Request changes','joystick']
+  })[path.split('/').pop()]||[titleFromPath(path),'chat-icon'];
+  return {group:'Request templates',groupIcon:'chat-icon',title,kind:'Source template',icon};
+ }
+ if(path.startsWith('Patch/'))return {group:'Patch templates',groupIcon:'file-diff',title:path.endsWith('v4a.txt')?'V4A':path.endsWith('aider.txt')?'Aider · literal encoding':path.endsWith('aider-explicit.txt')?'Aider Explicit · line arrays':path.endsWith('aider-common.txt')?'Aider family · shared rules':titleFromPath(path),kind:'Format guide',icon:'file-diff'};
  return {group:'Other documents',title:titleFromPath(path),kind:'Source document',icon:path.toLowerCase().endsWith('.txt')?'text-file':'file'};
 }
 function titleFromPath(path){return path.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');}
@@ -351,7 +392,7 @@ async function collect(folder,prefix='',result=[]){
  }
  return result;
 }
-// Discovery stops at the patches array. One chunk may read ahead; patch arrays are never parsed or retained.
+// Discovery stops at the patches array. Only the selected file needs the full record.
 function faultReaderWorker(){
  const CHUNK=16384,HEADER_LIMIT=1048576,LOG_LIMIT=8*1024*1024;
  function scanPrefix(text,s){
@@ -379,12 +420,12 @@ function faultReaderWorker(){
    const file=handle instanceof Blob?handle:await handle.getFile();if(file.size>LOG_LIMIT)throw new Error('Log exceeds the native 8 MiB record limit.');
    if(action==='source'){
     const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-    let patches=null;
+    let record=null;
     try{
-     const record=JSON.parse(text);
-     if(Array.isArray(record.patches))patches=record.patches.slice(0,16);
+     record=JSON.parse(text);
     }catch{/* Keep the original log readable even if its tail is incomplete. */}
-    self.postMessage({id,result:{text,patches,size:file.size}});return;
+    const patches=Array.isArray(record?.patches)?record.patches:null;
+    self.postMessage({id,result:{text,record,indexes:indexPatchVersions(patches),size:file.size}});return;
    }
    let text='',bytes=0;const decoder=new TextDecoder('utf-8',{fatal:true});
    const scan={index:0,depth:0,string:false,escape:false,expectKey:false,keyString:false,key:null,keyStart:0,patchValue:false};
@@ -405,7 +446,9 @@ function faultReaderWorker(){
 function pumpFaultJobs(){
  if(faultJob||!faultJobs.length)return;
  if(!faultWorker){
-  const url=URL.createObjectURL(new Blob(['('+faultReaderWorker.toString()+')()'],{type:'text/javascript'}));
+  const helpers=[detectedFormat,patchSyntax,indexPatchText,indexPatchVersions].join('\n');
+  const script='const patchBlockLines='+patchBlockLines+';\n'+helpers+'\n('+faultReaderWorker.toString()+')()';
+  const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
   try{faultWorker=new Worker(url);}finally{URL.revokeObjectURL(url);}
   faultWorker.onmessage=event=>{const job=faultJob;if(!job||event.data.id!==job.id)return;faultJob=null;
    if(event.data.error){const error=new Error(event.data.error);error.bytesRead=event.data.bytesRead||0;job.reject(error);}else job.resolve(event.data.result);pumpFaultJobs();};
@@ -421,65 +464,88 @@ async function readFaultLog(action,handle,priority=false){
  try{pumpFaultJobs();}catch(error){const failed=[faultJob,...faultJobs.splice(0)];faultJob=null;faultWorker?.terminate();faultWorker=null;for(const item of failed)item?.reject(error);}
 });}
 function cancelFaultTimer(){clearTimeout(faults.timer);faults.timer=null;if(faults.idle!==null&&window.cancelIdleCallback)cancelIdleCallback(faults.idle);faults.idle=null;}
-function resetFaults(){
+function resetFaults(rescan=false){
  cancelFaultTimer();faults.run++;faultWorker?.terminate();faultWorker=null;
  const jobs=[faultJob,...faultJobs.splice(0)];faultJob=null;for(const job of jobs)job?.reject(new Error('Repository access changed.'));
  faults.root=null;faults.items.clear();faults.order=[];faults.pending=[];faults.iterator=null;faults.seen.clear();faults.selection=null;
  faults.scanning=false;faults.busy=false;faults.limit=50;faults.skipped=0;faults.read=0;faults.bytesRead=0;faults.examined=0;
- faults.query='';faults.type='';
+ faults.query=faults.type=faults.project=faults.provider=faults.error='';faults.autoOpen=true;
+ faults.matches=[];faults.deferredIndex=false;faults.restore=null;
+ // A rescan can replace file handles. Only reconnect tabs to freshly read records.
+ faults.resume=rescan&&diagnosticReader.last!==CAPTURED_PATH?diagnosticReader.last:null;
+ if(rescan)diagnosticReader.pages.clear();
+ else diagnosticReader=documentReader();
+ diagnosticReader.pages.set(CAPTURED_PATH,capturedHome());
+ if(!rescan)diagnosticReader.tabs.push(CAPTURED_PATH);
+ faults.catalogue=null;
+ if(!rescan)agentImages=new Map();
  $('fault-browser').replaceChildren();
  $('fault-scan-status').hidden=true;$('fault-scan-status').textContent='';
  if(isCapturedPage()){state.selected=null;updateAreas();renderDocument(null);}
 }
 function isCapturedPage(){return state.selected===CAPTURED_PATH||!!state.selected?.startsWith('@captured/');}
-function capturedHome(){return {path:CAPTURED_PATH,title:'Captured faults ('+faults.items.size+')',group:'Captured faults',icon:'file',capturedIndex:true};}
+function capturedHome(){return {path:CAPTURED_PATH,title:'Diagnostics',section:'diagnostics',group:'Captured faults',icon:'diagnostics-icon',capturedIndex:true};}
 function faultInputRecent(){return faults.lastInput>0&&performance.now()-faults.lastInput<750;}
 function updateFaultLoading(){
  updateFaultPrompt();
  const spinner=$('fault-home-spinner');if(spinner)spinner.toggleAttribute('hidden',!faults.scanning||document.hidden||faultInputRecent());
  const status=$('fault-home-status');if(status)status.textContent=faults.scanning&&faultInputRecent()
-  ?'Paused during input · '+faults.items.size+' loaded':$('fault-scan-status').textContent;
- const empty=$('fault-browser').querySelector('.fault-index-empty');if(empty&&!faults.query&&!faults.type)empty.textContent=faults.scanning?'Looking for captured faults…':'No captured faults loaded.';
+  ?'Paused during input · '+number(faults.items.size)+' loaded':$('fault-scan-status').textContent;
+ const count=$('fault-count');if(count)count.title=$('fault-scan-status').textContent;
 }
 function faultProgress(){return faults.enumerated
- ?'Loading fault records · '+faults.items.size+' loaded · '+faults.pending.length+' awaiting read'+(faults.skipped?' · '+faults.skipped+' skipped':'')
- :'Discovering logs · '+faults.examined+' filenames checked · '+faults.seen.size+' rejection logs found · '+faults.items.size+' loaded';}
+ ?'Loading fault records · '+number(faults.items.size)+' loaded · '+number(faults.pending.length)+' awaiting read'+(faults.skipped?' · '+number(faults.skipped)+' skipped':'')
+ :'Discovering logs · '+number(faults.examined)+' filenames checked · '+number(faults.seen.size)+' rejection logs found · '+number(faults.items.size)+' loaded';}
 function faultScanStatus(message){const el=$('fault-scan-status');el.hidden=!isCapturedPage();el.textContent=message;el.title='Workspace/logs';updateFaultLoading();}
 function updateFaultNavigation(){
  if(document.hidden)return;
- const name=$('nav').querySelector('[data-document="'+CAPTURED_PATH+'"] .nav-name');if(name)name.textContent=capturedHome().title;
+ if(state.selected===CAPTURED_PATH&&faults.autoOpen){
+  const first=faults.resume?faults.items.get(faults.resume):faults.order.find(faultMatches);
+  if(!first&&!faults.scanning&&faults.resume){
+   faults.resume=null;
+   return updateFaultNavigation();
+  }
+  if(first){faults.autoOpen=false;selectFault(first,true);return;}
+ }
  if(state.selected===CAPTURED_PATH){$('doc-title').textContent=capturedHome().title;updateFaultPrompt();}
  if(isCapturedPage())renderFaultIndex(true);
 }
 function scheduleFaultScan(){
  if(!faults.scanning||faults.busy||faults.timer!==null||faults.idle!==null||document.hidden||!faults.root)return;
- const discovering=faults.iterator!==null&&!faults.enumerated&&(!faults.pending.length||faults.lastAction==='read');
- faults.timer=setTimeout(()=>{faults.timer=null;
-  const run=()=>{faults.idle=null;void faultScanStep();};
-  if(window.requestIdleCallback)faults.idle=requestIdleCallback(run);else faults.timer=setTimeout(()=>{faults.timer=null;run();},0);
- },discovering?100:1000);
+ // Yield between filename batches without adding a fixed delay per batch.
+ const run=()=>{faults.timer=faults.idle=null;void faultScanStep();};
+ const idle=()=>{
+  faults.timer=null;
+  if(window.requestIdleCallback)faults.idle=requestIdleCallback(run);
+  else faults.timer=setTimeout(run,0);
+ };
+ if((!faults.iterator&&!faults.enumerated)||faults.read)faults.timer=setTimeout(idle,1000);
+ else if(state.scanning||faultInputRecent()||navigator.scheduling?.isInputPending?.())faults.timer=setTimeout(idle,100);
+ else idle();
 }
 function startFaultScan(){
  const root=explorer.hostLogs||state.workspace;
  if(!root)return;
- resetFaults();faults.root=root;
- faults.scanning=true;faults.iterator=null;faults.pending=[];faults.seen=new Set();faults.enumerated=false;faults.lastAction='read';
+ resetFaults(faults.root===root);faults.root=root;
+ faults.scanning=true;faults.iterator=null;faults.pending=[];faults.seen=new Set();faults.enumerated=false;
  faults.skipped=0;faults.examined=0;
  faultScanStatus(faultProgress());scheduleFaultScan();
 }
 function finishFaultScan(){
+ pruneTabs(diagnosticReader);
  faults.scanning=false;
- faultScanStatus(faults.items.size+' captured fault records'+(faults.skipped?' · '+faults.skipped+' logs skipped':'')+' · scan complete');updateFaultNavigation();
+ faultScanStatus(number(faults.items.size)+' captured fault records'+(faults.skipped?' · '+number(faults.skipped)+' logs skipped':'')+' · scan complete');updateFaultNavigation();
 }
 async function faultScanStep(){
  if(document.hidden||!faults.scanning||faults.busy||faults.root!==(explorer.hostLogs||state.workspace))return;
  if(state.scanning||faultInputRecent()||navigator.scheduling?.isInputPending?.()){updateFaultLoading();scheduleFaultScan();return;}
  const run=faults.run;faults.busy=true;
+ let reading=false;
  try{
   if(!faults.iterator&&!faults.enumerated){
    const folder=explorer.hostLogs||await directoryAt(faults.root,LOG_PATH);if(run!==faults.run)return;faults.iterator=folder.entries();
   }
-  if(!faults.enumerated&&(!faults.pending.length||faults.lastAction==='read')){
+  if(!faults.enumerated){
    const began=performance.now();
    for(let count=0;count<64;count++){
     const next=await faults.iterator.next();if(run!==faults.run)return;
@@ -491,15 +557,20 @@ async function faultScanStep(){
     }
     if(performance.now()-began>=8)break;
    }
-   faults.pending.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);faults.lastAction='enumerate';
+   // Directory iteration has no ordering guarantee. Sort the complete filename
+   // list once, then pop the newest UTC timestamp before reading older headers.
+   if(faults.enumerated)faults.pending.sort((a,b)=>a.name.localeCompare(b.name));
   }else if(faults.pending.length){
+   reading=true;
    const {name,handle}=faults.pending.pop();faults.read++;const result=await readFaultLog('header',handle);if(run!==faults.run)return;
-   faults.bytesRead+=result.bytesRead||0;faults.lastAction='read';
+   faults.bytesRead+=result.bytesRead||0;
    if(!result.ignored){
     const item={path:'@captured/'+name,name,handle,patchStart:result.patchStart,size:result.size,
-     capturedFault:true,group:'Captured faults',icon:'file'};
+     capturedFault:true,section:'diagnostics',group:'Captured faults',icon:'file'};
     indexFault(item,result.header);
-    faults.items.set(item.path,item);faults.order.push(item);faults.order.sort((a,b)=>b.name.localeCompare(a.name));updateFaultNavigation();
+    diagnosticReader.pages.set(item.path,item);
+    if(isCapturedPage()&&diagnosticReader.tabs.includes(item.path))renderTabs();
+    faults.items.set(item.path,item);faults.order.push(item);updateFaultNavigation();
    }else faults.skipped++;
   }
   faultScanStatus(faultProgress());
@@ -507,14 +578,17 @@ async function faultScanStep(){
  }catch(error){
   if(run!==faults.run)return;
   faults.bytesRead+=error.bytesRead||0;
-  if(!faults.iterator&&!faults.enumerated){faults.scanning=false;faultScanStatus(error.name==='NotFoundError'?'Captured faults: logs folder not found':'Captured faults: '+error.message);}
-  else{faults.skipped++;faults.lastAction='read';faultScanStatus(faults.items.size+' captured faults · '+faults.skipped+' logs skipped');}
+  if(!reading){
+   faults.scanning=false;faults.error=error.name==='NotFoundError'?'Logs folder not found':error.message;
+   faultScanStatus(faults.error);updateFaultNavigation();
+  }
+  else{faults.skipped++;faultScanStatus(number(faults.items.size)+' captured faults · '+number(faults.skipped)+' logs skipped');}
  }finally{if(run===faults.run){faults.busy=false;scheduleFaultScan();}}
 }
 function findDocument(path){
  if(path===CAPTURED_PATH)return capturedHome();
  if(faults.items.has(path))return faults.items.get(path);
- return explorer.pages.get(path);
+ return currentReader().pages.get(path);
 }
 /* EXPLORER_RUNTIME */
 /* EXPLORER_CHECKS */
@@ -564,7 +638,7 @@ function packetPreviews(project){
  if(prototype){
   const single=prototypes.length===1,raw=single?prototypes[0].text:null;
   add('04-starting-point.'+(single?'html':'zip'),prototype.name,raw,
-   {htmlAttachment:raw!==null,binaryAttachment:raw===null,prototypeFiles:prototypes,icon:single?'code':'archive-file'});
+   {htmlAttachment:raw!==null,binaryAttachment:raw===null,prototypeFiles:prototypes,icon:single?'html-file':'archive-file'});
  }
  for(const file of extraFiles){
   const path=file.projectSource?'03-project.txt':'sample-'+file.name;
@@ -580,6 +654,7 @@ function packetPreviews(project){
 $('example-task').oninput=()=>updateClearPrompt();
 let checking;
 function refresh(manual=false){
+ if(manual)projectSnaps.clear();
  if(!checking)checking=checkInputs(manual).finally(()=>{checking=null;});
  if(manual)return trackLoading('Refreshing files…',checking);
  return checking;
@@ -590,7 +665,10 @@ async function checkInputs(manual){
  try{
   if(!explorer.hostLogs&&await lostAccess(epoch))return;
   if(epoch!==state.epoch)return;
-  if(isCapturedPage()&&!explorer.entering){if(manual)openDiagnostics();return;}
+  if(isCapturedPage()&&!explorer.entering){if(manual)openDiagnostics(true);return;}
+  await refreshLibrary();
+  if(epoch!==state.epoch||explorer.loading)return;
+  if(currentReader()===referenceReader&&!explorer.entering)return;
   if(projectView())return await reloadSelected();
  }catch(error){
   if(epoch===state.epoch)notice(error.message,true);
@@ -598,12 +676,13 @@ async function checkInputs(manual){
 }
 function renderNav(){
  if(isCapturedPage())return;
- if(projectView())return renderProjectNav();
+ if(readerOpen())return renderProjectNav();
  $('nav').replaceChildren(element('div','no-results','Open a repository to inspect documents.'));
 }
 function inline(source,mask){
  const visible=(text,offset)=>markedText(text,mask?.slice(offset,offset+text.length));
- const pattern=/(`+)([\s\S]*?)\1|\[([^\]]+)\]\(([^\s)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+ // Match whole emphasis delimiters so literal V4A *** markers stay intact.
+ const pattern=/(`+)([\s\S]*?)\1|\[([^\]]+)\]\(([^\s)]+)\)|(?<!\*)\*\*([^*]+)\*\*(?!\*)|(?<!\*)\*([^*]+)\*(?!\*)/g;
  let output='',cursor=0,match;
  while((match=pattern.exec(source))){
   output+=visible(source.slice(cursor,match.index),cursor);
@@ -669,13 +748,15 @@ function markdown(text,idPrefix='',documents=null,mask){
    const format=fenceFormat(tag,pendingSource);
    const empty=pendingSource?.text==='';
    const nested=format.markdown;
-   const bodyStart=i+1,body=[];i++;while(i<lines.length&&!new RegExp('^\\s*'+fence[1][0]+'{'+fence[1].length+',}\\s*$').test(lines[i]))body.push(lines[i++]);
+   const bodyStart=i+1,body=[];
+   const closeFence=new RegExp('^\\s*'+fence[1][0]+'{'+fence[1].length+',}\\s*$');
+   i++;while(i<lines.length&&!closeFence.test(lines[i]))body.push(lines[i++]);
    i++;
    const source=body.join('\n'),prefix='embedded-'+i+'-';
    // Only verified project documents render as Markdown. Inner fences stay literal examples.
    const content=empty&&source===''?emptyFile(format.icon):nested
     ? '<section class="embedded-markdown" data-markdown-path="'+escapeHtml(pendingSource.path)+'" data-heading-prefix="'+prefix+'">'+markdown(source,prefix).html+'</section>'
-    : '<pre><code data-language="'+escapeHtml(format.language)+'">'+markedText(source,marks?.slice(bodyStart,bodyStart+body.length).join('0'))+'</code></pre>';
+    : '<pre'+(body.length>40?' class="long-fence"':'')+'><code data-language="'+escapeHtml(format.language)+'">'+markedText(source,marks?.slice(bodyStart,bodyStart+body.length).join('0'))+'</code></pre>';
    const action=nested?'Copy Markdown source':'Copy code';
    const tip=nested?action:'Copy displayed code with normalised line breaks';
    const disabled=empty&&source===''?' disabled':'';
@@ -744,19 +825,25 @@ function markdown(text,idPrefix='',documents=null,mask){
  if(inventory)html[inventory.index]=promptInventory(inventory.rows,files)??html[inventory.index];
  return {html:html.join('\n'),headings};
 }
-const COLOURS={project:'Boilerplate',format:'Patch format',resource:'Resource',screenshot:'Snap',task:'Task'};
+const COLOURS={project:'Boilerplate',format:'Patch format',resource:'Resource',screenshot:'Snap',task:'Task',shared:'Shared rules'};
 const colourHints={
+ shared:'Highlight rules shared by Aider and Aider Explicit',
  project:'Boilerplate — highlight standard text added by Game Studio',
  format:'Highlight the selected patch format and its rules',
  resource:'Highlight resource filenames and starting point references',
  screenshot:'Highlight snap filenames',
  task:'Highlight your prompt and request identifiers'
 };
-const colourIcons={project:'template-layout',format:'file-diff',resource:'resource-icon',screenshot:'camera',task:'chat-icon'};
+const colourIcons={shared:'template-layout',project:'template-layout',format:'file-diff',resource:'resource-icon',screenshot:'camera',task:'chat-icon'};
 const enabledColours=new Set(['format','screenshot','task','resource']);
 const colourKeys=Object.keys(COLOURS);
 const referenceColours=new Set(colourKeys);
-function coloursFor(file){return file.section==='reference'?referenceColours:enabledColours;}
+const patchColours=new Set(colourKeys.filter(key=>key!=='format'));
+function patchTemplate(file){return file.aider||file.path==='@reference/Patch/v4a.txt';}
+function coloursFor(file){
+ if(file.section!=='reference')return enabledColours;
+ return patchTemplate(file)?patchColours:referenceColours;
+}
 // One code per UTF-16 unit. Slice it alongside visible Markdown, never search
 // rendered text for an occurrence of a task, filename or format label.
 function highlightPlan(file){
@@ -764,15 +851,18 @@ function highlightPlan(file){
  let base=file.base,ranges=file.ranges;
  if(!ranges){
   if(!/^(?:@reference\/)?(?:Patch|Prompt)\//.test(file.path))return {used};
-  base=null;
+  base=patchTemplate(file)?'format':null;
   ranges=[];
+  if(file.aider)ranges.push({start:0,end:file.aider.start,kind:'shared'});
   for(const match of file.text.matchAll(/\{\{([^{}\r\n]+)\}\}/g)){
+   if(file.aider&&(match.index<file.aider.start||match.index>=file.aider.end))continue;
    const key=match[1];
    const kind=key.includes('SCREENSHOT')?'screenshot':key==='TASK'||key.endsWith('_ID')||key.startsWith('USER_')?'task':
     ['STARTING_POINT_ATTACHMENTS','RESOURCE_INVENTORY','ATTACHMENT_LIST'].includes(key)?'resource':
     key.startsWith('PATCH_')||key==='AIDER_ENCODING'?'format':'project';
    ranges.push({start:match.index,end:match.index+match[0].length,kind});
   }
+  if(file.aider&&file.text.slice(file.aider.end).trim())ranges.push({start:file.aider.end,end:file.text.length,kind:'shared'});
  }
  let mask='',cursor=0;
  function run(end,kind){
@@ -843,7 +933,7 @@ function renderIndex(file,headings){
    const detail=document.createElement('span');detail.className='toc-path';detail.textContent=path;link.append(detail);
   }else if(shared){link.className='doc';link.textContent='Game Studio reference';}
   else if(heading.level===3)link.className='sub';
-  link.onclick=event=>{event.preventDefault();if(projectView())linkToPosition({heading:heading.id});else document.getElementById(heading.id)?.scrollIntoView({behavior:'smooth'});};
+  link.onclick=event=>{event.preventDefault();if(readerOpen())linkToPosition({heading:heading.id});else document.getElementById(heading.id)?.scrollIntoView({behavior:'smooth'});};
   if(reference&&!shared){
    if(!referenceSections){referenceSections=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Reference sections';referenceSections.append(summary);toc.append(referenceSections);}
    referenceSections.append(link);
@@ -890,8 +980,9 @@ function renderDocument(file,keepScroll=false){
  cancelPendingDocument();
  releaseSourceView();
  if(!keepScroll)closeDocumentPanels();
- if(projectView()&&!file?.capturedIndex&&!file?.capturedFault)return renderProject(file,keepScroll);
  if(faults.selection&&faults.selection.path!==file?.path)faults.selection=null;
+ if(readerOpen()&&file&&!file.capturedIndex&&!file.capturedFault)return renderProject(file,keepScroll);
+
  $('raw-mode').disabled=false;
  if(file?.capturedFault||file?.capturedIndex){
   $('toc').hidden=true;
@@ -900,14 +991,19 @@ function renderDocument(file,keepScroll=false){
  $('doc-layout').classList.toggle('fault-layout',!!(file?.capturedFault||file?.capturedIndex));
  $('scroll').classList.toggle('fault-scroll',!!(file?.capturedFault||file?.capturedIndex));
  if(!file?.capturedFault&&!file?.capturedIndex)document.querySelector('#doc-layout .document').scrollTop=0;
- if(file?.capturedIndex){renderFaultHome(keepScroll);return;}
+ if(file?.capturedIndex){renderFaultStatus();return;}
  if(file?.capturedFault){renderCapturedFault(file,keepScroll);return;}
  $('welcome').hidden=false;
  $('doc-layout').hidden=$('docbar').hidden=$('colour-legend').hidden=true;
  $('welcome-note').textContent='Choose a document from the index.';
  $('content').replaceChildren();$('metadata').replaceChildren();$('doc-title').textContent='';$('toc').replaceChildren();
 }
-async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied to clipboard.');}catch{toast('Clipboard access was refused. Use Raw view to select and copy the text.');}}
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);toast('Copied to clipboard.');}
+ catch{toast(document.body.classList.contains('needs-folder')?
+  'Clipboard access was refused. Select and copy the folder path manually.':
+  'Clipboard access was refused. Use Raw view to select and copy the text.');}
+}
 function toggleMenu(open){$('sidebar').classList.toggle('open',open);$('scrim').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));}
 $('connect-start').onclick=()=>location.reload();
 $('refresh').onclick=()=>refresh(true);
@@ -936,20 +1032,28 @@ $('content').onclick=event=>{
   return;
  }
  if(href.startsWith('#')){
-  if(projectView())linkToPosition({heading:href.slice(1)});
+  if(readerOpen())linkToPosition({heading:href.slice(1)});
   else document.getElementById(href.slice(1))?.scrollIntoView();
   return;
  }
- const file=explorer.pages.get(localLinkPath(link));
+ const file=currentReader().pages.get(localLinkPath(link));
  if(file)openPage(file.path,false,()=>followHeading(href),{anchor:{heading:href.split('#')[1]}});
  else toast('That link points outside the indexed agent documents.');
 };
-document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
- event.preventDefault();if($('search').disabled)return;if(innerWidth<=760)toggleMenu(true);$('search').focus();}if(event.key==='Escape')toggleMenu(false);});
+document.addEventListener('keydown',event=>{
+ if(document.body.classList.contains('needs-folder'))return;
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+  event.preventDefault();
+  if($('search').disabled)return;
+  if(innerWidth<=760)toggleMenu(true);
+  $('search').focus();
+ }
+ if(event.key==='Escape')toggleMenu(false);
+});
 window.addEventListener('focus',()=>{if(!document.hidden)void refresh();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelFaultTimer();else{refresh();scheduleFaultScan();}updateFaultLoading();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelFaultTimer();else{refresh();scheduleFaultScan();updateFaultNavigation();}updateFaultLoading();});
 document.addEventListener('input',()=>{faults.lastInput=performance.now();updateFaultLoading();});
-$('fault-browser').addEventListener('focusout',()=>setTimeout(()=>{if(isCapturedPage())renderFaultIndex(true);},0));
+$('fault-browser').addEventListener('focusout',()=>setTimeout(()=>{if(isCapturedPage()&&faults.deferredIndex)renderFaultIndex(true);},0));
 setInterval(()=>{if(!document.hidden)refresh();},REFRESH_MS);
 (async()=>{
  const snapshot=/* HOST_SNAPSHOT */null;

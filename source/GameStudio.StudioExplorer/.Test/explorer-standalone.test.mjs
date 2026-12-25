@@ -9,6 +9,11 @@ test('the repository HTML matches current Explorer and shared sources',()=>{
   execFileSync(process.execPath,[fileURLToPath(new URL('../build.mjs',import.meta.url)),'--check']);
 });
 
+test('the assembled viewer script parses with all sections sharing the same scope',()=>{
+ const html=fs.readFileSync(new URL('../StudioExplorer.html',import.meta.url),'utf8');
+ new vm.Script(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')));
+});
+
 test('offline data matches the current template and the hosted reference set',()=>{
  const html=fs.readFileSync(new URL('../StudioExplorer.html',import.meta.url),'utf8');
  const data=new URL('../../GameStudio.Content/Data/',import.meta.url);
@@ -55,10 +60,9 @@ test('only a workspace can supply games and demos, including with live rules',as
   state.workspace=workspace;
   await scanProjects(state.epoch);
   assert.deepEqual([...explorer.choices.keys()],['starter','games/Working copy','demos/Installed demo']);
-  for(const choice of explorer.choices.values()){
-   assert.equal(choice.bundled,!live);
-   assert.equal(!!choice.data,live);
-  }
+  assert.equal(explorer.source.bundled,!live);
+  assert.equal(!!explorer.source.data,live);
+  for(const choice of explorer.choices.values())assert.ok(!('data' in choice||'bundled' in choice));
  }
 });
 
@@ -101,4 +105,117 @@ test('installed Data requires a matching release and source wins when both exist
  await assert.rejects(checkLiveFolder(installed),/Invalid Data/);
  Data.getFileHandle=async()=>{throw {name:'NotFoundError'};};
  await assert.rejects(checkLiveFolder(installed),/version.json/);
+});
+
+test('standalone has one unplug action and a passive live template indicator',()=>{
+ const html=fs.readFileSync(new URL('../explorer.html',import.meta.url),'utf8');
+ assert.match(html,/<span [^>]*id="live-source"[^>]*role="img"/);
+ assert.match(html,/<button [^>]*id="connections"[^>]*aria-label="Disconnect and forget folders"/);
+ assert.doesNotMatch(html,/<dialog id="folders"/);
+});
+
+test('unplug deletes the saved folders together and skips storage in temporary sessions',async()=>{
+ const html=fs.readFileSync(new URL('../explorer.html',import.meta.url),'utf8');
+ const script=html.slice(html.indexOf('async function preference('),html.indexOf('async function directoryAt('));
+ for(const [launchFolders,temporary,expected] of [[null,false,['root','workspace']],[{},false,['root']],[null,true,[]]]){
+  const removed=[];
+  let writes=0;
+  const db={transaction(name,mode){
+   writes++;
+   assert.equal(mode,'readwrite');
+   const tx={objectStore:()=>({delete:key=>removed.push(key)})};
+   queueMicrotask(()=>tx.oncomplete());
+   return tx;
+  },close(){}};
+  await vm.runInNewContext(script+";preference('disconnect')",{launchFolders,launchProfile:{temporary},database:async()=>db});
+  assert.deepEqual(removed,expected);
+  assert.equal(writes,temporary?0:1);
+ }
+});
+
+test('setup stays visible until the current connection has opened the template',async()=>{
+ const source=fs.readFileSync(new URL('../connections.js',import.meta.url),'utf8');
+ const script=source.slice(source.indexOf('async function loadConnections'),source.indexOf('async function validateConnections'));
+ for(const outcome of ['ready','stale','failed']){
+  const state={epoch:0},events=[];
+  const document={body:{classList:{remove:name=>events.push(name)}}};
+  const openRoute=async()=>{
+   await Promise.resolve();
+   events.push('opened');
+   if(outcome==='stale')state.epoch++;
+  };
+  await vm.runInNewContext(script+';loadConnections()',{
+   state,document,openRoute,canOpen:()=>true,resetFaults(){},clearProjects(){},async scanProjects(){},
+   async refreshLibrary(){},openAvailableReader:()=>outcome==='ready',showConnections(){},$:()=>({textContent:'Read failed'}),
+   returnToSetup:message=>events.push(message)
+  });
+  const expected={ready:['opened','needs-folder'],stale:['opened'],failed:['opened','Read failed']};
+  assert.deepEqual(events,expected[outcome]);
+ }
+});
+
+test('authoring revalidation preserves the Diagnostics scan handle only for the same workspace',async()=>{
+ const source=fs.readFileSync(new URL('../connections.js',import.meta.url),'utf8');
+ const script=source.slice(source.indexOf('async function validateConnections'),source.indexOf('async function lostAccess'));
+ const state={workspace:null,root:{}},savedFolders={...state};
+ let directory=1;
+ const validate=vm.runInNewContext(script+';validateConnections',{
+  state,savedFolders,explorer:{},launchFolders:{},granted:async()=>true,requiredSource:()=>true,
+  async checkLiveFolder(){},
+  async connectedWorkspace(){return {directory,async isSameEntry(other){return this.directory===other.directory;}};}
+ });
+ assert.equal(await validate(true),'');
+ const scanRoot=state.workspace;
+ assert.ok(scanRoot);
+ for(let i=0;i<3;i++){
+  assert.equal(await validate(false),'');
+  assert.equal(state.workspace,scanRoot);
+ }
+ directory++;
+ assert.match(await validate(false),/workspace changed/);
+ assert.equal(state.workspace,null);
+ assert.equal(state.root,null);
+});
+
+test('loss of either regular folder keeps the other and requires an explicit recovery',async()=>{
+ const source=fs.readFileSync(new URL('../connections.js',import.meta.url),'utf8');
+ const script=source.slice(source.indexOf('async function validateConnections'),source.indexOf('async function lostAccess'));
+ for(const lost of ['workspace','root']){
+  const state={workspace:{name:'Workspace'},root:{name:'Studio'}};
+  const savedFolders={...state},other=lost==='root'?'workspace':'root';
+  const issue=await vm.runInNewContext(script+';validateConnections(false)',{
+   state,explorer:{},savedFolders,launchFolders:null,requiredSource:()=>false,
+   granted:async handle=>handle!==savedFolders[lost],
+   async workspaceFolder(){},async checkLiveFolder(){}
+  });
+  assert.match(issue,/Read permission expired/);
+  assert.match(issue,/Reconnect/);
+  assert.equal(state[lost],null);
+  assert.ok(savedFolders[lost]);
+  assert.equal(state[other],savedFolders[other]);
+  assert.equal(folders().readyToOpen(state.workspace,state.root,false,savedFolders.root),false);
+ }
+});
+
+test('clearing a standalone workspace releases the current draft and closes the mobile menu',()=>{
+ const source=fs.readFileSync(new URL('../projects.js',import.meta.url),'utf8');
+ const script=source.slice(source.indexOf('function clearProjects()'),source.indexOf('function leaveProject()'))+
+  source.slice(source.indexOf('function resetDraft()'),source.indexOf('function includesProject()'));
+ const task={value:'Previous task'},format={value:'v4a'},draft=[{}],snapshotSamples=new Map([[1,{}]]);
+ const controls={'example-task':task,'source-format':format,'draft-strip':{replaceChildren(){}},
+  'project-picker':{hidePopover(){}},'snap-list':{hidePopover(){}}};
+ let menu=true;
+ const projectSnaps=new Map([['games/Example',{}]]);
+ vm.runInNewContext(script+';clearProjects()',{
+  projectSnaps,
+  explorer:{choices:new Map(),version:1},documentReader:()=>({}),state:{},promptDrafts:new Map(),draft,snapshotSamples,
+  $:id=>controls[id],exportSettings:{defaultFormat:'aider'},toggleMenu:value=>{menu=value;},
+  leaveProject(){},renderNav(){},renderDocument(){},updateAreas(){}
+ });
+ assert.equal(task.value,'');
+ assert.equal(format.value,'aider');
+ assert.equal(menu,false);
+ assert.equal(draft.length,0);
+ assert.equal(snapshotSamples.size,0);
+ assert.equal(projectSnaps.size,0);
 });

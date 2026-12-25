@@ -1,7 +1,24 @@
-// Browser entries own traversal. Keep only reading positions, never a second cursor.
+// Browser entries own traversal. Explorer never maintains a second cursor.
 const pageMenu=$('page-menu');
 const readings=new Map();
 let readingKey,routeVersion=0;
+// Standalone routes and pins live only for this connection. Browser entries supply traversal keys.
+const visits=new Map(),pins=new Map(),closedVisits=new Set();
+function currentVisit(){
+ if(explorer.hostLogs)return location.hash;
+ return visits.get(window.navigation?.currentEntry?.key)||'';
+}
+function clearStandaloneFragment(){
+ if(location.href.includes('#'))history.replaceState(history.state,'',location.href.split('#')[0]);
+}
+function resetStandaloneVisits(){
+ visits.clear();closedVisits.clear();
+ pins.clear();
+ readings.clear();
+ readingKey=null;
+ routeVersion++;
+ clearStandaloneFragment();
+}
 history.scrollRestoration='manual';
 function resetNavigation(){
  readingKey=null;
@@ -12,18 +29,32 @@ function projectScope(choice){
  return choice.key==='starter'?'starter':choice.label==='Demos'?'demos':'games';
 }
 function pageHash(file,anchor){
- const base='#'+projectScope(explorer.active)+'/'+explorer.active.uid+'/';
  const params=new URLSearchParams();
- let path='overview';
- if(!file.overview){
-  path=file.container?'game.html':'source/'+file.path.split('/').map(encodeURIComponent).join('/');
+ let path;
+ if(file.capturedIndex)return '#diagnostics';
+ if(file.capturedFault)return '#diagnostics/'+encodeURIComponent(file.name);
+ if(file.section==='reference'){
+  path='#reference/'+file.path.slice('@reference/'.length).split('/').map(encodeURIComponent).join('/');
+ }else{
+  const base='#'+projectScope(explorer.active)+'/'+explorer.active.uid+'/';
+  path=base+(file.overview?'overview':file.container?'game.html':'source/'+file.path.split('/').map(encodeURIComponent).join('/'));
   if(file.uid)params.set('id',file.uid);
  }
  if(anchor?.line)params.set('line',anchor.line);
  if(anchor?.heading)params.set('heading',anchor.heading);
- return base+path+(params.size?'?'+params:'');
+ return path+(params.size?'?'+params:'');
 }
 function parsePageHash(hash){
+ if(hash==='#diagnostics')return {scope:'diagnostics',path:CAPTURED_PATH};
+ const fault=/^#diagnostics\/(log-rejected-[\w-]+\.txt)$/i.exec(hash);
+ if(fault)return {scope:'diagnostics',path:'@captured/'+fault[1]};
+ const reference=/^#reference\/([^?]+)(?:\?(.*))?$/.exec(hash);
+ if(reference){
+  const options=new URLSearchParams(reference[2]);
+  try{
+   return {scope:'reference',path:'@reference/'+decodeURIComponent(reference[1]),heading:options.get('heading')};
+  }catch{return null;}
+ }
  const match=/^#(games|demos|starter)\/(uid_[\w-]+)\/(overview|game\.html|source\/[^?]+)(?:\?(.*))?$/.exec(hash);
  if(!match)return null;
  const [,scope,uid,route,query]=match;
@@ -34,68 +65,107 @@ function parsePageHash(hash){
  }catch{return null;}
 }
 function matchesProject(route){
- return explorer.active?.uid===route.uid&&projectScope(explorer.active)===route.scope;
+ return !!explorer.active&&explorer.active.uid===route.uid&&projectScope(explorer.active)===route.scope;
 }
 function resolvePage(route){
+ if(route.scope==='diagnostics')return diagnosticReader.pages.get(route.path);
+ if(route.scope==='reference')return referenceReader.pages.get(route.path);
  if(route.overview)return explorer.pages.get(explorer.tabs[0]);
  if(route.id!==null)return [...explorer.pages.values()].find(file=>file.uid===route.id);
  return explorer.pages.get(route.path);
 }
 function sessionValue(key,value){
- if(freshSession)return;
- if(launchFolders)key='authoring:'+key;
+ if(!explorer.hostLogs)return;
  try{
   if(value===undefined)return JSON.parse(sessionStorage.getItem('se:'+key));
   sessionStorage.setItem('se:'+key,JSON.stringify(value));
  }catch{/* Reading and navigation also work with storage disabled. */}
 }
-function savePins(){
- if(!projectView())return;
- const files=explorer.tabs.filter(path=>explorer.pinned.has(path)).map(path=>explorer.pages.get(path));
- sessionValue('pins:'+projectScope(explorer.active)+':'+explorer.active.uid,
-  files.filter(file=>file&&file.section!=='request').map(file=>pageHash(file)));
+function pinKey(reader){
+ if(reader===referenceReader)return 'pins:reference';
+ if(reader!==explorer)return;
+ if(explorer.active)return 'pins:'+projectScope(explorer.active)+':'+explorer.active.uid;
 }
-function restorePins(){
- const saved=sessionValue('pins:'+projectScope(explorer.active)+':'+explorer.active.uid);
+function savePins(reader=currentReader()){
+ const key=pinKey(reader);
+ if(!key)return;
+ const files=reader.tabs.filter(path=>reader.pinned.has(path)).map(path=>reader.pages.get(path));
+ const saved=files.filter(file=>file&&file.section!=='request').map(file=>pageHash(file));
+ if(explorer.hostLogs)sessionValue(key,saved);
+ else pins.set(key,saved);
+}
+function restorePins(reader=explorer){
+ const key=pinKey(reader);
+ if(!key)return;
+ const saved=explorer.hostLogs?sessionValue(key):pins.get(key);
  if(!Array.isArray(saved))return;
  for(const hash of saved){
   const route=parsePageHash(hash);
-  if(!route||!matchesProject(route))continue;
+  if(!route||(reader===explorer?!matchesProject(route):route.scope!=='reference'))continue;
   const file=resolvePage(route);
-  if(file&&!file.overview&&!explorer.tabs.includes(file.path)){
-   explorer.pinned.add(file.path);
-   explorer.tabs.push(file.path);
+  if(file&&!file.overview&&!reader.tabs.includes(file.path)){
+   reader.pinned.add(file.path);
+   reader.tabs.push(file.path);
   }
  }
 }
 function recordVisit(file,options={}){
  const hash=pageHash(file,options.anchor);
- const replace=options.replace||options.route||!parsePageHash(location.hash);
- if(location.hash!==hash||!history.state?.se){
+ const current=currentVisit();
+ const replace=options.replace||options.route||!parsePageHash(current);
+ if(current!==hash||!history.state?.se){
   const entry={se:true};
-  if(freshSession)entry.launchDepth=history.state.launchDepth+(replace?0:1);
-  history[replace?'replaceState':'pushState'](entry,'',hash);
+  const method=replace?'replaceState':'pushState';
+  if(explorer.hostLogs)history[method](entry,'',hash);
+  else{
+   history[method](entry,'');
+   const entryKey=window.navigation?.currentEntry?.key;
+   if(entryKey)visits.set(entryKey,hash);
+  }
  }
  readingKey=window.navigation?.currentEntry?.key;
+ closedVisits.delete(readingKey);
  updateHistoryButtons();
+}
+function entryHash(entry){
+ if(!entry?.url||entry.url.split('#')[0]!==location.href.split('#')[0])return '';
+ return explorer.hostLogs?new URL(entry.url).hash:visits.get(entry.key);
+}
+function forgetTabVisits(file){
+ const target=parsePageHash(pageHash(file));
+ for(const entry of window.navigation?.entries()||[]){
+  const route=parsePageHash(entryHash(entry));
+  if(!route||route.scope!==target.scope||route.uid!==target.uid)continue;
+  if(file.uid?route.id!==file.uid:route.path!==target.path)continue;
+  closedVisits.add(entry.key);
+  readings.delete(entry.key);
+ }
 }
 function adjacentEntry(step){
  const nav=window.navigation;
  if(!nav?.currentEntry)return null;
- const entry=nav.entries()[nav.currentEntry.index+step];
- if(!entry?.url||entry.url.split('#')[0]!==location.href.split('#')[0])return null;
- return parsePageHash(new URL(entry.url).hash);
+ const entries=nav.entries(),index=nav.currentEntry.index;
+ for(let delta=step;entries[index+delta];delta+=step){
+  const entry=entries[index+delta],hash=entryHash(entry),route=parsePageHash(hash);
+  if(!route)return null;
+  if(closedVisits.has(entry.key)||hash===currentVisit())continue;
+  if(route.scope==='diagnostics'&&!resolvePage(route))continue;
+  if(matchesProject(route)&&!resolvePage(route))continue;
+  return {route,delta};
+ }
+ return null;
 }
 function updateHistoryButtons(){
  for(const [id,label,step] of [['page-back','Back',-1],['page-forward','Forward',1]]){
-  const button=$(id),route=adjacentEntry(step);
+  const button=$(id),route=adjacentEntry(step)?.route;
   button.disabled=!route;
-  const target=route&&matchesProject(route)&&resolvePage(route);
+  const target=route&&(route.scope==='reference'||route.scope==='diagnostics'||matchesProject(route))&&resolvePage(route);
   button.title=target?label+' to '+target.title:label;
  }
 }
 function travel(step){
- if(projectView()&&!isCapturedPage()&&adjacentEntry(step))history.go(step);
+ const next=adjacentEntry(step);
+ if(readerOpen()&&next)history.go(next.delta);
 }
 let lineFlash;
 function restoreTarget(route,keepScroll=false,brief=false){
@@ -122,31 +192,41 @@ function restoreTarget(route,keepScroll=false,brief=false){
  }
 }
 function showRoute(route,message){
- if(route?.path==='@starter/preview'&&explorer.active.key==='starter'){
-  openPage(explorer.tabs[0],true,()=>openGamePreview(explorer.pages.get('game.html')));
+ if(route?.path==='@starter/preview'&&explorer.active?.key==='starter'){
+  openPage(explorer.tabs[0],true,()=>openGamePreview(explorer.pages.get('game.html')),{reader:explorer});
   return;
  }
  const file=route&&resolvePage(route);
- const target=file||explorer.pages.get(explorer.tabs[0]);
+ const reader=route?.scope==='reference'||!explorer.active?referenceReader:explorer;
+ const target=file||reader.pages.get(reader===referenceReader?referenceHome:reader.tabs[0]);
+ if(!target)return;
  const key=window.navigation?.currentEntry?.key;
  const position=file&&key&&(readings.get(key)||sessionValue('reading:'+key));
  openPage(target.path,false,()=>{
-  if(message||route&&!file)toast(message||'This file is no longer available. Showing Overview.');
+  if(message||route&&!file)toast(message||'This file is no longer available. Showing '+target.title+'.');
   else if(route)restoreTarget(route,!!position);
   else revealTreeSelection();
- },{route:true,position,anchor:file?route:null,raw:file&&route.line&&!numberedSource(file)?true:undefined});
+ },{reader,route:true,position,anchor:file?route:null,raw:file&&route.line&&!numberedSource(file)?true:undefined});
 }
 async function openRoute(){
  const version=++routeVersion;
- const hash=location.hash,route=parsePageHash(hash);
+ const hash=currentVisit(),route=parsePageHash(hash);
  const fallback=explorer.choices.get('starter')||explorer.choices.values().next().value;
- if(!fallback)return;
+ if(!fallback&&route?.scope!=='reference'&&route?.scope!=='diagnostics')return;
  if(explorer.loading){
   explorer.version++;
   explorer.loading=false;
  }
  cancelPendingDocument();
  rememberPage();
+ if(route?.scope==='diagnostics'){
+  const position=readings.get(window.navigation?.currentEntry?.key);
+  return openFaultPage(resolvePage(route)||capturedHome(),{route:true,position});
+ }
+ if(route?.scope==='reference'&&referenceReader.pages.size){
+  document.body.classList.add('exploring');
+  return showRoute(route);
+ }
  if(route&&matchesProject(route))return showRoute(route);
  let choice;
  const finish=startLoading('Finding game…');
@@ -163,31 +243,45 @@ async function openRoute(){
     if(version!==routeVersion)return;
    }
   }
-  if(version!==routeVersion||hash!==location.hash)return;
+  if(version!==routeVersion||hash!==currentVisit())return;
   const message=hash&&!choice?'This link is unavailable in the connected workspace. Showing Overview.':'';
-  if(!choice&&projectView())return showRoute(null,message);
+  if(!choice&&explorer.active)return showRoute(null,message);
   await selectProject(choice||fallback,false,{route:choice?route:null,message});
  }finally{finish();}
 }
 window.addEventListener('popstate',()=>{
- if(explorer.choices.size)void openRoute();
+ const nav=window.navigation,entry=nav?.currentEntry;
+ if(entry&&closedVisits.has(entry.key)){
+  const previous=nav.entries().find(item=>item.key===readingKey);
+  const step=previous&&previous.index>entry.index?-1:1;
+  const next=adjacentEntry(step);
+  if(next)history.go(next.delta);
+  else if(previous)history.go(previous.index-entry.index);
+  return;
+ }
+ if(!explorer.hostLogs){
+  clearStandaloneFragment();
+  if(!currentVisit())return updateHistoryButtons();
+ }
+ if(explorer.choices.size||referenceReader.pages.size)void openRoute();
 });
 window.addEventListener('pagehide',()=>{
  rememberPage();
- if(readingKey&&readings.has(readingKey)){
+ if(explorer.hostLogs&&readingKey&&readings.has(readingKey)){
   const {search,...position}=readings.get(readingKey);
   sessionValue('reading:'+readingKey,position);
  }
 });
 function rememberPage(){
  const path=state.selected;
- if(!explorer.pages.has(path))return;
+ const reader=currentReader();
+ if(!reader.pages.has(path))return;
  const breakdown=$('content').querySelector('.source-breakdown');
  const bundle=$('embedded-bundle');
- const position={...documentPosition(),raw:state.raw,search:$('search').value,
+ const position=isCapturedPage()?faultPosition():{...documentPosition(),raw:state.raw,search:$('search').value,
   breakdown:breakdown?.open?breakdown.querySelector('.source-ranking').scrollTop:null,
   bundle:bundle?.tabIndex===0?bundle.scrollTop:null};
- explorer.positions.set(path,position);
+ reader.positions.set(path,position);
  if(readingKey)readings.set(readingKey,position);
  if(readings.size>200)readings.delete(readings.keys().next().value);
 }
@@ -207,14 +301,14 @@ function restorePage(position){
 $('page-back').onclick=()=>travel(-1);
 $('page-forward').onclick=()=>travel(1);
 document.addEventListener('keydown',event=>{
- if(!projectView()||isCapturedPage()||!event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ if(!readerOpen()||!event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
  event.preventDefault();
  travel(event.key==='ArrowLeft'?-1:1);
 });
 for(const type of ['mousedown','mouseup','auxclick']){
  document.addEventListener(type,event=>{
-  if(!projectView()||isCapturedPage()||![3,4].includes(event.button))return;
+  if(!readerOpen()||![3,4].includes(event.button))return;
   event.preventDefault();
   if(type==='mouseup')travel(event.button===3?-1:1);
  });
@@ -231,7 +325,7 @@ function localLinkPath(link){
  return parts.join('/');
 }
 function linkToPosition(anchor,brief=false){
- const file=explorer.pages.get(state.selected);
+ const file=currentReader().pages.get(state.selected);
  if(!file)return;
  rememberPage();
  recordVisit(file,{anchor});
@@ -246,22 +340,27 @@ function followHeading(href){
  if(href?.includes('#'))restoreTarget({heading:href.split('#')[1]});
 }
 function pageTarget(event){
- if(!projectView()||isCapturedPage())return;
+ if(!readerOpen())return;
  const node=event.target.closest('[data-document],a[data-doc-link]');
  if(!node)return;
  const href=node.dataset.docLink;
  if(href?.startsWith('#'))return;
- const file=explorer.pages.get(node.dataset.document??localLinkPath(node));
- if(file&&!file.overview)return {file,href,node};
+ const file=currentReader().pages.get(node.dataset.document??localLinkPath(node));
+ if(file&&!sectionHome(file))return {file,href,node};
 }
 function openInTab({file,href}){
  pageMenu.hidePopover();
- if(explorer.pages.get(file.path)!==file)return;
+ if(currentReader().pages.get(file.path)!==file)return;
+ if(state.selected===file.path&&!href){
+  if(!currentReader().pinned.has(file.path))togglePin(file.path);
+  return;
+ }
+ if(file.capturedFault)return openFaultPage(file,{pin:true});
  openPage(file.path,false,()=>{revealTreeSelection();followHeading(href);},{pin:true,anchor:{heading:href?.split('#')[1]}});
 }
 document.addEventListener('contextmenu',event=>{
  const target=pageTarget(event);
- if(!target||explorer.pinned.has(target.file.path))return;
+ if(!target||currentReader().pinned.has(target.file.path))return;
  event.preventDefault();
  const rect=target.node.getBoundingClientRect();
  const button=$('open-new-tab');
@@ -288,4 +387,6 @@ document.addEventListener('mousedown',event=>{
 document.addEventListener('auxclick',event=>{
  if(event.button===1)interceptTabOpen(event);
 },true);
-$('nav').addEventListener('dblclick',interceptTabOpen);
+document.addEventListener('dblclick',event=>{
+ if(event.target.closest('#nav,#fault-browser,#open-tabs'))interceptTabOpen(event);
+});

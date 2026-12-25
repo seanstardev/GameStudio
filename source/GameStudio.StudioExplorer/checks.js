@@ -61,16 +61,22 @@ async function savedIntent(folder){
  if(origin==='resource'||origin==='import')return 'port';
  throw new Error('Unknown game creation state.');
 }
-async function readInputs(choice){
+async function readReferenceFiles(){
+ const {bundled,data}=explorer.source;
+ if(bundled)return bundledReferences();
+ const files=data?await collect(await data.getDirectoryHandle('Agent')):
+  await Promise.all(explorer.hostReferences.map(async({key,path})=>referenceDocument(path,await readHostedFile(key,path))));
+ return files.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+}
+function sameReferences(a,b){
+ return a===b||a.length===b.length&&a.every((doc,i)=>doc.path===b[i].path&&doc.text===b[i].text&&doc.size===b[i].size);
+}
+async function readInputs(choice,references){
  const file=await choice.read();
  if(file.size>64*1024*1024)throw new Error('Game exceeds the 64 MiB reader limit.');
  const bytes=new Uint8Array(await file.arrayBuffer());
  const stamp=await digest(bytes);
- const agent=choice.data&&await optionalFolder(choice.data,'Agent');
- const references=choice.bundled?await bundledReferences():agent?await collect(agent):await Promise.all((explorer.hostReferences||[]).map(async({key,path})=>
-  referenceDocument(path,await readHostedFile(key,path))));
- references.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
- const problem=choice.checkout?await checkFormatter(state.root):'';
+ const problem=explorer.source.checkout?await checkFormatter(state.root):'';
  let intent='change';
  if(choice.intent){
   try{intent=await choice.intent();}
@@ -79,8 +85,7 @@ async function readInputs(choice){
  return {file,bytes,stamp,references,problem,intent};
 }
 function sameInputs(a,b){
- return a.intent===b.intent&&a.stamp===b.stamp&&a.problem===b.problem&&a.references.length===b.references.length&&
-  a.references.every((doc,i)=>doc.path===b.references[i].path&&doc.text===b.references[i].text&&doc.size===b.references[i].size);
+ return a.intent===b.intent&&a.stamp===b.stamp&&a.problem===b.problem&&sameReferences(a.references,b.references);
 }
 function invalidatePreview(message){
  const active=explorer.active;

@@ -50,18 +50,19 @@ const runtime=[
  reader,'return input=>openImage(input,decodeCatalog);})();',library('project-source'),library('request-composer')
 ].join('\n').replace(/<\/script/gi,'<\\/script');
 const symbols={
- 'project-bundle':'ProjectBundle','diagnostics-icon':'Diagnostics',
+ 'circle-ellipsis':'CircleEllipsis',lock:'Lock',globe:'Globe',
+ 'project-bundle':'ProjectBundle','calendar-icon':'Calendar','clock-icon':'Clock','fault-signal':'FaultSignal','capture-net':'CaptureNet','diagnostics-icon':'Diagnostics',
  play:'Play',demo:'Demo',book:'PhraseBook','chat-icon':'SpeechBubble','studio-explorer-icon':'Checklist','game-attachment':'Terminal',
- 'create-game':'CreateGame','game-window':'GameWindow',joystick:'Joystick',camera:'Camera','resource-icon':'ResourceTiles',file:'HtmlFile','text-file':'TextDocument','archive-file':'ArchiveFile','source-braces':'Code',
+ 'create-game':'CreateGame','game-window':'GameWindow','agent-icon':'Agent',joystick:'Joystick',camera:'Camera','resource-icon':'ResourceTiles',file:'HtmlFile','text-file':'TextDocument','archive-file':'ArchiveFile','source-braces':'Code',
  'javascript-icon':'JavaScript','stylesheet-icon':'StyleSheet','json-icon':'DataChange',
  'template-layout':'TemplateLayout',runner:'Runner','file-diff':'FileDiff',code:'SourceCode',folder:'Folder','search-icon':'Search','unplug-icon':'Unplug','refresh-icon':'Refresh',
  'copy-icon':'Copy','menu-icon':'Menu',chevron:'Chevron',highlighter:'Highlighter',landscape:'Landscape',
- pencil:'Pencil',paperclip:'Paperclip',pin:'Pin',clear:'Clear','nav-arrow':'LeftArrow'
+ pencil:'Pencil',paperclip:'Paperclip',pin:'Pin',clear:'Clear','nav-arrow':'LeftArrow','check-icon':'Check'
 };
 const sprite=Object.entries(symbols).map(([id,name])=>{
  const path=artwork.icons[name];
  if(!path)throw new Error('Missing Studio icon '+name);
- const paint=name==='JavaScript'?' fill="currentColor" fill-rule="evenodd" stroke="none"':'';
+ const paint=['Agent','JavaScript'].includes(name)?' fill="currentColor" fill-rule="evenodd" stroke="none"':'';
  return '<symbol id="'+id+'" viewBox="0 0 24 24"><path'+paint+' d="'+path+'"/></symbol>';
 }).join('\n');
 const logo=read('../GameStudio.App/Assets/studio-explorer.svg').trim();
@@ -72,7 +73,7 @@ const output=read('explorer.html')
  .replace('/* EXPLORER_RUNTIME */',()=>runtime)
  .replace('/* EXPLORER_CHECKS */',()=>read('checks.js'))
  .replace('/* EXPLORER_PICKER */',()=>read('picker.js'))
- .replace('/* EXPLORER_PROJECTS */',()=>['const syntaxWorkerSource='+quote(workerSource)+';',read('highlighting.js'),read('navigation.js'),read('connections.js'),read('projects.js'),read('diagnostics.js'),read('prompt.js'),read('preview.js'),read('sample-view.js'),'installPromptResize();'].join('\n'))
+ .replace('/* EXPLORER_PROJECTS */',()=>['const agentIconContrast='+quote(artwork.agentIconContrast)+';','const syntaxWorkerSource='+quote(workerSource)+';',read('highlighting.js'),read('navigation.js'),read('connections.js'),read('projects.js'),read('diagnostics.js'),read('prompt.js'),read('preview.js'),read('sample-view.js'),'installPromptResize();'].join('\n'))
  .replace('<!-- LOADING_GRAPHIC -->',()=>spinner)
  .replace('/* EXPLORER_LOADING */',()=>read('loading.js'))
  .replace('/* LOADING_STYLE */',()=>spinnerCss)

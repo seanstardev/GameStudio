@@ -38,6 +38,13 @@ namespace GameStudio.App
         private ResourceBundleDto? _startingPoint;
         public bool IsCreating { get; private set; }
         public bool HasStartingPoint { get; private set; }
+        private string ProjectActionTitle
+            => IsCreating
+                ? HasStartingPoint
+                    ? "Port game"
+                    : "Create game"
+                : PromptRequestStyle.Title(PromptRequestModeEnum.Project);
+
         public event Action<ResourceBundleDto>? StartingPointPreviewRequestedEvt;
 
         public GridLength PanelHeight { get; set; } = new(ComposerLayoutStyle.DefaultLowerShare, GridUnitType.Star);
@@ -116,6 +123,8 @@ namespace GameStudio.App
             if (mode is not (PromptRequestModeEnum.Project or PromptRequestModeEnum.PromptOnly))
                 throw new ArgumentOutOfRangeException(nameof(mode));
             _controls.SetPostButton(mode, button);
+            if (mode == PromptRequestModeEnum.Project)
+                _controls.SetProjectAction(ProjectActionTitle, IsCreating);
         }
 
         public void SetToolbar(Control? toolbar)
@@ -334,6 +343,7 @@ namespace GameStudio.App
             IsCreating = creating;
             HasStartingPoint = hasStartingPoint;
             _startingPoint = resource;
+            _controls.SetProjectAction(ProjectActionTitle, IsCreating);
             ApplySelection(SelectedMode);
             ChangedEvt?.Invoke();
         }
@@ -341,8 +351,8 @@ namespace GameStudio.App
         private void ApplySelection(PromptRequestModeEnum mode)
         {
             SelectedMode = mode;
-            AutomationProperties.SetName(_input, mode == PromptRequestModeEnum.Project && IsCreating
-                ? "Create game"
+            AutomationProperties.SetName(_input, mode == PromptRequestModeEnum.Project
+                ? ProjectActionTitle
                 : PromptRequestStyle.Title(mode));
             AutomationProperties.SetAutomationId(_input, "PromptInput-" + mode);
 
@@ -353,7 +363,7 @@ namespace GameStudio.App
                 PromptRequestModeEnum.Plan => "Describe what you want to plan…",
                 _ => IsCreating
                     ? HasStartingPoint
-                    ? "Click Request changes to upload your starting point and project to the agent. Optionally, describe any changes you’d like here first."
+                    ? "Click Port game to upload your starting point and project to the agent. Optionally, describe any changes you’d like here first."
                     : "Describe the game you want to create…"
                     : "Describe the change you want the AI to make…"
             };

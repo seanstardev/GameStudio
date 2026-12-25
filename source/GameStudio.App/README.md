@@ -266,8 +266,10 @@ prompt writes drain before disposal.
 
 ## Prompt and posting
 
-The 211-DIP column starts level with the menus and stacks Change request,
-Prompt only, Save prompt and Clear prompt. Space separates the two pairs. Recent prompts,
+The project action uses the New game icon and reads **Create game** for blank creation or **Port game** for a bound starting point. Existing games use the joystick and **Request changes**.
+
+The 211-DIP column starts level with the menus and stacks the project action,
+Ask agent, Save prompt and Clear prompt. Space separates the two pairs. Recent prompts,
 Saved prompts and Phrase book sit above the editor. Game, Snap, Resource
 and Auto detect sit below the attachment strip. At compact widths all three
 menu labels collapse together. Keep the icons centred, retain the upward

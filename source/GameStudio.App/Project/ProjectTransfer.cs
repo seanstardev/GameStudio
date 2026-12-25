@@ -74,7 +74,7 @@ namespace GameStudio.App
                         {
                             var resource = new ResourceLibraryStore(_content.Folders.Workspace).ListAsync(projectName, default).GetAwaiter().GetResult()
                                 .SingleOrDefault(bundle => bundle.Scope == projectName && bundle.Id == creation.StartingPointResourceId)
-                                ?? throw new FileNotFoundException("This game's starting-point resource is missing. Restore it before posting Create game.");
+                                ?? throw new FileNotFoundException("This game's starting-point resource is missing. Restore it before posting Port game.");
 
                             upload = new ProjectUpload(requestId, png != null, PrototypeAttachment.Extension(resource));
                             var material = PrototypeAttachment.Write(resource, directory, upload);

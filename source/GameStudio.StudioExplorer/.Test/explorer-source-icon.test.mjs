@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {fenceFormat,sourceIcon} from '../source-icon.mjs';
+import {faultPathIcon,fenceFormat,sourceIcon} from '../source-icon.mjs';
+
+test('fault paths use known extensions without consulting a project',()=>{
+ assert.equal(faultPathIcon('host/sector-zero.JS'),'javascript-icon');
+ assert.equal(faultPathIcon('game.mjs'),'javascript-icon');
+ assert.equal(faultPathIcon('data/world.json'),'json-icon');
+ assert.equal(faultPathIcon('agents_docs/README.md'),'book');
+ assert.equal(faultPathIcon('scripts.js/unknown'),'text-file');
+});
 
 test('source icons require the extension and both type declarations to agree',()=>{
  for(const [suffix,type,icon] of [

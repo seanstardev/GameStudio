@@ -74,7 +74,10 @@ function Assert-HistoryNotices {
 
 Assert-HistoryNotices
 
-foreach ($private in 'GameStudioAuthoring', 'authoring-data', 'StudioExplorer-FirstRun.html', 'GameStudio.Docs') {
+if (Get-ChildItem -LiteralPath $output -Filter 'StudioExplorer-*.html' -File) {
+    throw 'Unexpected additional Explorer page.'
+}
+foreach ($private in 'GameStudioAuthoring', 'authoring-data', 'GameStudio.Docs') {
     if (Test-Path -LiteralPath (Join-Path $output $private)) { throw "Unexpected private output: $private" }
 }
 if (!(Test-Path -LiteralPath (Join-Path $output 'GameStudio.exe') -PathType Leaf)) { throw 'Missing GameStudio.exe.' }
@@ -90,8 +93,8 @@ if ((Get-Content -LiteralPath "$source/GameStudio.Content/Data/version.json" -Ra
 }
 $page = Get-Content -LiteralPath $standalone -Raw
 if (!$page.Contains('<meta name="studio-version" content="' + $version + '">') -or
-    !$page.Contains('const launchFolders=/* LAUNCH_FOLDERS */null;') -or $page.Contains('id="owner-indicator"')) {
-    throw 'Unexpected Explorer version or private launcher configuration.'
+    !$page.Contains('const launchProfile=/* LAUNCH_PROFILE */null;') -or $page.Contains('id="owner-indicator"')) {
+    throw 'Unexpected Explorer version or private authoring configuration.'
 }
 Write-Output "PASS Game Studio $version and public Explorer"
 

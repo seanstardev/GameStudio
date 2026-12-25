@@ -16,20 +16,38 @@ function projectThumb(choice){
  box.innerHTML=icon(!choice?'book':choice.key==='starter'?'create-game':'game-window');
  return box;
 }
-async function loadProjectSnap(choice,box){
+// Directory scans recreate reader functions. Keys stay stable until the workspace changes.
+const projectSnaps=new Map();
+async function readProjectSnap(choice){
  let url;
  try{
   const file=await choice.snap();
-  if(!box.isConnected||file.size>32*1024*1024)return;
+  if(file.size>32*1024*1024)return;
   const signature=new Uint8Array(await file.slice(0,8).arrayBuffer());
   if(signature.join()!=='137,80,78,71,13,10,26,10')return;
   const image=new Image();
   image.alt='';
   image.src=url=URL.createObjectURL(file.slice(0,file.size,'image/png'));
   await image.decode();
-  box.replaceChildren(image);
+  const scale=Math.min(1,328/image.naturalWidth,192/image.naturalHeight);
+  const snap=element('canvas');
+  snap.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  snap.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  snap.getContext('2d').drawImage(image,0,0,snap.width,snap.height);
+  return snap;
  }catch{/* Missing and unreadable snaps keep the shared artwork. */}
  finally{if(url)URL.revokeObjectURL(url);}
+}
+async function loadProjectSnap(choice,box){
+ if(!projectSnaps.has(choice.key))projectSnaps.set(choice.key,readProjectSnap(choice));
+ const snap=await projectSnaps.get(choice.key);
+ if(!snap||!box.isConnected)return;
+ const canvas=element('canvas');
+ const scale=Math.min(1,Math.max(1,box.clientHeight)*2/snap.height);
+ canvas.width=Math.max(1,Math.round(snap.width*scale));
+ canvas.height=Math.max(1,Math.round(snap.height*scale));
+ canvas.getContext('2d').drawImage(snap,0,0,canvas.width,canvas.height);
+ box.replaceChildren(canvas);
 }
 function showCurrentProject(choice){
  const button=$('project');
@@ -70,13 +88,13 @@ function projectRow(choice){
  visibleRows.observe(row);
  row.onclick=()=>{
   projectPicker.hidePopover();
-  $('project').focus();
+  $(projectView()?'project':'area-project').focus();
   if(!current)selectProject(choice);
  };
  return row;
 }
 function positionProjectPicker(){
- const rect=$('project').getBoundingClientRect();
+ const rect=$(projectView()?'project':'area-project').getBoundingClientRect();
  const top=Math.round(rect.bottom)+6;
  projectPicker.style.top=top+'px';
  projectPicker.style.left=Math.max(8,Math.min(rect.left,innerWidth-projectPicker.offsetWidth-8))+'px';
